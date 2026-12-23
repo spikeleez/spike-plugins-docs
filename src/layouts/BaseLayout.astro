@@ -1,0 +1,175 @@
+---
+import '@fontsource-variable/inter/opsz.css';
+import '@fontsource-variable/inter/opsz-italic.css';
+import '@fontsource-variable/jetbrains-mono';
+import '@styles/index.css';
+import {
+  siteConfig,
+  type AccentPreset,
+  type LinkItem,
+  type ManualProjectConfig,
+} from '@config/site';
+import type { Crumb } from '@utils/nav';
+import { getBasePath, withBase } from '@utils/url';
+import AnnouncementBar from '@components/core/AnnouncementBar.astro';
+import CommandRail from '@components/core/CommandRail.astro';
+import MobileNav from '@components/core/MobileNav.astro';
+import SearchModal from '@components/core/SearchModal';
+import SiteFooter from '@components/core/SiteFooter.astro';
+import PageTransitions from '@components/motion/PageTransitions.astro';
+import WorkspaceBar from '@components/core/WorkspaceBar.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  accent?: AccentPreset;
+  /** Breadcrumb trail after the site name */
+  crumbs?: Crumb[];
+  /** Version tag shown next to the breadcrumb */
+  version?: string;
+  engineVersions?: string[];
+  /** Primary action of the workspace bar */
+  cta?: LinkItem;
+  /** Manual being read (docs pages) */
+  manual?: ManualProjectConfig;
+  noindex?: boolean;
+  /** Keep this page free of spatial motion */
+  still?: boolean;
+}
+
+const {
+  title,
+  description = siteConfig.site.description,
+  ogImage = siteConfig.site.ogImage,
+  accent = siteConfig.theme.accent,
+  crumbs = title ? [{ label: title }] : [],
+  version,
+  engineVersions,
+  cta,
+  manual,
+  noindex = false,
+  still = false,
+} = Astro.props;
+
+const { theme, features, site, motion } = siteConfig;
+const motionFeatures = still
+  ? ''
+  : [
+      motion.scrollWeight && 'weight',
+      motion.reveal && 'reveal',
+      motion.tilt && 'tilt',
+      motion.float && 'float',
+    ]
+      .filter(Boolean)
+      .join(' ');
+const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
+const origin = Astro.site ?? Astro.url.origin;
+const canonicalUrl = new URL(Astro.url.pathname, origin);
+const searchScopes = siteConfig.manuals.map(({ id, name }) => ({ id, name }));
+---
+
+<!doctype html>
+<html
+  lang={site.lang}
+  data-theme={theme.defaultMode === 'light' ? 'light' : 'dark'}
+  data-theme-mode={theme.defaultMode}
+  data-accent={accent}
+  data-page-accent={accent}
+  data-copy-code-disabled={features.copyCode ? undefined : ''}
+  data-keyboard-nav={String(features.keyboardNav)}
+  data-smooth-scroll={String(features.smoothScroll)}
+  data-motion={motion.level}
+  data-motion-features={motionFeatures}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Before any stylesheet: it has to be listening when the page is first drawn -->
+    {motion.pageTransitions && <PageTransitions />}
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonicalUrl.href} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <meta name="generator" content={Astro.generator} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl.href} />
+    {ogImage && <meta property="og:image" content={new URL(withBase(ogImage), origin).href} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+
+    {
+      motion.allowToggle && (
+        <script is:inline>
+          try {
+            var level = localStorage.getItem('ue-kit-motion');
+            if (level) document.documentElement.dataset.motion = level;
+          } catch (e) {}
+        </script>
+      )
+    }
+
+    <!-- Applies the saved theme and accent before first paint -->
+    {
+      theme.allowToggle && (
+        <script is:inline>
+          (function () {
+            var root = document.documentElement;
+            try {
+              var mode = localStorage.getItem('ue-kit-theme');
+              var accent = localStorage.getItem('ue-kit-accent');
+              if (mode) root.dataset.themeMode = mode;
+              if (accent) root.dataset.accent = accent;
+            } catch (e) {}
+            var m = root.dataset.themeMode;
+            root.dataset.theme =
+              m === 'system'
+                ? matchMedia('(prefers-color-scheme: light)').matches
+                  ? 'light'
+                  : 'dark'
+                : m;
+          })();
+        </script>
+      )
+    }
+    <noscript>
+      <style>
+        [data-reveal] {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <CommandRail />
+
+    <div class="workspace">
+      <AnnouncementBar />
+      <MobileNav manual={manual} />
+      <WorkspaceBar crumbs={crumbs} version={version} engineVersions={engineVersions} cta={cta} />
+
+      <main id="main-content" tabindex="-1">
+        <slot />
+      </main>
+
+      <SiteFooter />
+    </div>
+
+    {
+      features.search && (
+        <SearchModal client:idle basePath={getBasePath()} scopes={searchScopes} activeScope={manual?.id} />
+      )
+    }
+
+    <script>
+      import '../scripts/shell';
+    </script>
+  </body>
+</html>

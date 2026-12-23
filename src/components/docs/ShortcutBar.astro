@@ -1,0 +1,33 @@
+---
+export interface ShortcutEntry {
+  keys: string[];
+  action: string;
+  context?: string;
+}
+
+interface Props {
+  title?: string;
+  items: ShortcutEntry[];
+}
+
+const { title = 'Editor shortcuts', items } = Astro.props;
+---
+
+<section class="shortcuts kit-block" aria-label={title}>
+  <h4>{title}</h4>
+  <ul>
+    {
+      items.map((item) => (
+        <li>
+          <span class="shortcut-keys">
+            {item.keys.map((key) => (
+              <kbd class="kbd kbd-lg">{key}</kbd>
+            ))}
+          </span>
+          <span>{item.action}</span>
+          {item.context && <small>{item.context}</small>}
+        </li>
+      ))
+    }
+  </ul>
+</section>

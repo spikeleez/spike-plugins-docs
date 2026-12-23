@@ -1,0 +1,497 @@
+/*
+ * Spatial motion: the CSS half of `src/scripts/motion.ts`.
+ * The engine writes `translate`, `transform` and `--glare*`; everything here is depth,
+ * light, entrances and page transitions.
+ */
+@layer motion {
+  /* ---- Layers ---------------------------------------------------------------
+   * `data-near` elements own a GPU layer before they are visible, so scrolling only
+   * moves finished pictures around. `data-live` exists while a card is turning. */
+  [data-near],
+  :root:not([data-motion='off']) :is([data-parallax], [data-recede]) {
+    will-change: transform;
+  }
+
+  /* A variable, never `border-radius: inherit`: an explicit `inherit` anywhere inside
+   * makes the browser restyle every child each time the card moves. */
+  [data-tilt] {
+    --card-radius: 12px;
+    position: relative;
+  }
+  .doc-pager a {
+    --card-radius: 8px;
+  }
+  .frame {
+    --card-radius: var(--radius-md);
+  }
+  [data-live] {
+    transform-style: preserve-3d;
+  }
+
+  /* Light that follows the pointer over a turning card */
+  [data-tilt]:not([data-tilt-plain])::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--card-radius);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--duration-base);
+  }
+  [data-live]:not([data-tilt-plain])::after {
+    background: radial-gradient(
+      420px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+      var(--glare-color),
+      transparent 70%
+    );
+  }
+  [data-over]:not([data-tilt-plain])::after {
+    opacity: 1;
+  }
+
+  /* The parts of a hovered card rise off its surface */
+  .feature-card > *,
+  .manual-body > * {
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+  .feature-card[data-over] .eyebrow {
+    transform: translateZ(34px);
+  }
+  .feature-card[data-over] h3 {
+    transform: translateZ(24px);
+  }
+  .feature-card[data-over] p {
+    transform: translateZ(12px);
+  }
+
+  /* ---- Hover and press ----------------------------------------------------- */
+  :is(.feature-card, .manual-card, .doc-pager a) {
+    transition: border-color var(--duration-base);
+  }
+
+  /* The shadow is painted once and faded: animating `box-shadow` repaints every frame */
+  :is(a.feature-card, .manual-card, .doc-pager a)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--card-radius);
+    box-shadow: var(--shadow-float);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--duration-slow) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    :is(a.feature-card, .manual-card, .doc-pager a):hover::before {
+      opacity: 1;
+    }
+
+    :root:not([data-motion='off']) {
+      .btn:hover {
+        translate: 0 -2px;
+      }
+      /* Keeps the hover while the button lifts off the pointer */
+      .btn:hover::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 -4px;
+      }
+      .rail-btn:hover > svg {
+        scale: 1.16;
+      }
+      .docs-nav a:hover > span {
+        translate: 4px 0;
+      }
+      .text-link:hover,
+      .manual-card:hover .manual-open {
+        translate: 4px 0;
+      }
+    }
+  }
+
+  .btn {
+    position: relative;
+    transition:
+      background-color var(--duration-fast),
+      border-color var(--duration-fast),
+      color var(--duration-fast),
+      translate var(--duration-slow) var(--ease-out),
+      scale var(--duration-slow) var(--ease-out);
+  }
+  .rail-btn > svg,
+  .docs-nav a > span,
+  :is(.text-link, .manual-open),
+  :is(.icon-btn, .copy-btn, .pill) {
+    transition:
+      translate var(--duration-slow) var(--ease-out),
+      scale var(--duration-slow) var(--ease-out);
+  }
+  :root:not([data-motion='off']) :is(.btn, .icon-btn, .copy-btn, .pill, .rail-btn > svg):active {
+    scale: 0.96;
+    transition-duration: 120ms;
+  }
+
+  /* ---- Menus: one highlight glides from link to link ------------------------- */
+  [data-glider] {
+    position: relative;
+    isolation: isolate;
+  }
+  [data-glider]::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: var(--glide-h, 0);
+    translate: 0 var(--glide-y, 0);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--duration-base);
+  }
+  .rail-nav::before {
+    border-radius: 8px;
+  }
+  [data-theme='light'] .rail-nav::before {
+    background: var(--bg-surface);
+  }
+  [data-gliding]::before {
+    opacity: 1;
+    transition:
+      opacity var(--duration-base),
+      translate var(--duration-slow) var(--ease-out),
+      height var(--duration-slow) var(--ease-out);
+  }
+  :is(.rail-nav .rail-btn, .docs-nav a):not([aria-current='page']) {
+    transition: color var(--duration-base);
+  }
+  :is(.rail-nav .rail-btn, .docs-nav a):hover:not([aria-current='page']) {
+    background: none;
+  }
+
+  /* ---- Colours never snap ---------------------------------------------------- */
+  :is(.segmented > *, .accent-chips button, .pill, .pill-tabs button, .code-tabs button, .toc a, .inspector-actions > *) {
+    transition:
+      color var(--duration-base),
+      background-color var(--duration-base),
+      border-color var(--duration-base),
+      scale var(--duration-slow) var(--ease-out);
+  }
+
+  /* ---- Tabs: one marker slides to the selected tab ---------------------------- */
+  [data-marker] {
+    position: relative;
+    isolation: isolate;
+  }
+  [data-marker]::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    bottom: 0;
+    width: var(--tab-w);
+    translate: var(--tab-x) 0;
+    transition:
+      translate var(--duration-slow) var(--ease-out),
+      width var(--duration-slow) var(--ease-out);
+  }
+  .code-tabs[data-marker]::before {
+    height: 2px;
+    background: var(--accent);
+  }
+  .code-tabs[data-marker] button[aria-selected='true'] {
+    border-bottom-color: transparent;
+  }
+  .pill-tabs[data-marker]::before {
+    top: 0;
+    border: 1px solid var(--accent-border);
+    border-radius: 5px;
+    background: var(--accent-soft);
+  }
+  .pill-tabs[data-marker] button[aria-selected='true'] {
+    background: none;
+    border-color: transparent;
+  }
+
+  /* ---- The manual switcher pushes the menu down smoothly ---------------------- */
+  .switcher {
+    interpolate-size: allow-keywords;
+  }
+  .switcher::details-content {
+    height: 0;
+    overflow: clip;
+    /* Keeps the shadow of the panel */
+    overflow-clip-margin: 10px;
+    opacity: 0;
+    transition:
+      height 380ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity var(--duration-base),
+      content-visibility 380ms allow-discrete;
+  }
+  .switcher[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+
+  /* ---- Media ------------------------------------------------------------------ */
+  /* A click or an arrow key glides; dragging follows the hand exactly */
+  .compare:not([data-dragging]) .compare-before {
+    transition: clip-path 380ms var(--ease-out);
+  }
+  .compare:not([data-dragging]) .compare-divider {
+    transition: left 380ms var(--ease-out);
+  }
+
+  /* The current-section marker slides along the inspector */
+  .inspector .toc {
+    position: relative;
+  }
+  .inspector .toc a[aria-current] {
+    border-left-color: var(--border-subtle);
+  }
+  .inspector .toc::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: 2px;
+    height: var(--toc-h, 0);
+    background: var(--accent);
+    translate: 0 var(--toc-y, 0);
+    transition:
+      translate var(--duration-slow) var(--ease-out),
+      height var(--duration-slow) var(--ease-out);
+  }
+
+  /* ---- Panels that open ---------------------------------------------------- */
+  .appearance-popover {
+    transform-origin: left bottom;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      scale var(--duration-slow) var(--ease-out),
+      overlay var(--duration-base) allow-discrete,
+      display var(--duration-base) allow-discrete;
+  }
+  .appearance-popover:not(:popover-open) {
+    opacity: 0;
+    scale: 0.92;
+  }
+  @starting-style {
+    .appearance-popover:popover-open {
+      opacity: 0;
+      scale: 0.92;
+    }
+  }
+
+  .lightbox[open] .lightbox-stage img {
+    animation: zoom-in 460ms var(--ease-out);
+  }
+  /* Dialogs use transitions, not keyframes: closing halfway through opening, or opening
+   * again while it closes, continues from the current position. */
+  :is(.search, .drawer, .sheet) {
+    transition:
+      opacity 260ms ease,
+      transform 380ms var(--ease-out),
+      overlay 380ms allow-discrete,
+      display 380ms allow-discrete;
+  }
+  :is(.search, .drawer, .sheet)::backdrop {
+    transition:
+      opacity 260ms ease,
+      overlay 380ms allow-discrete,
+      display 380ms allow-discrete;
+  }
+  /* On its way out: already see-through for the pointer */
+  :is(.search, .drawer, .sheet):not([open]) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  :is(.search, .drawer, .sheet):not([open])::backdrop {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .search:not([open]) {
+    transform: translateY(-14px) scale(0.98);
+  }
+  .drawer:not([open]) {
+    transform: translateX(-40px);
+  }
+  .sheet:not([open]) {
+    transform: translateY(48px);
+  }
+  @starting-style {
+    :is(.search, .drawer, .sheet)[open],
+    :is(.search, .drawer, .sheet)[open]::backdrop {
+      opacity: 0;
+    }
+    .search[open] {
+      transform: translateY(-14px) scale(0.98);
+    }
+    .drawer[open] {
+      transform: translateX(-40px);
+    }
+    .sheet[open] {
+      transform: translateY(48px);
+    }
+  }
+  .hotspot-card:not([hidden]) {
+    animation: pop-in 380ms var(--ease-out);
+  }
+
+  @keyframes zoom-in {
+    from {
+      opacity: 0;
+      scale: 0.9;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      scale: 0.86;
+    }
+  }
+
+  /* ---- Entrance: `data-enter` children arrive one after the other ----------- */
+  :root:not([data-motion='off']) [data-enter] > :nth-child(-n + 6) {
+    animation: enter 900ms var(--ease-out) calc(var(--wait, 0ms) + var(--step, 0) * 60ms) backwards;
+  }
+  [data-enter='late'] > * {
+    --wait: 160ms;
+  }
+  [data-enter] > :nth-child(2) {
+    --step: 1;
+  }
+  [data-enter] > :nth-child(3) {
+    --step: 2;
+  }
+  [data-enter] > :nth-child(4) {
+    --step: 3;
+  }
+  [data-enter] > :nth-child(5) {
+    --step: 4;
+  }
+  [data-enter] > :nth-child(6) {
+    --step: 5;
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      translate: 0 28px;
+    }
+  }
+
+  /* ---- Page transitions ----------------------------------------------------- */
+  /* The shell stays put while pages fly past behind it */
+  .rail {
+    view-transition-name: rail;
+  }
+  .workspace-bar {
+    view-transition-name: workspace-bar;
+  }
+  .mobile-bar {
+    view-transition-name: mobile-bar;
+  }
+  .docs-sidebar {
+    view-transition-name: docs-sidebar;
+  }
+  ::view-transition {
+    background: var(--bg-canvas);
+  }
+  ::view-transition-group(*) {
+    animation-duration: 420ms;
+    animation-timing-function: var(--ease-out);
+  }
+  ::view-transition-image-pair(root) {
+    isolation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    transform-origin: 50% 45%;
+  }
+  /* The old page is gone before the new one is readable: two overlapping texts look broken.
+   * Forward comes closer, back moves away. */
+  ::view-transition-old(root) {
+    animation: page-leave 180ms ease-in both;
+  }
+  ::view-transition-new(root) {
+    animation: page-arrive 620ms var(--ease-out) 120ms both;
+  }
+  [data-vt='back']::view-transition-old(root),
+  [data-vt='back']::view-transition-new(root) {
+    --from: 1.035;
+    --to: 0.98;
+  }
+  ::view-transition-new(docs-sidebar):only-child {
+    animation: slide-from-left 560ms var(--ease-out) 120ms both;
+  }
+  ::view-transition-old(docs-sidebar):only-child {
+    animation: slide-from-left 200ms ease-in reverse both;
+  }
+
+  @keyframes page-leave {
+    to {
+      opacity: 0;
+      transform: scale(var(--to, 1.02));
+    }
+  }
+  @keyframes page-arrive {
+    from {
+      opacity: 0;
+      transform: scale(var(--from, 0.965));
+    }
+  }
+  @keyframes slide-from-left {
+    from {
+      opacity: 0;
+      transform: translateX(-32px);
+    }
+  }
+
+  /* ---- Theme and accent: the new look opens like an iris, a new accent fades in ---- */
+  :is([data-vt='theme'], [data-vt='accent']) :is(.rail, .workspace-bar, .mobile-bar, .docs-sidebar) {
+    view-transition-name: none !important;
+  }
+  :is([data-vt='theme'], [data-vt='accent'])::view-transition-old(root) {
+    animation: none;
+  }
+  [data-vt='theme']::view-transition-new(root) {
+    animation: iris 700ms var(--ease-in-out) both;
+  }
+  [data-vt='accent']::view-transition-new(root) {
+    animation: accent-in 320ms ease both;
+  }
+  @keyframes accent-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes iris {
+    from {
+      clip-path: circle(0 at var(--iris-x, 50%) var(--iris-y, 50%));
+    }
+    to {
+      clip-path: circle(150vmax at var(--iris-x, 50%) var(--iris-y, 50%));
+    }
+  }
+
+  /* ---- Search ----------------------------------------------------------------- */
+  .search-results {
+    scrollbar-gutter: stable;
+  }
+  /* No scrollbar while the panel is still growing around its content */
+  [data-resizing] .search-results {
+    overflow: hidden;
+  }
+
+  /* Focus that returns after a click was closed: no ring and no tip out of nowhere */
+  [data-quiet]:focus-visible {
+    outline: none;
+  }
+  [data-quiet]:not(:hover) .rail-tip {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

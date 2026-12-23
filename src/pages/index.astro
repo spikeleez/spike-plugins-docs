@@ -1,0 +1,12 @@
+---
+import { isExample } from '@config/mode';
+import OwnHome from '@components/home/Home.astro';
+
+type HomeModule = { default: typeof OwnHome };
+
+// A glob instead of an import: the folder may have been removed
+const examples = import.meta.glob<HomeModule>('/examples/Home.astro', { eager: true });
+const Home = (isExample && Object.values(examples)[0]?.default) || OwnHome;
+---
+
+<Home />

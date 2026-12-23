@@ -1,0 +1,45 @@
+---
+export interface ParamDefinition {
+  name: string;
+  type: string;
+  default?: string;
+  required?: boolean;
+  description: string;
+}
+
+interface Props {
+  params: ParamDefinition[];
+  /** Column header for the identifier column (e.g. "Property", "Pin", "Parameter") */
+  nameLabel?: string;
+}
+
+const { params, nameLabel = 'Property' } = Astro.props;
+---
+
+<div class="params kit-block" tabindex="0" role="region" aria-label={`${nameLabel} reference`}>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{nameLabel}</th>
+        <th scope="col">Type</th>
+        <th scope="col">Default</th>
+        <th scope="col">Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        params.map((item) => (
+          <tr>
+            <th scope="row">
+              <code>{item.name}</code>
+              {item.required && <span class="param-required">required</span>}
+            </th>
+            <td><code class="param-type">{item.type}</code></td>
+            <td>{item.default ? <code>{item.default}</code> : <span class="text-muted">—</span>}</td>
+            <td>{item.description}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

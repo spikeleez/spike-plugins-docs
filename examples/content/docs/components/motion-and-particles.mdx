@@ -1,0 +1,195 @@
+---
+title: Motion, Scroll & Particles
+description: Weighted scrolling, 3D cards, scroll reveals and page transitions out of the box, plus Motion, GSAP and particle components for custom scenes.
+section: components
+order: 2
+badge: FX & Motion
+updatedAt: 2026-12-21
+---
+import Spatial from '@components/motion/Spatial.astro';
+import Reveal from '@components/motion/Reveal';
+import ScrollChoreography from '@components/motion/ScrollChoreography';
+import ParticleField from '@components/fx/ParticleField';
+import ParamTable from '@components/docs/ParamTable.astro';
+import Callout from '@components/docs/Callout.astro';
+
+The whole site moves as one physical space. Scroll this page: headings, paragraphs and blocks are pushed by your scroll and settle at their own pace. It all works without touching a page, and you can switch any part off.
+
+## Spatial Motion
+
+| Effect | What happens | Switch in `motion` |
+| --- | --- | --- |
+| Weight | Scrolling pushes each element; light ones drift far, heavy ones barely move | `scrollWeight` |
+| Reveal | Content below the fold rises into place, one part after the other | `reveal` |
+| Depth | Cover images slide inside their frame and the hero sinks away as you scroll | `scrollWeight` |
+| Tilt | Cards and screenshots turn towards the pointer, with layered depth and light | `tilt` |
+| Float | Marked elements hover while idle. Off by default | `float` |
+| Transitions | The old page leaves before the next one arrives, closer or further depending on the direction | `pageTransitions` |
+
+### Try it
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1.1rem;" data-weight="1">
+  <Spatial tilt>
+    <div class="surface-card"><strong>Tilt</strong><p>Move the pointer over this card.</p></div>
+  </Spatial>
+  <Spatial tilt={14}>
+    <div class="surface-card"><strong>Tilt, 14 degrees</strong><p>A number sets the largest angle.</p></div>
+  </Spatial>
+  <Spatial tilt={4}>
+    <div class="surface-card"><strong>Tilt, 4 degrees</strong><p>A calm turn for wide content.</p></div>
+  </Spatial>
+</div>
+
+Wrap any content in `Spatial` to choose how it behaves:
+
+```mdx title="src/content/docs/my-page.mdx"
+import Spatial from '@components/motion/Spatial.astro';
+
+<Spatial weight={0.1} tilt>
+  <div class="surface-card">Light as a feather</div>
+</Spatial>
+
+<Spatial still>
+  This block never moves.
+</Spatial>
+```
+
+<ParamTable
+  nameLabel="Prop"
+  params={[
+    { name: 'weight', type: 'number', default: '0.5', description: 'Reaction to the scroll, from 0 (a feather) to 1 (a stone).' },
+    { name: 'tilt', type: 'boolean | number', default: 'false', description: 'Turn towards the pointer in 3D. A number sets the largest angle in degrees.' },
+    { name: 'float', type: 'boolean | number', default: 'false', description: 'Hover while on screen. A number sets the travel in px. Needs `motion.float: true`.' },
+    { name: 'still', type: 'boolean', default: 'false', description: 'Keep the content out of spatial motion.' },
+  ]}
+/>
+
+In HTML and Astro files the same options are plain attributes: `data-weight`, `data-tilt`, `data-float` and `data-still`. Add `data-parallax` to an image inside a clipped frame to make it slide.
+
+### Tune or turn it off
+
+- **Whole site:** set `motion.level` to `subtle` or `off` in `src/config/site.config.ts`, or disable single effects there.
+- **One page:** add `still: true` to its frontmatter.
+- **Feel:** weights per element, spring stiffness and distances live in `src/config/motion.ts`.
+- **Readers:** the Appearance panel has a Motion setting. Remove it with `motion.allowToggle: false`.
+
+<Callout variant="note" title="Safe by default">
+  The system setting `prefers-reduced-motion` always wins and leaves the page still. Without JavaScript nothing is hidden, and browsers without view transitions simply open the next page.
+</Callout>
+
+The components below are for custom scenes on top of that.
+
+## Declarative Reveals (`Motion`)
+
+Use `<Reveal />` for crisp, spring-eased viewport entrances on cards, headings, and callouts.
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.25rem;margin:2rem 0;">
+  <Reveal client:visible direction="up" delay={0}>
+    <div class="surface-card" style="padding:1.35rem;">
+      <div style="font-size:0.74rem;font-weight:650;letter-spacing:0.06em;color:var(--accent-text);">DIRECTION: UP</div>
+      <p style="margin-top:0.5rem;font-size:0.9rem;">Smooth vertical entrance triggered once in view.</p>
+    </div>
+  </Reveal>
+  <Reveal client:visible direction="up" delay={0.08}>
+    <div class="surface-card" style="padding:1.35rem;">
+      <div style="font-size:0.74rem;font-weight:650;letter-spacing:0.06em;color:var(--accent-text);">DELAY: 0.08s</div>
+      <p style="margin-top:0.5rem;font-size:0.9rem;">Stagger sibling items effortlessly.</p>
+    </div>
+  </Reveal>
+  <Reveal client:visible direction="up" delay={0.16}>
+    <div class="surface-card" style="padding:1.35rem;">
+      <div style="font-size:0.74rem;font-weight:650;letter-spacing:0.06em;color:var(--accent-text);">DELAY: 0.16s</div>
+      <p style="margin-top:0.5rem;font-size:0.9rem;">Zero JS cost until hydrated via client:visible.</p>
+    </div>
+  </Reveal>
+</div>
+
+```mdx
+import Reveal from '@components/motion/Reveal';
+
+<Reveal client:visible direction="up" distance={24} delay={0.08}>
+  <div class="surface-card">Animated content</div>
+</Reveal>
+```
+
+## Scrubbed Scroll Choreography (`GSAP + ScrollTrigger`)
+
+Use `<ScrollChoreography />` when you want an element's scale or parallax depth to track the user's scroll position smoothly (synchronized with Lenis smooth scroll).
+
+<ScrollChoreography client:visible effect="scale-in" intensity={24}>
+  <div class="surface-card" style="padding:1.65rem;margin:2rem 0;border-color:var(--accent-border);">
+    <span style="font-size:0.74rem;font-weight:650;letter-spacing:0.06em;color:var(--accent-text);">GSAP SCROLLTRIGGER — SCRUBBED SCALE-IN</span>
+    <p style="margin-top:0.55rem;">Scroll up and down past this container to see smooth scrubbed depth tracking synced with Lenis.</p>
+  </div>
+</ScrollChoreography>
+
+```mdx
+import ScrollChoreography from '@components/motion/ScrollChoreography';
+
+<ScrollChoreography client:visible effect="scale-in" intensity={28}>
+  <ScreenshotFrame client:visible src="/examples/demo-viewport-lit.jpg" alt="Viewport" />
+</ScrollChoreography>
+```
+
+## High-DPI Canvas Particles (`ParticleField`)
+
+`ParticleField` is a zero-dependency Canvas 2D engine with four built-in presets (`embers`, `dust`, `constellation`, `nodes`). It automatically reads `--accent` from your CSS theme, reacts subtly to the cursor, and **pauses automatically when scrolled off-screen or when the tab is hidden**.
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem;margin:2rem 0;">
+  <div class="surface-card" style="position:relative;height:190px;overflow:hidden;padding:1.35rem;display:flex;flex-direction:column;justify-content:flex-end;">
+    <ParticleField client:visible preset="embers" density={36} speed={1} />
+    <div style="position:relative;z-index:2;">
+      <code style="font-size:0.76rem;color:var(--accent-text);">preset=&quot;embers&quot;</code>
+      <p style="font-size:0.86rem;margin-top:0.35rem;">Rising warm sparks — ideal for dark engine hero banners.</p>
+    </div>
+  </div>
+  <div class="surface-card" style="position:relative;height:190px;overflow:hidden;padding:1.35rem;display:flex;flex-direction:column;justify-content:flex-end;">
+    <ParticleField client:visible preset="constellation" density={34} speed={0.9} />
+    <div style="position:relative;z-index:2;">
+      <code style="font-size:0.76rem;color:var(--accent-text);">preset=&quot;constellation&quot;</code>
+      <p style="font-size:0.86rem;margin-top:0.35rem;">Connected technical node graph with pointer repulsion.</p>
+    </div>
+  </div>
+</div>
+
+### `ParticleField` Props
+
+<ParamTable
+  nameLabel="Prop"
+  params={[
+    {
+      name: 'preset',
+      type: "'embers' | 'dust' | 'constellation' | 'nodes'",
+      default: "'embers'",
+      description: 'Selects particle physics and rendering shape.',
+    },
+    {
+      name: 'density',
+      type: 'number',
+      default: '46',
+      description: 'Target particle count scaled proportionally by container area.',
+    },
+    {
+      name: 'speed',
+      type: 'number',
+      default: '1',
+      description: 'Velocity multiplier for particle motion.',
+    },
+    {
+      name: 'interactive',
+      type: 'boolean',
+      default: 'true',
+      description: 'Enables gentle cursor repulsion field.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: 'CSS --accent',
+      description: 'Optional CSS color override. When omitted, tracks theme switches live.',
+    },
+  ]}
+/>
+
+<Callout variant="engine" title="Smooth Scroll (Lenis)">
+  Global smooth wheel scrolling is powered by `Lenis` (`src/scripts/shell.ts`), loaded only when the feature is on and motion is allowed. Toggle it globally in `siteConfig.features.smoothScroll`.
+</Callout>

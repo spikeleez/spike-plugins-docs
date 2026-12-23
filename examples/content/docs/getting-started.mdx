@@ -1,0 +1,123 @@
+---
+title: Getting Started
+description: Fork the repository, run the development server, and structure your Unreal Engine or Unity plugin documentation in minutes.
+section: getting-started
+order: 1
+badge: Start Here
+engineVersions: ['UE 5.3', 'UE 5.4', 'UE 5.5']
+updatedAt: 2026-12-21
+---
+import Callout from '@components/docs/Callout.astro';
+import Steps from '@components/docs/Steps.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import EngineCompat from '@components/docs/EngineCompat.astro';
+
+This repository is a **fork-ready documentation and showcase kit** built for Unreal Engine, Unity, and real-time 3D tool authors. Nothing is locked to a specific plugin: branding, navigation, color tokens, animations, particles, and media components are all modular and driven by configuration.
+
+<EngineCompat extras={['Astro 7', 'React 19', 'MDX', 'Pagefind']} />
+
+## Quickstart
+
+<Steps>
+  <StepItem title="Fork or use this repository as a template">
+    Click **Use this template** (or **Fork**) on GitHub, then clone your copy locally:
+
+    ```bash
+    git clone https://github.com/<your-username>/<your-plugin-docs>.git
+    cd <your-plugin-docs>
+    ```
+  </StepItem>
+
+  <StepItem title="Install dependencies and start the local server">
+    Requires **Node.js 22+**.
+
+    ```bash
+    npm install
+    npm run dev
+    ```
+
+    Your site will be live locally at `http://localhost:4321` with instant HMR, dark/light theming, and live documentation search.
+  </StepItem>
+
+  <StepItem title="Customize your plugin identity">
+    Open `src/config/site.config.ts` to update your plugin name, engine versions, navigation rail, sidebar sections, and feature toggles. Then edit `src/styles/tokens.css` if you want a custom color palette or font stack.
+  </StepItem>
+
+  <StepItem title="Start with an empty site">
+    What you see now is the example site. Switch to your own, which begins empty:
+
+    ```bash
+    npm run template:cleared
+    ```
+
+    Nothing is deleted. The examples stay in `examples/` as a reference, and `npm run template:example` shows them again.
+  </StepItem>
+
+  <StepItem title="Write your manual">
+    Add `.md` and `.mdx` files to `src/content/docs/`, starting from the files in `templates/pages/`. The sidebar, Table of Contents, Prev/Next pagination, sitemap, and Pagefind search index update automatically.
+  </StepItem>
+</Steps>
+
+## Writing with an AI Assistant
+
+The repository contains a plan that people and assistants share. Note what you know in `DOCS_PLAN.md`, then ask:
+
+```text title="Prompt"
+Read AGENTS.md and follow section 5, "Documenting a Plugin", phase by phase.
+The brief is in DOCS_PLAN.md and the source of my plugin is in <folder>.
+Keep DOCS_PLAN.md up to date, take every fact from the source, ask me what you
+cannot find, and stop for my approval after phase 3, before writing pages.
+```
+
+## Project Anatomy
+
+```text
+├── AGENTS.md                  # AI assistant workflow, standards & component inventory
+├── DOCS_PLAN.md               # Brief, facts, page list and progress of your docs
+├── template.json              # Active mode: example or cleared
+├── examples/                  # This example site
+├── templates/pages/           # Page templates to copy
+├── public/
+│   ├── blueprints/            # Raw UE Blueprint clipboard exports (.txt/.bp)
+│   ├── media/                 # Drop your screenshots, MP4 loops, and posters here
+│   ├── vendor/bue-render/     # Bundled MIT blueprintUE graph engine
+│   ├── favicon.svg
+│   └── .nojekyll              # Ensures GitHub Pages serves Astro assets
+├── src/
+│   ├── config/
+│   │   └── site.config.ts     # Single source of truth for site metadata & toggles
+│   ├── content/
+│   │   ├── docs/              # Your Markdown / MDX documentation pages
+│   │   └── changelog/         # Release notes & engine version updates
+│   ├── components/
+│   │   ├── core/              # Command rail, workspace bar, mobile nav, search, footer
+│   │   ├── docs-shell/        # Manual switcher, sidebar, table of contents
+│   │   ├── hub/               # Manual cards & filterable catalog
+│   │   ├── motion/            # Motion Reveal & GSAP ScrollChoreography
+│   │   ├── fx/                # High-DPI Canvas ParticleField
+│   │   ├── media/             # ScreenshotFrame, ImageCompare, VideoShowcase, MediaGallery
+│   │   └── docs/              # Blueprint, CVar, benchmark, code & reference blocks
+│   ├── layouts/
+│   │   ├── BaseLayout.astro
+│   │   └── DocsLayout.astro
+│   ├── pages/                 # Landing page, /hub, /docs, /changelog, /dev, /404
+│   ├── scripts/shell.ts       # Theme, shortcuts, copy buttons, smooth scroll
+│   └── styles/                # Layered Vanilla CSS (tokens, reset, base, layout, prose)
+└── astro.config.mjs           # Auto GitHub Pages base-path detection
+```
+
+<Callout variant="tip" title="No Lock-In by Design">
+  Want a pure documentation site with no landing page? Replace `src/pages/index.astro` with a redirect to `/docs/getting-started` or build your own custom sections. Want zero smooth scroll or particles? Flip `smoothScroll: false` or `particles: false` in `src/config/site.config.ts`.
+</Callout>
+
+## Available Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start local development server with HMR and dev-mode search fallback |
+| `npm run check` | Run strict Astro + TypeScript diagnostics (`astro check`) |
+| `npm run build` | Build static HTML in `dist/` and generate the offline Pagefind search index |
+| `npm run template:cleared` | Show only your own site, without the examples |
+| `npm run template:example` | Show the example site again |
+| `npm run verify` | Check content, types and build in one go |
+| `npm run preview` | Preview the production `dist/` bundle locally, including Pagefind search |

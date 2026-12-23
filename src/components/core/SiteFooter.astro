@@ -1,0 +1,28 @@
+---
+import { siteConfig } from '@config/site';
+import { withBase } from '@utils/url';
+
+const links = [
+  ...siteConfig.footer.links,
+  ...siteConfig.socials.map((social) => ({ ...social, external: true })),
+];
+---
+
+<footer class="site-footer">
+  <p>{siteConfig.footer.note}</p>
+  <ul>
+    {
+      links.map((link) => (
+        <li>
+          <a
+            href={withBase(link.href)}
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noopener noreferrer' : undefined}
+          >
+            {link.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</footer>

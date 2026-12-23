@@ -1,0 +1,100 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { siteConfig } from '@config/site';
+import { getDocsNavigation } from '@utils/docs';
+import { withBase } from '@utils/url';
+
+const manuals = await Promise.all(
+  siteConfig.manuals.map(async (manual) => ({
+    manual,
+    groups: (await getDocsNavigation(manual.id)).groups,
+  }))
+);
+---
+
+<BaseLayout title="All pages" description="Every documentation page, grouped by manual and section.">
+  <div class="container page">
+    <header data-enter>
+      <p class="eyebrow">Documentation</p>
+      <h1>All pages</h1>
+    </header>
+
+    {
+      manuals.every(({ groups }) => groups.length === 0) && (
+        <p class="lead" style="margin-top:12px;">No page has been published yet.</p>
+      )
+    }
+
+    {
+      manuals.filter(({ groups }) => groups.length > 0).map(({ manual, groups }) => (
+        <section class="manual" data-accent={manual.accent ?? siteConfig.theme.accent}>
+          <div class="manual-title">
+            <span class="accent-dot" aria-hidden="true" />
+            <h2>{manual.name}</h2>
+            <span class="tag">v{manual.version}</span>
+          </div>
+          <div class="groups">
+            {groups.map((group) => (
+              <div>
+                <h3 class="docs-nav-label">{group.label}</h3>
+                <ul>
+                  {group.items.map((item) => (
+                    <li>
+                      <a href={withBase(item.slug)}>
+                        <strong>{item.title}</strong>
+                        <span>{item.description}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .manual {
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .manual-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .manual-title h2 {
+    font-size: var(--text-xl);
+  }
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 28px 32px;
+  }
+  ul {
+    list-style: none;
+  }
+  li a {
+    display: grid;
+    gap: 2px;
+    padding: 11px 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+  li strong {
+    font-size: var(--text-md);
+    font-weight: 600;
+  }
+  li a:hover strong {
+    color: var(--accent-text);
+  }
+  li span {
+    font-size: var(--text-xs);
+    line-height: 18px;
+    color: var(--text-secondary);
+  }
+</style>

@@ -1,0 +1,100 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import HubCatalog from '@components/hub/HubCatalog.astro';
+import { siteConfig } from '@config/site';
+import { getDocCounts } from '@utils/docs';
+import { formatEngineRange } from '@utils/nav';
+
+const { manuals, site, engine } = siteConfig;
+const docCounts = await getDocCounts();
+const pageCount = Object.values(docCounts).reduce((sum, count) => sum + count, 0);
+
+const stats = [
+  { value: String(manuals.length), label: manuals.length === 1 ? 'manual' : 'manuals' },
+  { value: String(pageCount), label: 'searchable pages' },
+  { value: formatEngineRange(engine.versions), label: engine.name },
+];
+---
+
+<BaseLayout
+  title={site.hubLabel}
+  description="Every plugin manual, tool and technical reference published in this hub."
+  version={site.badge}
+  cta={{ label: 'Add a manual', href: '/docs/configuration' }}
+>
+  <div class="container page">
+    <header class="hub-head" data-enter>
+      <div>
+        <p class="eyebrow">{site.hubLabel}</p>
+        <h1>One repository. Unlimited public plugin manuals.</h1>
+        <p class="lead">
+          Pick a plugin to open its manual. Each one keeps its own sidebar, version, engine support
+          and accent color.
+        </p>
+      </div>
+      <dl>
+        {
+          stats.map(({ value, label }) => (
+            <div>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </header>
+
+    <HubCatalog manuals={manuals} docCounts={docCounts} />
+  </div>
+</BaseLayout>
+
+<style>
+  .hub-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 48px;
+    margin-bottom: 32px;
+  }
+  .hub-head > div {
+    flex: 1 1 420px;
+    max-width: 640px;
+  }
+  .lead {
+    margin-top: 12px;
+  }
+  dl {
+    display: flex;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+  }
+  dl > div {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 12px 20px;
+  }
+  dl > div + div {
+    border-left: 1px solid var(--border-subtle);
+  }
+  dt {
+    font-size: var(--text-2xs);
+    color: var(--text-muted);
+  }
+  dd {
+    font-size: 1.125rem;
+    line-height: 26px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  @media (max-width: 560px) {
+    dl {
+      width: 100%;
+    }
+    dl > div {
+      flex: 1;
+      padding-inline: 14px;
+    }
+  }
+</style>

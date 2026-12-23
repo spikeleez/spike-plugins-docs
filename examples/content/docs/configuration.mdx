@@ -1,0 +1,236 @@
+---
+title: Configuration
+description: Control branding, engine metadata, navigation, sidebar groups, and kit feature toggles from src/config/site.config.ts.
+section: getting-started
+order: 2
+updatedAt: 2026-12-21
+---
+import ParamTable from '@components/docs/ParamTable.astro';
+import Callout from '@components/docs/Callout.astro';
+
+Every global behavior in this template is controlled from `src/config/site.config.ts` with full TypeScript autocompletion. You never need to hunt through layout files to rename your plugin or disable optional features.
+
+## Core Configuration Structure
+
+```ts
+// src/config/site.config.ts
+export const siteConfig: SiteConfig = {
+  site: {
+    name: 'My Unreal Plugin',
+    mark: 'MP', // 1–3 characters for the brand mark, or set `logoSrc`
+    badge: 'v2.4',
+    hubLabel: 'Plugin Hub', // name of the /hub catalog
+    tagline: 'Real-Time Procedural Environments for Unreal Engine 5',
+    description: 'Official documentation and API reference.',
+    lang: 'en',
+  },
+  engine: {
+    name: 'Unreal Engine',
+    versions: ['UE 5.3', 'UE 5.4', 'UE 5.5'],
+    platforms: ['Win64', 'Linux', 'macOS'],
+    repositoryUrl: 'https://github.com/your-org/your-plugin',
+    editDocsBaseUrl: 'https://github.com/your-org/your-plugin/edit/main/src/content/docs',
+  },
+  theme: {
+    defaultMode: 'dark',
+    allowToggle: true,
+    accent: 'amber', // 'amber' | 'cobalt' | 'emerald' | 'crimson' | 'custom'
+  },
+  motion: {
+    level: 'full', // 'full' | 'subtle' | 'off'
+    allowToggle: true,
+    scrollWeight: true,
+    reveal: true,
+    tilt: true,
+    float: false,
+    pageTransitions: true,
+  },
+  features: {
+    smoothScroll: true,
+    particles: true,
+    search: true,
+    toc: true,
+    prevNext: true,
+    copyCode: true,
+    scrollProgress: true,
+    keyboardNav: true,
+    devConsole: true,
+  },
+};
+```
+
+## Feature Toggles
+
+<ParamTable
+  nameLabel="Feature Flag"
+  params={[
+    {
+      name: 'smoothScroll',
+      type: 'boolean',
+      default: 'true',
+      description: 'Enables Lenis smooth wheel scrolling. Always disabled when motion is off.',
+    },
+    {
+      name: 'particles',
+      type: 'boolean',
+      default: 'true',
+      description: 'Enables the ambient Canvas 2D particle field on the landing hero.',
+    },
+    {
+      name: 'search',
+      type: 'boolean',
+      default: 'true',
+      description: 'Mounts the Cmd/Ctrl+K search palette, scoped per manual. Uses Pagefind in production and /search-index.json in dev.',
+    },
+    {
+      name: 'toc',
+      type: 'boolean',
+      default: 'true',
+      description: 'Renders the sticky "On This Page" Table of Contents column on doc pages (can also be hidden per-page via frontmatter hideToc: true).',
+    },
+    {
+      name: 'prevNext',
+      type: 'boolean',
+      default: 'true',
+      description: 'Displays automatic Previous / Next navigation cards at the bottom of each doc page.',
+    },
+    {
+      name: 'copyCode',
+      type: 'boolean',
+      default: 'true',
+      description: 'Shows the Copy button on Markdown/MDX code windows.',
+    },
+    {
+      name: 'scrollProgress',
+      type: 'boolean',
+      default: 'true',
+      description: 'Displays a 2px reading progress bar under the workspace bar on documentation pages.',
+    },
+    {
+      name: 'keyboardNav',
+      type: 'boolean',
+      default: 'true',
+      description: 'Press / to search, or G and then a letter to jump to a rail destination.',
+    },
+    {
+      name: 'devConsole',
+      type: 'boolean',
+      default: 'true',
+      description: 'Publishes /dev, a static helper that drafts config snippets. Set to false to remove the route and its rail icon.',
+    },
+  ]}
+/>
+
+## Motion
+
+`motion.level` sets how strong the movement is when a reader first arrives, and each effect has its own switch. See [Motion, Scroll & Particles](/docs/components/motion-and-particles) for what each one does.
+
+## Navigation
+
+Each `nav` entry is a destination in the command rail on desktop and in the drawer on mobile:
+
+```ts title="src/config/site.config.ts"
+nav: [
+  { label: 'Home', href: '/', icon: 'home', shortcut: 'g' },
+  {
+    label: 'Documentation',
+    shortLabel: 'Docs',          // used in the mobile drawer
+    href: '/docs/getting-started',
+    match: '/docs',              // path prefix that marks it active
+    icon: 'book',                // add more in src/config/icons.ts
+    shortcut: 'd',               // press G, then D
+  },
+],
+```
+
+Entries with `requires: 'hub'` hide themselves when only one manual is registered.
+
+## Manuals
+
+One entry in `manuals` builds a single-plugin site. Two or more turn on the `/hub` catalog and the manual switcher:
+
+```ts title="src/config/site.config.ts"
+manuals: [
+  {
+    id: 'lumenforge',            // referenced by `manual` in frontmatter
+    name: 'LumenForge GI',
+    tagline: 'Real-time global illumination for stylized worlds.',
+    category: 'Rendering',
+    version: '1.2.0',
+    status: 'stable',
+    engineVersions: ['UE 5.4', 'UE 5.5'],
+    entryHref: '/docs/lumenforge/install',
+    accent: 'cobalt',
+  },
+],
+```
+
+## Announcement Banner
+
+Set `announcement.enabled` to show a dismissible banner on every page. Change its `id` when the message changes, so readers who closed the previous one see it again. The Dev Console (`/dev`) previews it and writes the snippet for you.
+
+## Frontmatter Reference for Docs
+
+Every `.md` or `.mdx` file in `src/content/docs/` is schema-validated by `src/content.config.ts`:
+
+<ParamTable
+  nameLabel="Frontmatter Key"
+  params={[
+    {
+      name: 'title',
+      type: 'string',
+      required: true,
+      description: 'Page title used in the H1 header, sidebar link, search index, and browser <title>.',
+    },
+    {
+      name: 'description',
+      type: 'string',
+      required: true,
+      description: 'Short summary rendered below the title and in SEO / Open Graph meta tags.',
+    },
+    {
+      name: 'manual',
+      type: 'string',
+      default: 'first manual',
+      description: 'ID of the manual this page belongs to, from siteConfig.manuals.',
+    },
+    {
+      name: 'section',
+      type: 'string',
+      default: '"getting-started"',
+      description: 'Groups the page in the left sidebar. Matches siteConfig.sidebarSections or creates a new group automatically.',
+    },
+    {
+      name: 'order',
+      type: 'number',
+      default: '100',
+      description: 'Numeric sort position inside its sidebar section (lower numbers appear first).',
+    },
+    {
+      name: 'badge',
+      type: 'string',
+      description: 'Optional pill badge shown next to the sidebar link and doc header (e.g. "C++", "New", "Beta").',
+    },
+    {
+      name: 'engineVersions',
+      type: 'string[]',
+      description: 'Optional engine compatibility tags rendered in the page header.',
+    },
+    {
+      name: 'hideToc',
+      type: 'boolean',
+      default: 'false',
+      description: 'Hides the right-hand Table of Contents on wide showcase or reference pages.',
+    },
+    {
+      name: 'draft',
+      type: 'boolean',
+      default: 'false',
+      description: 'Keeps the page out of the site, the sidebar and search.',
+    },
+  ]}
+/>
+
+<Callout variant="note" title="Automatic Subpath Safety">
+  Whenever you reference internal links or local files inside `public/` (such as `/media/demo.jpg`), wrap paths with `withBase()` in custom Astro/React components. All built-in kit components already do this automatically so project GitHub Pages URLs like `https://user.github.io/my-plugin/` never break.
+</Callout>
