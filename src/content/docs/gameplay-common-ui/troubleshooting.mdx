@@ -13,10 +13,17 @@ updatedAt: 2026-12-23
 * Look for a "Layer not found" warning in the log (`LogGameplayCommonUI`).
 * Use `showdebug GameplayCommonUI` to see what each layer displays.
 
-### The editor crashes when I open the settings screen.
+### Apply, Back and notification keys do nothing.
 
-Turn on **Enable Enhanced Input Support** in *Project Settings → Common UI Input Settings*. See
-[Installation](/docs/gameplay-common-ui/installation).
+Turn on **Enable Enhanced Input Support** in *Project Settings → Game → Common Input Settings* and restart the
+editor. The log says *Enhanced Input actions are ignored by the UI* while it is off. In versions before 2.1 the editor
+crashed instead.
+
+### The Back icon is missing on gamepad.
+
+One of your gameplay mapping contexts uses the same button (for example, B for crouch) with a higher priority, so Enhanced
+Input gives the button to it. While a menu is open, give *UserInterfaceMappingContext* a higher priority than your
+gameplay contexts, or remove those contexts.
 
 ### Gamepad can't navigate my menu.
 

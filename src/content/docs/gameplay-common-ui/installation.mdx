@@ -27,13 +27,13 @@ import Callout from '@components/docs/Callout.astro';
 These settings are required by CommonUI itself, not specifically by this plugin:
 
 * *Project Settings → Engine → General Settings → **Game Viewport Client Class*** = `CommonGameViewportClient`.
-* *Project Settings → Plugins → **Common UI Input Settings***:
-  * turn on **Enable Enhanced Input Support**;
+* *Project Settings → Game → **Common Input Settings***:
+  * turn on **Enable Enhanced Input Support** and restart the editor;
   * set your **Input Data** (click and back actions). `ExampleCommonInputData` works out of the box.
 
-<Callout variant="danger" title="Enhanced Input Support is required">
+<Callout variant="warning" title="Enhanced Input Support is required">
 
-The example settings screen uses Enhanced Input actions. Opening it with **Enable Enhanced Input Support** turned off crashes the editor.
+The settings screen, the notification keys and the carousel use Enhanced Input actions. While the option is off, the plugin ignores those actions and writes the fix to the log. Before 2.1 this crashed the editor.
 
 </Callout>
 

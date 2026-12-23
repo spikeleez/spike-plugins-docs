@@ -19,11 +19,17 @@ changes:
   - type: changed
     text: 'Notification action keys answer during gameplay and in menus, and the key is shown on the action button.'
   - type: fixed
+    text: 'The editor no longer crashes when the settings screen, a notification key or a carousel action is used while CommonUI has `Enable Enhanced Input Support` off. The log says how to turn it on.'
+  - type: fixed
+    text: 'The example brightness screen works: it now derives from Gameplay Brightness Editor, and its hint describes the calibration.'
+  - type: fixed
+    text: 'Enabling or disabling `ExampleButtonBoundAction` no longer raises a Blueprint error.'
+  - type: fixed
     text: 'Example assets open on 5.7 again. 20 of them had been saved with 5.8, including the default primary layout.'
   - type: fixed
     text: 'Example texts and icons no longer need Substrate. With it disabled, icons were drawn as white squares.'
-  - type: fixed
-    text: 'Din font: every typeface points at its own font face.'
+  - type: removed
+    text: 'The DIN example font. No other example asset used it. If your widgets do, point them to `Font_Poppins` or to a font you have a license for before you update.'
   - type: fixed
     text: 'C++: `GameplayNotificationWidget.h` compiles on its own.'
 ---

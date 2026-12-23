@@ -41,3 +41,9 @@ APIs keep working and can be replaced when convenient.
 | `UGameplayCommonUISettings::RegisteredActivatableWidgets_Legacy` | `RegisteredActivatableWidgets` / `FindRegisteredWidget` (the legacy map is still read) |
 | `UGameplayCommonUISettings::bDisableTabNaviation` | `bDisableTabNavigation` (migrated automatically) |
 | Button functions/properties renamed in 1.x builds (`SetButtonDisplayText`, `ButtonTitle`, ...) | Redirected to `SetButtonText`, `ButtonText`, `ButtonTooltipText` (no action needed) |
+
+## From 2.0 to 2.1
+
+2.1 has no breaking API changes. One example asset was removed: the **DIN** font (`Art/Fonts/Din`). If one of your
+widgets or text styles uses `Font_Din`, point it to `Font_Poppins` or to a font you have a license for before you
+update.
