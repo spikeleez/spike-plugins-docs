@@ -1,0 +1,29 @@
+---
+title: 'Gameplay tags'
+description: 'Every gameplay tag the plugin declares or reads.'
+manual: gameplay-common-ui
+section: reference
+order: 7
+updatedAt: 2026-12-23
+---
+| Tag | Use |
+|---|---|
+| `GameplayCommonUI.Layer.Game / GameMenu / Menu / Modal` | Default layers. Add your own under `GameplayCommonUI.Layer`. |
+| `GameplayCommonUI.Widget.*` | Your widgets registered in Project Settings (push by tag). |
+| `GameplayCommonUI.Notification.Channel.Default / System` | Notification channels (add your own under this root). |
+| `GameplayCommonUI.Theme.Color.*` (+ `.Text`, `.Brush`, `.Metric` roots) | Theme tokens. |
+| `UI.Action.Escape` | Escape/pause action used by the Game Layout. |
+| `UI.Action.EditSafeZone`, `UI.Action.EditBrightness` | Settings named actions. |
+| `GameplayCommonSettings.Setting.RequiresConfirmation` | Settings that use the "Keep these settings?" flow. |
+| `Platform.Trait.Input.PrimaryController`, `Platform.Trait.Input.HasStrictControllerPairing` | Controller traits. |
+| `Platform.Trait.SupportsWindowedMode`, `SupportsChangingAudioOutputDevice`, `BinauralSettingControlledByOS`, `SupportsBackgroundAudio`, `NeedsBrightnessAdjustment`, `SupportsLatencyStats`, `SupportsLatencyMarkers` | Platform traits used by the settings edit conditions. |
+| `Subtitle.TextColor.*` | Subtitle colors. |
+| `GameplayCommonUI.Example.*` | Used by the [Examples Showcase](/docs/gameplay-common-ui/examples-showcase) (notification actions, radial items, the example extension point). Declared in `Config/Tags/GameplayCommonUIExtrasTags.ini`. |
+
+## C++ access
+
+Native tags are declared in:
+
+* `Misc/GameplayCommonTags.h` — e.g. `GameplayCommonTags::Layer_Menu` (module **GameplayCommonUI**).
+* `Misc/GameplayCommonSettingsTags.h` — e.g. `GameplayCommonSettingsTags::Setting_RequiresConfirmation` (module
+  **GameplayCommonSettings**).

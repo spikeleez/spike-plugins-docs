@@ -1,0 +1,59 @@
+---
+title: 'The settings screen'
+description: 'Gameplay Setting Screen — applying, cancelling, resetting and confirming changes.'
+manual: gameplay-common-ui
+section: settings
+order: 2
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import ImageHotspots from '@components/media/ImageHotspots';
+
+**Gameplay Setting Screen** is the activatable screen that hosts the settings panel.
+
+<ImageHotspots
+  client:visible
+  src="/media/gameplay-common-ui/settings-video.jpg"
+  alt="Video page of the example settings screen"
+  windowTitle="ExampleSettingsScreen"
+  hotspots={[
+    { x: 40, y: 3, title: 'Tabs', description: 'One tab per collection listed in Registered Tabs.' },
+    { x: 26, y: 40, title: 'Entries', description: 'Each setting class has its own entry widget: rotator, slider, button or key binding.' },
+    { x: 76, y: 16, title: 'Detail view', description: 'Description, options and extensions of the hovered setting.' },
+    { x: 78, y: 96, title: 'Action bar', description: 'Apply, cancel and back, with the icon of the current input method.' },
+  ]}
+/>
+
+## Properties
+
+| Property | Description |
+|---|---|
+| **Registry Class** | The registry to build (the example registry or yours). |
+| **Return Behavior** | What leaving the screen does with unapplied changes: *Apply Changes* (1.x behavior), *Prompt If Dirty* (asks), *Discard Changes*. |
+| **Confirm Risky Changes** / Confirmation Timeout | After applying settings tagged `GameplayCommonSettings.Setting.RequiresConfirmation` (resolution, window mode, monitor), asks "Keep these settings?" and reverts on timeout. |
+| Apply / Cancel / Return Action | Input actions. |
+
+## Functions and events
+
+| Name | Description |
+|---|---|
+| Apply Changes / Cancel Changes | Apply or revert pending changes. |
+| **Reset All To Default** | Resets every setting of the registry. |
+| **Reset Visible To Default** | Resets only the settings on the current page. |
+| Navigate To Setting(s) | Opens the page of a setting (by dev name). |
+| Has Any Setting Dirty | Whether there are unapplied changes. |
+| *Handle Setting Dirty State Changed* | Event — enable/disable your Apply button here. |
+| *On Confirmation Resolved* | Event — the "Keep these settings?" answer. |
+
+## Binds
+
+| Bind | Required | Type |
+|---|---|---|
+| `Settings_Panel` | yes | **Gameplay Setting Panel** (which itself needs `ListView_Settings` and `Details_Settings`) |
+
+<Callout variant="tip">
+
+**Recommended setup:** enable **Confirm Risky Changes**, set **Return Behavior** to *Prompt If Dirty*, and add a
+Reset button that calls **Reset Visible To Default**.
+
+</Callout>

@@ -1,0 +1,96 @@
+---
+title: 'Notifications'
+description: 'Queued toasts with channels, priority, progress and actions.'
+manual: gameplay-common-ui
+section: systems
+order: 2
+updatedAt: 2026-12-23
+---
+import BlueprintGraph from '@components/docs/BlueprintGraph';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+import VideoShowcase from '@components/media/VideoShowcase';
+
+Notifications (toasts) are queued per local player by the **Gameplay Common Notification Subsystem** and displayed by
+**Notification Host** widgets you place in your UI.
+
+<VideoShowcase client:visible src="/media/gameplay-common-ui/notifications.mp4" poster="/media/gameplay-common-ui/notifications.jpg" title="A download, an invite and an objective stacking up" windowTitle="Play In Editor · Notification Host" ambientLoop />
+
+## Setup
+
+<Steps>
+<StepItem title="Notification widget">
+
+Create a widget with parent **Gameplay Notification Widget**. Optional binds:
+
+| Bind | Type |
+|---|---|
+| `Text_Title` | Text |
+| `Text_Message` *or* `RichText_Message` | Text / Rich Text |
+| `LazyImage_Icon` | Common Lazy Image |
+| `ProgressBar_Progress` | Progress Bar (shown when the descriptor has *Show Progress*) |
+| `ProgressBar_Lifetime` | Progress Bar (remaining time) |
+| `Panel_Actions` | Horizontal Box (action buttons) |
+
+Set **Action Button Class** for action buttons, and style the widget from its severity in **On Notification Setup**.
+Leave Intro/Outro empty to get the built-in slide + fade.
+
+</StepItem>
+<StepItem title="Host">
+
+Create a widget with parent **Gameplay Notification Host** containing a panel named `Panel_Notifications` (a Vertical
+Box). Set:
+
+* **Notification Widget Class**
+* **Max Visible**
+* **Channels** (empty = default channel)
+* **Pause While Layers Active** (e.g. `Layer.Menu`, `Layer.Modal`)
+
+</StepItem>
+<StepItem title="Place the host">
+
+Put the host in your **primary layout** above the layers (so it works in game and in menus), or inside any HUD.
+
+</StepItem>
+</Steps>
+
+## Showing a notification
+
+| Node | Description |
+|---|---|
+| **Make Simple Notification** *(Title, Message, Severity, Duration, Channel, Priority)* | Builds a descriptor. |
+| **Show Notification** (async) | Outputs *On Shown*, *On Action Triggered* (with the action tag) and *On Dismissed* (with the reason: Expired, Dismissed, Action Triggered, Cleared). |
+| **Queue Notification** | Fire and forget; returns a handle. |
+| **Update Notification Progress** | Updates the progress bar of a handle. |
+| **Dismiss Notification** | Closes a handle. |
+
+<BlueprintGraph client:visible src="/blueprints/gameplay-common-ui/show-notification.txt" title="Show a notification" height={560} />
+
+## Descriptor fields
+
+| Field | Description |
+|---|---|
+| Channel | Which hosts display it (`GameplayCommonUI.Notification.Channel.Default` / `.System`, or your own). |
+| Title, Message, Icon, Severity | Content (Info, Success, Warning, Error). |
+| Duration | Seconds visible; 0 or less = until dismissed. |
+| Priority | Higher priorities leave the queue first. |
+| **Dedupe Key** | A notification with the same key updates the existing one instead of adding another ("Saving… 40%"). |
+| Show Progress / Progress | Progress bar 0..1. |
+| **Actions** | Buttons with an *Action Tag*, text, an optional **Input Action** (works without focusing the notification) and *Dismiss On Trigger*. |
+| Widget Class Override, Payload | Custom widget and free data for it. |
+
+## Notification subsystem
+
+Get **Gameplay Common Notification Subsystem** from the local player:
+
+* *Show / Update / Dismiss Notification*, *Dismiss All Notifications* (per channel)
+* *Trigger Notification Action*, *Set Channel Paused*
+* *Is Notification Active / Visible*, *Get Active Notification Count*
+* **Get Notification History** (size set in Project Settings, default 50)
+* Events *On Notification Shown / Dismissed / Action Triggered*
+
+## Pausing
+
+* Hovering a notification pauses its timer (*Pause Timer On Hover*).
+* Hosts pause while their layer is suppressed with *Pause Notifications*, or while a *Pause While Layers Active*
+  layer shows a widget.

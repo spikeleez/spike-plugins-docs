@@ -1,0 +1,388 @@
+---
+title: 'Blueprint node library'
+description: 'Every latent node and library function of the framework, with its pins, defaults and what it does.'
+manual: gameplay-common-ui
+section: widgets
+order: 5
+badge: Blueprint
+still: true
+updatedAt: 2026-12-23
+---
+import BlueprintNode from '@components/docs/BlueprintNode.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+Right-click in any Blueprint graph and type the name of a node. Latent nodes (with a clock) continue through their output pins; every one of them completes exactly once, on success, failure or cancel.
+
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/nodes-library.png" alt="Latent nodes of Gameplay Common UI in the Blueprint editor" windowTitle="Blueprint editor · Latent nodes" />
+
+## Screens and layers
+
+### Push Activatable Widget for Class
+
+Asynchronously pushes a widget of a specific class to a layer.
+
+<BlueprintNode
+  title="Push Activatable Widget for Class"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Owning Player", "type": "object"}, {"name": "Widget Class", "type": "object"}, {"name": "Layer Tag", "type": "struct"}, {"name": "Suspend Input Until Complete", "type": "bool", "defaultValue": "true"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "Before Push", "type": "exec"}, {"name": "After Push", "type": "exec"}, {"name": "Activatable Widget", "type": "object"}]}
+/>
+
+### Push Activatable Widget for Tag
+
+Asynchronously pushes a widget identified by a tag to a layer.
+
+<BlueprintNode
+  title="Push Activatable Widget for Tag"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Owning Player", "type": "object"}, {"name": "Widget Tag", "type": "struct"}, {"name": "Layer Tag", "type": "struct"}, {"name": "Suspend Input Until Complete", "type": "bool", "defaultValue": "true"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "Before Push", "type": "exec"}, {"name": "After Push", "type": "exec"}, {"name": "Activatable Widget", "type": "object"}]}
+/>
+
+| Output | Fires when |
+|---|---|
+| **Before Push** | Event fired after the widget is loaded but BEFORE it is pushed to the layer |
+| **After Push** | Event fired AFTER the widget has been successfully pushed and activated |
+
+### Create Widget Async
+
+Asynchronously loads a widget class and creates an instance.
+
+<BlueprintNode
+  title="Create Widget Async"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Owning Player", "type": "object"}, {"name": "Widget Class", "type": "object"}, {"name": "Suspend Input Until Complete", "type": "bool", "defaultValue": "true"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "On Complete", "type": "exec"}, {"name": "On Failed", "type": "exec"}, {"name": "User Widget", "type": "object"}]}
+/>
+
+| Output | Fires when |
+|---|---|
+| **On Complete** | Event fired when the widget class has been loaded and the widget instance created |
+| **On Failed** | Event fired (with a null widget) when the class could not be loaded or the owning player is invalid |
+
+### Wait For Primary Layout
+
+Waits until the player's primary layout is created by the UI policy.
+
+<BlueprintNode
+  title="Wait For Primary Layout"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Owning Player", "type": "object"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "On Ready", "type": "exec"}, {"name": "On Failed", "type": "exec"}, {"name": "Primary Layout", "type": "object"}]}
+/>
+
+| Output | Fires when |
+|---|---|
+| **On Ready** | Fired once with the primary layout. |
+| **On Failed** | Fired if the player is invalid (the layout can never be created). |
+
+### Wait For Layer Changed
+
+Listens to a layer of the player's primary layout; with bTriggerOnce the node ends after the first event, otherwise call Cancel.
+
+<BlueprintNode
+  title="Wait For Layer Changed"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Owning Player", "type": "object"}, {"name": "Layer Tag", "type": "struct"}, {"name": "Trigger Once", "type": "bool", "defaultValue": "true"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "On Changed", "type": "exec"}, {"name": "On Empty", "type": "exec"}, {"name": "Displayed Widget", "type": "object"}]}
+/>
+
+| Output | Fires when |
+|---|---|
+| **On Changed** | Fired when the layer displays a different widget. |
+| **On Empty** | Fired when the layer no longer displays any widget. |
+
+### Wait For Widget Deactivated
+
+Waits for the widget's next deactivation.
+
+<BlueprintNode
+  title="Wait For Widget Deactivated"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Widget", "type": "object"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "On Deactivated", "type": "exec"}, {"name": "Widget", "type": "object"}]}
+/>
+
+| Output | Fires when |
+|---|---|
+| **On Deactivated** | Fired once when the widget deactivates (immediately with a null widget if none was given). |
+
+## Transitions and fades
+
+### Play Widget Transition
+
+Plays a transition on the widget: forward animates it in (0 -> rest), reverse animates it out (rest -> 0).
+
+<BlueprintNode
+  title="Play Widget Transition"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Widget", "type": "object"}, {"name": "Transition", "type": "object"}, {"name": "Reverse", "type": "bool", "defaultValue": "false"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "On Finished", "type": "exec"}, {"name": "On Interrupted", "type": "exec"}, {"name": "Widget", "type": "object"}]}
+/>
+
+### Fade Widget
+
+Fades the widget's render opacity from its current value to TargetOpacity.
+
+<BlueprintNode
+  title="Fade Widget"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Widget", "type": "object"}, {"name": "Target Opacity", "type": "float", "defaultValue": "0.0"}, {"name": "Duration", "type": "float", "defaultValue": "0.25"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "On Finished", "type": "exec"}, {"name": "On Interrupted", "type": "exec"}, {"name": "Widget", "type": "object"}]}
+/>
+
+| Output | Fires when |
+|---|---|
+| **On Finished** | Fired when the transition reached its end. |
+| **On Interrupted** | Fired when the transition was interrupted (cancelled, widget destroyed or replaced by another transition). |
+
+### Fade Screen
+
+Fades to TargetAlpha (1 = covered by Color, 0 = clear); leave PlayerController empty to fade every local player. Survives map travel.
+
+<BlueprintNode
+  title="Fade Screen"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Player Controller", "type": "object"}, {"name": "Target Alpha", "type": "float", "defaultValue": "1.0"}, {"name": "Duration", "type": "float", "defaultValue": "0.5"}, {"name": "Color", "type": "struct", "defaultValue": "Black"}, {"name": "Block Input", "type": "bool", "defaultValue": "true"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "On Finished", "type": "exec"}]}
+/>
+
+| Output | Fires when |
+|---|---|
+| **On Finished** | Fired once every faded screen reached the target. |
+
+## Notifications
+
+### Show Notification
+
+Queues a notification for the player (resolved from the context when Owning Player is empty).
+
+<BlueprintNode
+  title="Show Notification"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Descriptor", "type": "struct"}, {"name": "Owning Player", "type": "object"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "On Shown", "type": "exec"}, {"name": "On Action Triggered", "type": "exec"}, {"name": "On Dismissed", "type": "exec"}, {"name": "Handle", "type": "struct"}, {"name": "Action Tag", "type": "struct"}, {"name": "Reason", "type": "enum"}]}
+/>
+
+| Output | Fires when |
+|---|---|
+| **On Shown** | Fired when the notification appears on screen. |
+| **On Action Triggered** | Fired every time one of its actions is triggered. |
+| **On Dismissed** | Fired once when it leaves the screen or the queue (also when the node is cancelled or no player was found). |
+
+## Dialogs
+
+### Show Confirmation Yes
+
+Shows a simple dialog with only a "Yes" button.
+
+<BlueprintNode
+  title="Show Confirmation Yes"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Title", "type": "string"}, {"name": "Message", "type": "string"}, {"name": "Show Error", "type": "bool"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "Dialog Result", "type": "exec"}, {"name": "Result", "type": "enum"}]}
+/>
+
+### Show Confirmation Yes/No
+
+Shows a dialog with "Yes" and "No" buttons.
+
+<BlueprintNode
+  title="Show Confirmation Yes/No"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Title", "type": "string"}, {"name": "Message", "type": "string"}, {"name": "Show Error", "type": "bool"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "Dialog Result", "type": "exec"}, {"name": "Result", "type": "enum"}]}
+/>
+
+### Show Confirmation Yes/No/Cancel
+
+Shows a dialog with "Yes", "No", and "Cancel" buttons.
+
+<BlueprintNode
+  title="Show Confirmation Yes/No/Cancel"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Title", "type": "string"}, {"name": "Message", "type": "string"}, {"name": "Show Error", "type": "bool"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "Dialog Result", "type": "exec"}, {"name": "Result", "type": "enum"}]}
+/>
+
+### Show Confirmation Ok
+
+Shows a simple dialog with only an "Ok" button.
+
+<BlueprintNode
+  title="Show Confirmation Ok"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Title", "type": "string"}, {"name": "Message", "type": "string"}, {"name": "Show Error", "type": "bool"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "Dialog Result", "type": "exec"}, {"name": "Result", "type": "enum"}]}
+/>
+
+### Show Confirmation Ok/Cancel
+
+Shows a dialog with "Ok" and "Cancel" buttons.
+
+<BlueprintNode
+  title="Show Confirmation Ok/Cancel"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Title", "type": "string"}, {"name": "Message", "type": "string"}, {"name": "Show Error", "type": "bool"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "Dialog Result", "type": "exec"}, {"name": "Result", "type": "enum"}]}
+/>
+
+### Show Confirmation with Tag
+
+Shows a custom dialog identified by a tag.
+
+<BlueprintNode
+  title="Show Confirmation with Tag"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Dialog Tag", "type": "struct"}, {"name": "Show Error", "type": "bool"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "Dialog Result", "type": "exec"}, {"name": "Result", "type": "enum"}]}
+/>
+
+### Show Confirmation with Descriptor
+
+Shows a dialog built from a descriptor (see Make Confirmation Descriptor) and waits for the result.
+
+<BlueprintNode
+  title="Show Confirmation with Descriptor"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Descriptor", "type": "object"}, {"name": "Show Error", "type": "bool"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "Dialog Result", "type": "exec"}, {"name": "Result", "type": "enum"}]}
+/>
+
+| Output | Fires when |
+|---|---|
+| **Dialog Result** | Event triggered with the user's response once the dialog is closed |
+
+### Show Text Input Dialog
+
+Shows a text input dialog with Ok / Cancel (needs Text Input Dialog Class in the project settings).
+
+<BlueprintNode
+  title="Show Text Input Dialog"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Title", "type": "string"}, {"name": "Message", "type": "string"}, {"name": "Initial Text", "type": "string"}, {"name": "Hint Text", "type": "string"}, {"name": "Min Length", "type": "int", "defaultValue": "1"}, {"name": "Max Length", "type": "int", "defaultValue": "0"}, {"name": "Is Password", "type": "bool", "defaultValue": "false"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "On Confirmed", "type": "exec"}, {"name": "On Cancelled", "type": "exec"}, {"name": "Text", "type": "string"}]}
+/>
+
+### Show Text Input Dialog (Descriptor)
+
+Shows a text input dialog from a descriptor (see Make Text Input Descriptor).
+
+<BlueprintNode
+  title="Show Text Input Dialog (Descriptor)"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Descriptor", "type": "object"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "On Confirmed", "type": "exec"}, {"name": "On Cancelled", "type": "exec"}, {"name": "Text", "type": "string"}]}
+/>
+
+| Output | Fires when |
+|---|---|
+| **On Confirmed** | Fired when the player confirmed valid text. |
+| **On Cancelled** | Fired when the dialog was cancelled, killed or could not be shown (with the text at that moment). |
+
+## Input
+
+### Wait For Input Method Changed
+
+Listens for input method changes; with bTriggerOnce the node ends after the first change, otherwise call Cancel.
+
+<BlueprintNode
+  title="Wait For Input Method Changed"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Owning Player", "type": "object"}, {"name": "Trigger Once", "type": "bool", "defaultValue": "false"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "On Changed", "type": "exec"}, {"name": "New Input Type", "type": "enum"}]}
+/>
+
+| Output | Fires when |
+|---|---|
+| **On Changed** | Fired when the input method changes. |
+
+## Library functions
+
+Instant nodes from **Gameplay Common UI Library** and **Gameplay Common Theme Library**.
+
+### Input
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Owning Player Input Type** | `Widget Context Object` | `ECommonInputType` | Returns the current input type (Mouse/Keyboard, Gamepad, Touch) for the widget's owning player |
+| **Is Owning Player Using Touch** | `Widget Context Object` | `bool` | Returns true if the widget's owning player is currently using touch input |
+| **Is Owning Player Using Gamepad** | `Widget Context Object` | `bool` | Returns true if the widget's owning player is currently using a gamepad |
+| **Suspend Input For Player** | `Player Controller, Suspend Reason` | `FName` | Suspends game input for a specific player |
+| **Resume Input For Player** | `Player Controller, Suspend Reason` |  | Resumes game input for a specific player |
+| **Get Player Input Type** | `Player Controller` | `ECommonInputType` | Returns the current input type (Mouse/Keyboard, Gamepad, Touch) of the player. |
+
+### Layers
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Pop Single Widget** | `Activatable Widget` |  | Immediately removes a specific activatable widget from the UI stack |
+| **Pop Widgets From Layer** | `Owning Player, Layer Tag` |  | Removes all widgets from a specific UI layer for the given player |
+| **Pop Widgets From Layout** | `Owning Player` |  | Removes all widgets from the primary layout (clears the screen) for the given player |
+| **Get Local Player From Controller** | `Player Controller` | `ULocalPlayer*` | Helper to safely cast a PlayerController to a LocalPlayer |
+| **Get Primary Layout** | `Owning Player` | `UGameplayPrimaryLayout*` | Returns the player's primary layout (null until the UI policy created it). |
+| **Push Widget To Layer** | `Owning Player, Layer Tag, Widget Class` | `UCommonActivatableWidget*` | Pushes a new instance of the class onto the player's layer and returns it. |
+| **Push Widget To Layer Unique** | `Owning Player, Layer Tag, Widget Class` | `UCommonActivatableWidget*` | Returns the instance of the class already on the layer (popping everything above it) or pushes a new one. |
+| **Replace Top Widget On Layer** | `Owning Player, Layer Tag, Widget Class` | `UCommonActivatableWidget*` | Removes the layer's displayed widget and pushes a new instance of the class in its place. |
+| **Pop Top Widget From Layer** | `Owning Player, Layer Tag` | `bool` | Removes the layer's displayed widget; returns false if the layer was empty. |
+| **Pop Widgets Until** | `Widget` |  | Removes every widget above the given one on its layer, so it becomes the displayed widget. |
+| **Clear Layers Except** | `Owning Player, Layers To Keep` |  | Clears every layer of the player except the given ones. |
+| **Push Widget Instance To Layer** | `Owning Player, Layer Tag, Widget` | `bool` | Adds a widget created with Create Widget to the player's layer (it can later be moved with Move Instance). |
+| **Move Widget To Layer** | `Widget, Target Layer, Mode` | `UCommonActivatableWidget*` | Moves a widget to another layer of its owning player and returns the widget now on that layer. |
+| **Get Top Widget On Layer** | `Owning Player, Layer Tag` | `UCommonActivatableWidget*` | Returns the widget currently displayed on the player's layer (null if empty). |
+| **Get Widgets On Layer** | `Owning Player, Layer Tag` | `TArray<UCommonActivatableWidget*>` | Returns every widget on the player's layer, bottom to top. |
+| **Is Layer Empty** | `Owning Player, Layer Tag` | `bool` | Returns true when the player's layer has no widget. |
+| **Find Layer For Widget** | `Widget, Out Layer Tag` | `bool` | Finds the layer that contains the widget (searched in its owning player's layout). |
+| **Push Layer Suppression** | `Owning Player, Layer Tag, Suppression, Reason` | `FGameplayLayerSuppressionHandle` | Suppresses one of the player's layers (fade + input) until the returned handle is popped. |
+| **Pop Layer Suppression** | `Owning Player, Handle` |  | Removes a suppression pushed with Push Layer Suppression. |
+| **Is Layer Suppressed** | `Owning Player, Layer Tag` | `bool` | Returns true while the player's layer is suppressed (manually, by a policy rule or by a widget). |
+
+### Transitions
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Reduce Motion Enabled** | `Enabled` |  | Makes every widget transition complete instantly (accessibility "reduce motion"); applies to all players. |
+| **Is Reduce Motion Enabled** |  | `bool` | Returns true when reduce motion is enabled. |
+| **Request Close Widget** | `Widget` |  | Asks an activatable widget to close (outro then deactivate); plain CommonUI widgets are deactivated directly. |
+
+### Screen
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Start Screen Fade** | `Owning Player, Target Alpha, Duration, Color, Block Input` |  | Starts a screen fade for the player without waiting for it (use the Fade Screen async node to wait). |
+| **Get Screen Fade Alpha** | `Owning Player` | `float` | Returns the player's current screen fade amount (0 = clear, 1 = covered). |
+| **Push Busy Indicator** | `Owning Player, Reason, Message, Block Input` | `FGameplayBusyHandle` | Shows the player's busy overlay until the returned handle is popped (requests are reference counted). |
+| **Pop Busy Indicator** | `Owning Player, Handle` |  | Removes a busy request pushed with Push Busy Indicator. |
+| **Is Player Busy** | `Owning Player` | `bool` | Returns true while the player's busy overlay has at least one request. |
+
+### Notifications
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Make Simple Notification** | `Title, Message, Severity, Duration, Channel, Priority` | `FGameplayNotificationDescriptor` | Builds a notification descriptor with the most common fields. |
+| **Queue Notification** | `Owning Player, Descriptor` | `FGameplayNotificationHandle` | Queues a notification for the player and returns its handle (use the Show Notification async node to react to it). |
+| **Update Notification Progress** | `Owning Player, Handle, Progress` | `bool` | Updates the progress (0..1) of one of the player's notifications. |
+| **Dismiss Notification** | `Owning Player, Handle` | `bool` | Removes one of the player's notifications. |
+| **Is Valid (Notification Handle)** | `Handle` | `bool` | Returns true when the handle was set (use Is Notification Active on the subsystem to know if it is still shown). |
+
+### Theme
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Active Theme** |  | `UGameplayCommonUITheme*` | Returns the theme in effect for the context (the project's DefaultTheme when no game is running). |
+| **Set Active Theme** | `New Theme` |  | Replaces the game's base theme (restyles every themed widget). |
+| **Set High Contrast Enabled** | `Enabled` |  | Switches to the project's HighContrastTheme while enabled. |
+| **Is High Contrast Enabled** |  | `bool` | Returns true while high contrast is enabled. |
+| **Get Theme Color** | `Token, Fallback` | `FLinearColor` | Returns a color token of the active theme (Fallback when the token is missing). |
+| **Get Theme Brush** | `Token, Found` | `FSlateBrush` | Returns a brush token of the active theme; bFound is false when the token is missing. |
+| **Get Theme Text Style** | `Token` | `TSubclassOf<UCommonTextStyle>` | Returns a text style token of the active theme (null when missing). |
+| **Get Theme Metric** | `Token, Fallback` | `float` | Returns a metric token of the active theme (Fallback when the token is missing). |
+
+### Gameplay Common Settings Library
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Settings Shared** | `Local Player` | `UGameplaySettingsShared*` | Returns the shared (per player, save game) settings of a local player. |
+| **Get Local Settings** | `Local Player` | `UGameplaySettingsLocal*` | Returns the local (per machine) settings. |
+| **Has Platform Trait** | `Trait Tag, Matches Exact` | `bool` | Returns true when the running platform has the trait tag. |
+

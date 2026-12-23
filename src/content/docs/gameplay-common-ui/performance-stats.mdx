@@ -1,0 +1,17 @@
+---
+title: 'Performance stats'
+description: 'Let players display FPS, frame times, ping and other stats.'
+manual: gameplay-common-ui
+section: settings
+order: 9
+updatedAt: 2026-12-23
+---
+Players can enable stats from the **Video** page: client/server FPS, frame times, idle time, ping, packet loss,
+latency…
+
+* **Display them** with the **Gameplay Perf Stat Container Base** / **Gameplay Perf Stat Widget Base** widgets
+  (examples in `Components/Panels/Performance/`).
+* **Choose which stats are offered** in *Project Settings → Gameplay Common Settings → **User Facing Performance
+  Stats***.
+* Latency stats are only offered on platforms with the `Platform.Trait.SupportsLatencyStats` /
+  `SupportsLatencyMarkers` traits.

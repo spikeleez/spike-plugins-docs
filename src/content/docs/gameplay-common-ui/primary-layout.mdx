@@ -1,0 +1,70 @@
+---
+title: 'Primary layout and layers'
+description: 'The root widget of a player''s UI and the tagged layers inside it.'
+manual: gameplay-common-ui
+section: core
+order: 2
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+
+The **Primary Layout** (`UGameplayPrimaryLayout`) is the root widget of a player's UI. It contains **layers**: CommonUI
+widget containers (*Common Activatable Widget Stack* or *Queue*) identified by a gameplay tag.
+
+## Default layers
+
+| Tag | Intended use |
+|---|---|
+| `GameplayCommonUI.Layer.Game` | In-game HUD and gameplay widgets. |
+| `GameplayCommonUI.Layer.GameMenu` | In-game popups and sub-menus (inventory, map...). |
+| `GameplayCommonUI.Layer.Menu` | Full-screen menus (main menu, pause menu, settings). |
+| `GameplayCommonUI.Layer.Modal` | Dialogs and anything that must be on top. |
+
+**Custom layers:** create a tag under `GameplayCommonUI.Layer` (e.g. `GameplayCommonUI.Layer.Overlay`) and register a
+container with it.
+
+## Creating your own layout
+
+1. Create a Widget Blueprint with parent **Gameplay Primary Layout** (or duplicate `ExamplePrimaryLayout`).
+2. Add an **Overlay** and, inside it, one **Common Activatable Widget Stack** per layer.
+   * *Stacks* show only the top widget; *queues* show one widget at a time, in order.
+   * The order inside the Overlay is the draw order.
+3. In **Event On Initialized**, call **Register Layer Stack** for each container with its layer tag.
+4. Optional: in *Class Defaults*, fill **Layer Options** → *Disable Container Transition* for layers whose widgets
+   play their own intro/outro (see [Transitions](/docs/gameplay-common-ui/transitions)).
+5. Select the layout in your UI Policy (**Primary Layout Class**).
+
+<Callout variant="warning">
+
+Widgets placed directly in the layout (outside any layer) — e.g. a notification host — are always visible. If they
+bind UI actions, those bindings must be **persistent**, because they have no activatable parent.
+
+</Callout>
+
+<Callout variant="tip" title="See your layers live">
+
+Run `showdebug GameplayCommonUI` in the console to print every layer and what it displays. See [Debugging](/docs/gameplay-common-ui/debugging).
+
+</Callout>
+
+## Layout events
+
+| Event | Description |
+|---|---|
+| **On Layer Displayed Widget Changed** *(LayerTag, DisplayedWidget)* | Fires when a layer shows a different widget (null when it becomes empty). |
+| **On Is Dormant Changed** | Split-screen dormancy changed (see [The UI Policy](/docs/gameplay-common-ui/ui-policy)). |
+| **On Widget Stack Transitioning** | A container started/finished its own transition. |
+
+## Getting the layout
+
+* Blueprint: **Get Primary Layout** *(Player Controller)* from *Gameplay Common UI Library*.
+* C++:
+
+```cpp
+UGameplayPrimaryLayout* Layout = UGameplayPrimaryLayout::GetPrimaryGameLayout(PlayerController);
+UGameplayPrimaryLayout* Layout = UGameplayPrimaryLayout::GetPrimaryGameLayout(LocalPlayer);
+UGameplayPrimaryLayout* Layout = UGameplayPrimaryLayout::GetPrimaryGameLayoutForPrimaryPlayer(WorldContextObject);
+```
+
+If the layout might not exist yet, use the **Wait For Primary Layout** async node or
+`UGameplayCommonUILibrary::OnPrimaryLayoutReady`.

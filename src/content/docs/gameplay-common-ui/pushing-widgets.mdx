@@ -1,0 +1,85 @@
+---
+title: 'Pushing, popping and finding widgets'
+description: 'Every way to add, remove and find widgets on a player''s layers.'
+manual: gameplay-common-ui
+section: core
+order: 3
+updatedAt: 2026-12-23
+---
+import BlueprintGraph from '@components/docs/BlueprintGraph';
+import Callout from '@components/docs/Callout.astro';
+
+Every operation exists on the **Primary Layout** and as a static node in **Gameplay Common UI Library** (category
+*Gameplay Common UI | Layers*), which takes a Player Controller and finds the layout for you.
+
+## Pushing
+
+| Node | When to use |
+|---|---|
+| **Push Activatable Widget for Class** (async) | The usual way. Streams a soft class in, waits for the layout, optionally suspends input while loading. Outputs *Before Push* (initialize the widget here) and *After Push*. |
+| **Push Activatable Widget for Tag** (async) | Same, using a tag from **Registered Activatable Widgets** (class, layer and input suspension come from Project Settings; an explicit layer overrides the default one). |
+| **Push Widget To Layer** | Synchronous push of an already loaded class; returns the new widget. |
+| **Push Widget To Layer Unique** | Returns the instance already on the layer (popping everything above it) or pushes a new one. Great for "open the inventory if it isn't open". |
+| **Replace Top Widget On Layer** | Removes the displayed widget and pushes a new one in its place. |
+| **Push Widget Instance To Layer** | Adds a widget you created yourself (*Create Widget*). It isn't pooled, so it can be moved between layers as the same instance. |
+
+<Callout variant="warning">
+
+**Containers pool widgets.** A pushed widget can be an instance that was used before and still carries its old
+state. Re-initialize it in *Before Push* / on activation.
+
+</Callout>
+
+<BlueprintGraph client:visible src="/blueprints/gameplay-common-ui/push-menu.txt" title="Push Activatable Widget for Class" height={400} />
+
+## Removing
+
+| Node | Description |
+|---|---|
+| **Request Close Widget** / *Request Close* (on the widget) | Closes politely: plays the outro, then deactivates. **Prefer this.** |
+| Pop Single Widget | Removes a widget immediately. |
+| **Pop Top Widget From Layer** | Removes the layer's displayed widget. |
+| **Pop Widgets Until** | Removes every widget above the given one so it becomes the displayed widget. |
+| Pop Widgets From Layer / Pop Widgets From Layout | Clears one layer / every layer of the player. |
+| **Clear Layers Except** | Clears every layer except the ones you list (e.g. keep only `Layer.Game`). |
+
+## Querying
+
+| Node | Returns |
+|---|---|
+| Get Top Widget On Layer | The displayed widget of a layer. |
+| Get Widgets On Layer | Every widget of a layer, bottom to top. |
+| Is Layer Empty | Whether a layer has no widget. |
+| Find Layer For Widget | The tag of the layer holding a widget. |
+| Find Widget Of Class | (on the layout) the first widget of a class. |
+| Get Primary Layout / Get Layer Stack Container | The layout / a layer's container. |
+
+## C++
+
+```cpp
+#include "Widgets/GameplayPrimaryLayout.h"
+#include "Misc/GameplayCommonTags.h"
+
+if (UGameplayPrimaryLayout* Layout = UGameplayPrimaryLayout::GetPrimaryGameLayout(PlayerController))
+{
+    // Synchronous push with initialization.
+    Layout->PushWidgetToLayerStack<UMyMenu>(GameplayCommonTags::Layer_Menu, UMyMenu::StaticClass(),
+        [](UMyMenu& Menu) { Menu.ResetState(); });
+
+    // Asynchronous push of a soft class (input suspended while loading).
+    Layout->PushWidgetToLayerStackAsync<UMyMenu>(GameplayCommonTags::Layer_Menu, true, MyMenuSoftClass,
+        [](EGameplayWidgetLayerAsyncState State, UMyMenu* Menu)
+        {
+            if (State == EGameplayWidgetLayerAsyncState::Initialize) { Menu->ResetState(); }
+        });
+}
+```
+
+The async callback receives `Initialize`, `AfterPush` or `Canceled` (class failed to load, layer missing or handle
+cancelled).
+
+<Callout variant="note">
+
+Always handle `Canceled` — for example, to resume anything you paused before the push.
+
+</Callout>

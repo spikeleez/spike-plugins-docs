@@ -1,0 +1,71 @@
+---
+title: 'How the framework is organized'
+description: 'The subsystems, objects and widgets that make up the framework, and how they start.'
+manual: gameplay-common-ui
+section: getting-started
+order: 5
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+
+```
+UGameInstance
+  ├─ Gameplay Common UI Subsystem         owns the UI Policy, global navigation config, showdebug
+  │    └─ UI Policy                        layout class, layer rules, default transitions, split-screen mode
+  │         └─ Primary Layout ×N           one per local player
+  │              └─ Layers                 widget containers registered by tag (GameplayCommonUI.Layer.*)
+  │                   └─ Activatable widgets (pooled by their container)
+  ├─ Gameplay Common Theme Subsystem      active UI theme, high contrast
+  └─ Gameplay Subtitles Subsystem         subtitle display format
+ULocalPlayer
+  ├─ Gameplay Common Local Player Subsystem  dialogs queue, controller disconnection, UI game pause
+  ├─ Gameplay Common Screen Subsystem        screen fade + busy overlay (survive map travel)
+  ├─ Gameplay Common Notification Subsystem  notification queue, history, channels
+  └─ Gameplay Settings Local Player Subsystem  (settings module) shared settings of the player
+UWorld
+  └─ Gameplay Common Extension Subsystem  UI extension points (Lyra style)
+Game Features
+  └─ Add Widgets action (+ Gameplay Common HUD)   layouts on layers + widgets on extension points
+```
+
+## Modules
+
+| Module | Type | Content |
+|---|---|---|
+| **GameplayCommonUI** | Runtime | Everything above except the settings. |
+| **GameplayCommonSettings** | Runtime | The settings module (depends on GameplayCommonUI). |
+| **GameplayCommonUIExtras** | UncookedOnly (editor / PIE) | The [Examples Showcase](/docs/gameplay-common-ui/examples-showcase) and its `GameplayExample` widgets. Nothing depends on it. |
+
+## Startup order
+
+1. The **UI subsystem** loads the policy class set in Project Settings and instances it.
+2. For every local player, the **local player subsystem** notifies the policy when the player controller is set.
+3. The **policy** creates that player's **primary layout** and adds it to the viewport.
+4. The **layout** registers its layers (*Register Layer Stack*).
+
+Anything that needs the layout before it exists should use **Wait For Primary Layout** — or the push async nodes,
+which already wait for it.
+
+## Rules worth remembering
+
+<Callout variant="warning">
+
+**Widgets are pooled.** A layer reuses widget instances, so a pushed widget may carry state from its previous use.
+Always (re)initialize it after pushing — in *Before Push*/*After Push* of the async node, or on activation — never
+only in *Construct*.
+
+</Callout>
+
+<Callout variant="warning">
+
+**Input suspension is token based.** *Suspend Input For Player* returns a token; pass the same token to
+*Resume Input For Player*, exactly once, on every path (including cancellation).
+
+</Callout>
+
+<Callout variant="danger">
+
+**Never call Set Game Paused from UI.** Use *Add/Remove Game Pause Request* — see
+[Game Pause and Controller Disconnection](/docs/gameplay-common-ui/pause-and-controller).
+
+</Callout>

@@ -1,0 +1,63 @@
+---
+title: 'The UI Policy'
+description: 'Decide which layout each player gets and how layers behave.'
+manual: gameplay-common-ui
+section: core
+order: 1
+updatedAt: 2026-12-23
+---
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+The **UI Policy** (`UGameplayCommonUIPolicy`) decides *which* layout each player gets and *how* layers behave.
+
+**Setup:** create a Blueprint subclass (*Blueprint Class → Gameplay Common UI Policy*) and select it in
+*Project Settings → Gameplay Common UI Settings → **Gameplay Gameplay Common UI Policy Class***.
+
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/ui-policy.png" alt="Details of a UI policy with a layer rule" windowTitle="UI Policy · Class Defaults" caption="A layer rule: while Menu or Modal shows a widget, the Game layer is suppressed." />
+
+## Properties
+
+| Property | Description |
+|---|---|
+| **Primary Layout Class** | The layout widget created for every local player (default `ExamplePrimaryLayout`). |
+| **Layer Rules** | Automatic layer suppression: *"while any of these layers shows a widget, fade/disable these other layers"*. Example: when `Layer.Menu` is active, fade `Layer.Game` to 0. See [Layer Suppression](/docs/gameplay-common-ui/layer-suppression). |
+| **Default Layer Transitions** | Intro/outro used by every widget of a layer that doesn't define its own (e.g. every Modal scales in and fades out). See [Transitions](/docs/gameplay-common-ui/transitions). |
+| **Local Multiplayer Interaction Mode** | How split-screen players share the UI (see below). |
+
+### Local multiplayer interaction modes
+
+| Mode | Behavior |
+|---|---|
+| **Simultaneous** | Every player's layout is active (1.x behavior). |
+| **Primary Only** | Only the primary player's layout is active. |
+| **Single Toggle** | One layout at a time; call **Set Active Local Player** to hand control over. |
+
+Inactive layouts are *dormant*; the layout's **On Is Dormant Changed** event tells you when this changes.
+
+## Functions and events
+
+| Name | Type | Description |
+|---|---|---|
+| **Resolve Primary Layout Class** | Overridable | Return a different layout per player or platform (e.g. a smaller layout for split-screen). |
+| On Primary Layout Created / Added / Removed | Events | React to layouts being created, added to or removed from a viewport. |
+| Get Primary Layout / Get Primary Layout For Player | Pure | Get a layout. |
+| Set Local Multiplayer Interaction Mode / Set Active Local Player / Get Active Local Player | Callable | Change the split-screen mode at runtime. |
+
+## C++
+
+C++ subclasses can also override:
+
+* `NotifyPawnChanged`, `NotifyWorldChanged`, `NotifyPreClientTravel`
+* `OnPrimaryLayoutAddedToViewport`, `OnPrimaryLayoutRemovedFromViewport`, `OnPrimaryLayoutReleased`
+* `RefreshLayoutDormancy`
+
+Get the policy from anywhere with:
+
+```cpp
+#include "GameplayCommonUIPolicy.h"
+
+if (UMyUIPolicy* Policy = UGameplayCommonUIPolicy::GetUIPolicyAs<UMyUIPolicy>(WorldContextObject))
+{
+    // ...
+}
+```

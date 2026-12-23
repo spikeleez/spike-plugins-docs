@@ -1,0 +1,40 @@
+---
+title: 'Components'
+description: 'Buttons, tabs, progress bars, carousels, radial menus and other building blocks.'
+manual: gameplay-common-ui
+section: widgets
+order: 3
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+
+Like the screens, every component is a **C++ base** with optional/required bind names; the look is yours.
+
+| Widget | What it does | Binds | Key settings |
+|---|---|---|---|
+| **Gameplay Button Base** | Text button with hover/press/disable/click/select animation states, tooltip broadcast and hold progress. | `Text_Button`, `ProgressBar_Hold` | Button Text, Button Tooltip Text (*Set Button Tooltip Text* at runtime refreshes a description panel showing it), the five *Animation States*; events *On Button Text Changed*, *On Button Style Changed*, *On Animation State Updated* |
+| **Set Displayed Input Action** *(on Gameplay Button Base)* | Shows the key of an Enhanced Input action on the button without binding it. A *Triggering Input Action*, when set, wins. Null hides it. | — | — |
+| Gameplay Tab Button Base / **Gameplay Tab List Widget Base** | Tabs from descriptors (id, name, icon, button and content classes), dynamic and hidden tabs. | `LazyImage_Icon` (tab button) | Preregistered Tab Info Array; *Register Dynamic Tab*, *Set Tab Hidden State* |
+| Gameplay Bound Action Button | Action bar button with separate keyboard/gamepad styles. | — | Keyboard Style, Gamepad Style |
+| **Gameplay Button Description Panel** | Shows the hovered button's tooltip text. | `Text_Description` or `RichText_Description` | Hide When Empty, Fade Duration, Only Owning Player Buttons |
+| **Gameplay Animated Progress Bar** | Eased fill, "ghost" bar for recent losses, segments, value text. | `ProgressBar_Fill` (required), `ProgressBar_Ghost`, `HBox_Segments`, `Text_Value` | Fill Duration/Easing, Ghost Delay/Duration, Num Segments; *Set Percent* |
+| **Gameplay Carousel** | Pages with auto-advance, indicators, buttons and input actions. | `Carousel_Pages` (required), `Panel_Indicators`, `Button_Previous`, `Button_Next` | Auto Advance Interval, Pause On Hover, Wrap, Indicator Class, Previous/Next Page Input Action |
+| **Gameplay Radial Menu** + Item Widget | Weapon/emote wheel with stick or mouse-angle selection. | `Canvas_Items` (required), `Image_Pointer`; item: `Text_Label`, `Image_Icon` | Items, Radius, Start Angle, Selection Stick, dead zones; *Set Selection Direction*, *Confirm Selection*; *On Item Highlighted/Selected* |
+| **Countdown Text** | A text block that counts down. | — (it's a text widget) | Format (m:ss, h:mm:ss, seconds, tenths), Use Real Time, Finished Text; *Start/Pause/Resume/Stop Countdown*, *On Countdown Finished* |
+| Gameplay Rotator | Option rotator with *Set Selected Option By Text*. | — | |
+| Gameplay Video Card Widget | A card button that previews a video on hover and expands. | `VideoDisplay` | Default Media Source, Play On Hover, Looping…; *Set Media Source* can be called before the card is constructed |
+| Gameplay Subtitle Display | Renders subtitles using the player's subtitle settings. | — | Subtitle Options (a *Gameplay Subtitle Display Options* asset), wrap width, preview |
+| Themed Border / Image / Text | Theme-driven widgets. See [Themes](/docs/gameplay-common-ui/themes). | — | tokens |
+| Gameplay Notification Host / Widget | See [Notifications](/docs/gameplay-common-ui/notifications). | | |
+| Gameplay Extension Point | See [UI Extensions and Game Features](/docs/gameplay-common-ui/extensions-and-game-features). | | |
+
+<Callout variant="note">
+
+Animated widgets use an `FTSTicker` instead of *Tick*, so they keep animating in paused menus.
+
+</Callout>
+
+## Hold buttons
+
+Set **Requires Hold** on a **Gameplay Button Base** and add a `ProgressBar_Hold`: the bar fills while the player holds
+the button and the click fires when it completes.

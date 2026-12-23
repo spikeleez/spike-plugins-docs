@@ -1,0 +1,53 @@
+---
+title: 'Activatable widgets'
+description: 'The base class for every screen — input modes, transitions, suppression and action bindings.'
+manual: gameplay-common-ui
+section: core
+order: 4
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+**Gameplay Activatable Widget** (`UGameplayActivatableWidget`) is the base for every screen. It extends CommonUI's
+activatable widget with input modes, transitions, layer suppression and simplified action bindings.
+
+## Class Defaults
+
+| Category | Property | Description |
+|---|---|---|
+| Input | **Input Mode** | *Default* (CommonUI behavior / your *Get Desired Input Config* override), *Menu*, *Game*, *Game & Menu*. |
+| Input | Mouse Capture Mode / Hides Cursor During Viewport Capture | Mouse behavior in Game modes. |
+| Transitions | **Intro Transition** / **Outro Transition** | Played on activation / on *Request Close*. Empty = the policy's default for the layer. |
+| Transitions | Play Intro On Reactivation | Replays the intro when the widget becomes active again after being covered. |
+| Transitions | Block Input During Intro | Suspends the player's input during the intro (input is always suspended during the outro). |
+| Layers | **Suppressed Layers While Active** / **Suppression While Active** | While this widget is the displayed widget of its layer, fade/disable these other layers (see [Layer Suppression](/docs/gameplay-common-ui/layer-suppression)). |
+
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/activatable-defaults.png" alt="Input, layers and transitions of an activatable widget" windowTitle="Activatable widget · Class Defaults" />
+
+## Functions and events
+
+| Name | Description |
+|---|---|
+| **Request Close** | Plays the outro and deactivates (or removes the widget from its layer if it's covered). The Back action uses it. |
+| Cancel Close | Cancels a pending close (plays the intro back). |
+| Is Closing / Is Playing Transition | State queries. |
+| **Get Transition Target** (override) | The widget animated by intro/outro. Return an inner panel to keep a background static. |
+| On Intro Finished / On Outro Finished | Events fired when the transitions end. |
+| **Register Bound Action Binding** | Binds a CommonUI input action (data table row) to a callback, with optional display name, action bar visibility and input consumption. Returns a handle. |
+| **Register Bound Enhanced Action Binding** | Same, with an Enhanced Input action. |
+| Unregister Bound Action Binding / Unregister All Bound Action Bindings | Remove bindings. |
+
+<Callout variant="warning">
+
+**Always override *Get Desired Focus Target*** in menus — without it, gamepad players have nothing focused. Enable
+*Show Warning For Desired Focus Target* in Project Settings to catch the widgets that forget it.
+
+</Callout>
+
+<Callout variant="note">
+
+Close screens with **Request Close**, not *Deactivate Widget*: deactivation is immediate and skips the outro
+transition.
+
+</Callout>

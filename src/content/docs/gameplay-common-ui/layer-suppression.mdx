@@ -1,0 +1,43 @@
+---
+title: 'Layer suppression'
+description: 'Fade a layer and change how it reacts to the mouse while another one is active.'
+manual: gameplay-common-ui
+section: core
+order: 6
+updatedAt: 2026-12-23
+---
+Suppression fades a layer and changes how it reacts to the mouse — for example, dimming the HUD while the pause menu
+is open.
+
+## Suppression settings
+
+`Gameplay Layer Suppression`:
+
+| Field | Description |
+|---|---|
+| Opacity | Opacity the layer fades to (0 = invisible). |
+| Fade Duration | Seconds of the fade (0 = instant). |
+| Hit Test Mode | *Unchanged*, *Hit Test Invisible* (visible, ignores the mouse) or *Collapsed*. |
+| Pause Notifications | Notification hosts on this layer wait until the suppression ends. |
+
+## Three ways to suppress
+
+### Policy Layer Rules
+
+Permanent rules applied to every layout, set on your **UI Policy**:
+
+> *While `Layer.Menu` or `Layer.Modal` shows a widget, fade `Layer.Game` to 0.*
+
+### Widget
+
+On an activatable widget, fill **Suppressed Layers While Active** and **Suppression While Active**. The suppression
+applies while that widget is the displayed widget of its layer.
+
+### Manual
+
+* **Push Layer Suppression** → returns a handle.
+* **Pop Layer Suppression** *(handle)*.
+* **Is Layer Suppressed**.
+
+Several suppressions on the same layer combine (lowest opacity, strongest input block). Suppressions are re-evaluated
+automatically every time a layer changes.

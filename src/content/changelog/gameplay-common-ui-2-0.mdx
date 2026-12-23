@@ -1,0 +1,39 @@
+---
+version: '2.0'
+title: 'Gameplay Common UI 2.0: a complete UI framework'
+date: 2026-10-02
+engineVersions: ['UE 5.7', 'UE 5.8']
+tag: 'breaking'
+summary: 'Transitions, dialogs, notifications, themes, screen fades, ready-made widgets and a much larger settings module. Source compatible with 1.x except for the removed audio pipeline.'
+changes:
+  - type: added
+    text: 'Layer operations and queries: push unique, replace, pop until, clear layers except, find the layer of a widget.'
+  - type: added
+    text: 'Layer suppression through policy rules, per widget or by hand, and moving a widget between layers with its state.'
+  - type: added
+    text: 'Intro and outro transitions (Fade, Slide, Scale, Composite, Widget Animation or your own) and `Request Close`.'
+  - type: added
+    text: 'Screen fade and busy overlay that survive map travel.'
+  - type: added
+    text: 'Notifications with channels, priority, dedupe keys, progress, actions, history and pausing.'
+  - type: added
+    text: 'Dialogs with custom buttons, icon, timeout, body widget, text input and an optional queue.'
+  - type: added
+    text: 'Themes with color, brush, text style and metric tokens, live switching and high contrast.'
+  - type: added
+    text: '`Add Widgets` Game Feature action and `AGameplayCommonHUD`.'
+  - type: added
+    text: 'Widgets: Menu Screen, Animated Progress Bar, Splash Screen, Credits Screen, Carousel, Radial Menu, Countdown Text, Button Description Panel and hold buttons.'
+  - type: added
+    text: 'Settings: Accessibility page, gamepad rebinding, input modifiers, safe zone and brightness editors, and the "Keep these settings?" countdown.'
+  - type: added
+    text: 'Examples Showcase: one button per feature. Open it with the console command `GameplayCommonUI.Examples`.'
+  - type: removed
+    text: 'The audio pipeline (control buses, sound classes, submixes) and the `AudioModulation` dependency. Volumes are still stored and shown; your project applies them through a Gameplay Audio Settings Handler.'
+  - type: fixed
+    text: 'Language, resolution, quality presets and key binding resets are saved.'
+  - type: fixed
+    text: 'Editing the secondary keyboard key of an action no longer overwrites its gamepad key.'
+---
+
+Coming from 1.x? Follow [Upgrading from 1.x](/docs/gameplay-common-ui/upgrading).

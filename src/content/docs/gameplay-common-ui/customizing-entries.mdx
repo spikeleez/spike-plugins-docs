@@ -1,0 +1,42 @@
+---
+title: 'Entries and named actions'
+description: 'Choose which widget shows each setting, add detail extensions and named action screens.'
+manual: gameplay-common-ui
+section: settings
+order: 4
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+
+## Entries and details
+
+Open (or duplicate) `ExampleRegistrySettingsVisual`, a **Setting Visual Data** asset:
+
+| Field | Description |
+|---|---|
+| **Entry Widget For Class** | Which list entry widget displays each setting class (scalar → slider entry, discrete → rotator entry, keyboard → key binding entry, action → button entry, collection → header…). |
+| **Entry Widget For Name** | Override for one specific setting (by Dev Name). |
+| **Extensions For Classes / For Name** | Extra widgets shown in the detail panel (e.g. the color blind preview). |
+
+Restyle the example entries in `Components/Settings/Entries/`, or create your own from the C++ entry bases
+(`Gameplay Setting List Entry` classes).
+
+<Callout variant="note">
+
+Duplicate example assets into your project before editing them — plugin updates overwrite the originals.
+
+</Callout>
+
+## Named actions (Safe Zone, Brightness…)
+
+Action settings (buttons in the list) can run a **named action** tag. On the **Setting Panel**, fill **Named Action
+Widgets**: tag → widget pushed on the Modal layer. The widget receives the setting through the
+**Gameplay Setting Action Interface** → *Execute Action For Setting*.
+
+| Tag | Example widget |
+|---|---|
+| `UI.Action.EditSafeZone` | a subclass of **Gameplay Safe Zone Editor** |
+| `UI.Action.EditBrightness` | a subclass of **Gameplay Brightness Editor** (e.g. `ExampleGammaEditorScreen`) |
+
+You can add your own named actions: create a tag, create an action setting with `SetNamedAction(Tag)` and map the tag
+to a widget implementing the interface.

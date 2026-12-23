@@ -1,0 +1,61 @@
+---
+title: 'Troubleshooting'
+description: 'Common problems and how to fix them.'
+manual: gameplay-common-ui
+section: help
+order: 2
+updatedAt: 2026-12-23
+---
+### My widget doesn't appear.
+
+* Check that the layer tag is registered in your layout (*Register Layer Stack*).
+* Push after the layout exists — use the async push nodes or *Wait For Primary Layout*.
+* Look for a "Layer not found" warning in the log (`LogGameplayCommonUI`).
+* Use `showdebug GameplayCommonUI` to see what each layer displays.
+
+### The editor crashes when I open the settings screen.
+
+Turn on **Enable Enhanced Input Support** in *Project Settings → Common UI Input Settings*. See
+[Installation](/docs/gameplay-common-ui/installation).
+
+### Gamepad can't navigate my menu.
+
+* Override *Get Desired Focus Target* and set *Input Mode* to Menu (or Game & Menu).
+* If the D-pad does not move the focus, turn off **Disable Arrow Keys Navigation** in *Project Settings → Gameplay
+  Common UI Settings → Navigation*. It is on by default and also covers the D-pad.
+
+### My widget shows old data when opened again.
+
+Layers pool widgets. Re-initialize in *Before Push* / on activation instead of in *Construct*.
+
+### Intro/outro look wrong (double fade, half transparent).
+
+Set the layer's container transition duration to 0, or enable *Disable Container Transition* in the layout's Layer
+Options.
+
+### Sensitivity / inversion / dead zone settings do nothing.
+
+Add the plugin's input modifiers to your Input Actions — see
+[Input Settings and Key Rebinding](/docs/gameplay-common-ui/input-settings).
+
+### Music/SFX volume sliders do nothing.
+
+Create an Audio Settings Handler and implement *Apply Volume* — see [Audio Settings](/docs/gameplay-common-ui/audio-settings).
+
+### Settings are not saved.
+
+Make sure `GameUserSettingsClassName` points at `GameplaySettingsLocal` (or your subclass), and that the screen's
+changes are applied (Return Behavior, or call *Apply Changes*).
+
+### The Add Widgets action does nothing.
+
+Your Game Mode's HUD class must be **Gameplay Common HUD** (or a subclass).
+
+### Tab or arrow keys move focus unexpectedly.
+
+Disable them in *Project Settings → Gameplay Common UI Settings → Navigation*.
+
+### A UI action binding hits an ensure in the action router.
+
+Widgets placed directly in the primary layout (outside any layer) have no activatable parent: their UI action
+bindings must be **persistent**.

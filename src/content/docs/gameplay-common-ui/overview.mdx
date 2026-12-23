@@ -1,0 +1,81 @@
+---
+title: 'Gameplay Common UI'
+description: 'What the framework gives your project, how the pieces fit together and where to start.'
+manual: gameplay-common-ui
+section: getting-started
+order: 1
+updatedAt: 2026-12-23
+---
+import EngineCompat from '@components/docs/EngineCompat.astro';
+import FeatureCard from '@components/docs/FeatureCard.astro';
+import MediaGallery from '@components/media/MediaGallery';
+import VideoShowcase from '@components/media/VideoShowcase';
+
+**Gameplay Common UI** is a UI framework for Unreal Engine built on Epic's CommonUI. It creates a layout for every player, puts your screens on tagged layers and handles what sits around them: transitions, dialogs, notifications, fades, themes, input focus and a complete settings menu. Everything works from **Blueprint and C++**.
+
+<EngineCompat />
+
+<VideoShowcase
+  client:load
+  src="/media/gameplay-common-ui/showcase.mp4"
+  poster="/media/gameplay-common-ui/showcase.jpg"
+  title="The Examples Showcase running in the editor"
+  windowTitle="Play In Editor · Examples Showcase"
+  caption="Every feature on this page runs in your own project: type GameplayCommonUI.Examples in the console."
+  ambientLoop
+/>
+
+## The idea in one minute
+
+You never add widgets to the viewport. You **push** a screen to a **layer**, and the framework does the rest.
+
+```text no-numbers
+UI Policy            one per game        which layout each player gets, how layers behave
+└─ Primary Layout    one per player      the root widget
+   ├─ Layer.Game       HUD
+   ├─ Layer.GameMenu   inventory, map
+   ├─ Layer.Menu       pause menu, settings
+   └─ Layer.Modal      dialogs
+```
+
+A screen opens with its intro, takes focus and input, dims the layers below if you ask it to, and closes with its outro when the player presses Back.
+
+## Start here
+
+<div class="card-grid">
+  <FeatureCard eyebrow="5 minutes" title="Install the plugin" description="Enable it, set two CommonUI options and check that it runs." href="/docs/gameplay-common-ui/installation" />
+  <FeatureCard eyebrow="First screen" title="Quick start" description="Create a screen, push it to a layer and close it, in Blueprint or C++." href="/docs/gameplay-common-ui/quick-start" />
+  <FeatureCard eyebrow="Try it" title="Examples Showcase" description="One button per feature. Each one names the nodes that reproduce it." href="/docs/gameplay-common-ui/examples-showcase" />
+</div>
+
+## What is inside
+
+<div class="card-grid">
+  <FeatureCard eyebrow="Core" title="Layers and layouts" description="Push, replace, pop, move and query screens on layers identified by gameplay tags." href="/docs/gameplay-common-ui/primary-layout" />
+  <FeatureCard eyebrow="Core" title="Transitions" description="Fade, slide, scale, combine them or write your own. Reduce motion makes them instant." href="/docs/gameplay-common-ui/transitions" />
+  <FeatureCard eyebrow="System" title="Dialogs" description="Confirmation, error and text input dialogs with timeouts, custom buttons and a queue." href="/docs/gameplay-common-ui/dialogs" />
+  <FeatureCard eyebrow="System" title="Notifications" description="Toasts with channels, priority, progress and actions bound to keys." href="/docs/gameplay-common-ui/notifications" />
+  <FeatureCard eyebrow="System" title="Themes" description="Color, brush, text and metric tokens that restyle the UI live." href="/docs/gameplay-common-ui/themes" />
+  <FeatureCard eyebrow="System" title="UI extensions" description="Slots in your HUD that Game Features fill without knowing your layout." href="/docs/gameplay-common-ui/extensions-and-game-features" />
+  <FeatureCard eyebrow="Widgets" title="Widget gallery" description="Menu screen, radial menu, carousel, credits, splash, progress bar and more." href="/docs/gameplay-common-ui/widget-gallery" />
+  <FeatureCard eyebrow="Module" title="Settings menu" description="Video, audio, gameplay, controls and accessibility, saved and applied." href="/docs/gameplay-common-ui/settings-overview" />
+  <FeatureCard eyebrow="Reference" title="Class reference" description="Every property, node, event and bind name, taken from the headers." href="/docs/gameplay-common-ui/class-reference-core" />
+</div>
+
+## The three modules
+
+| Module | Type | What it holds |
+|---|---|---|
+| **GameplayCommonUI** | Runtime | Layouts, layers, screens, transitions, dialogs, notifications, themes, extension points and the widget library. |
+| **GameplayCommonSettings** | Runtime | The settings registry, screen, entries and storage, key rebinding, input modifiers and performance stats. |
+| **GameplayCommonUIExtras** | UncookedOnly | The Examples Showcase. It loads in the editor and PIE and never reaches a packaged game. |
+
+## Requirements
+
+| | |
+|---|---|
+| **Engine** | Unreal Engine 5.7, 5.8 or 5.9 |
+| **Platforms** | Win64, Mac, Linux |
+| **Plugins** | CommonUI, EnhancedInput, GameFeatures and ModularGameplay, enabled automatically |
+
+Coming from 1.x? Read [Upgrading from 1.x](/docs/gameplay-common-ui/upgrading) first.

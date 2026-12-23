@@ -1,0 +1,43 @@
+---
+title: 'Upgrading from 1.x'
+description: 'Moving a project from Gameplay Common UI 1.x to 2.x.'
+manual: gameplay-common-ui
+section: help
+order: 3
+updatedAt: 2026-12-23
+---
+2.0 is **source compatible** with 1.x except for one breaking change: **the audio pipeline was removed**. Deprecated
+APIs keep working and can be replaced when convenient.
+
+## Steps
+
+1. **Audio assets.** If you relied on the plugin's control buses, sound classes or submixes, copy what you need from
+   the 1.x plugin into your project **before updating**, then point your sounds at your copies.
+2. **Audio Modulation.** If your project uses control buses, bus mixes or parameter patches, enable **Audio
+   Modulation** in your `.uproject` (1.x enabled it for you).
+3. **Volumes.** To drive Music/SFX/Dialogue/Voice volumes:
+   * create a Blueprint (or C++) subclass of **Gameplay Audio Settings Handler** and implement **Apply Volume**;
+   * select it in *Gameplay Common Settings → Audio*.
+   * The Overall volume works without setup.
+4. **Remove `Get Global Sound For Tag`** from your widgets (the example `ExampleScalarSettingsEntry` used it).
+5. **Input settings.** Add the new input modifiers to your look/move input actions so sensitivity, dead zone and
+   inversion take effect — see [Input Settings and Key Rebinding](/docs/gameplay-common-ui/input-settings).
+6. **Optional pieces**, enabled in your own assets:
+   * *Confirm Risky Changes* and *Return Behavior* on your settings screen;
+   * *Named Action Widgets* on your settings panel;
+   * *Default/High Contrast Theme* and *Controller Disconnected Screen Class* in Project Settings.
+
+## C++ change to check
+
+`UGameplaySettingValueKeyboard::ChangeBinding` and `GetKeyTextFromSlot` now take the setting's own slot (0 = primary,
+1 = secondary, counted **per device type**) instead of the raw Enhanced Input slot.
+
+## Deprecated APIs
+
+| Deprecated | Use instead |
+|---|---|
+| `UGameplayPrimaryLayout::GetWidgetStackLayer` | `GetLayerStackContainer` |
+| `UGameplayVideoPlayerWidget::StopVideo` (it always paused) | `PauseVideo` |
+| `UGameplayCommonUISettings::RegisteredActivatableWidgets_Legacy` | `RegisteredActivatableWidgets` / `FindRegisteredWidget` (the legacy map is still read) |
+| `UGameplayCommonUISettings::bDisableTabNaviation` | `bDisableTabNavigation` (migrated automatically) |
+| Button functions/properties renamed in 1.x builds (`SetButtonDisplayText`, `ButtonTitle`, ...) | Redirected to `SetButtonText`, `ButtonText`, `ButtonTooltipText` (no action needed) |

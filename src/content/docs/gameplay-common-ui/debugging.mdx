@@ -1,0 +1,27 @@
+---
+title: 'Debugging'
+description: 'Tools to see what the UI framework is doing.'
+manual: gameplay-common-ui
+section: help
+order: 1
+updatedAt: 2026-12-23
+---
+## showdebug
+
+Type **`showdebug GameplayCommonUI`** in the console (in PIE). It draws every player's layout, layers, displayed
+widgets and active suppressions on screen.
+
+## Logs
+
+| Category | Module |
+|---|---|
+| `LogGameplayCommonUI` | GameplayCommonUI |
+| `LogGameplayCommonSettings` | GameplayCommonSettings |
+
+Raise verbosity with e.g. `log LogGameplayCommonUI Verbose`. Every push to a layer is logged, and pushes to missing
+layers produce a warning.
+
+## Widget Reflector
+
+*Tools → Debug → Widget Reflector* shows focus and hit testing — useful when a suppressed layer or a missing focus
+target blocks input.

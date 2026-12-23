@@ -1,0 +1,47 @@
+---
+title: 'Input settings and key rebinding'
+description: 'Make sensitivity, dead zones and inversion work, and let players rebind keys.'
+manual: gameplay-common-ui
+section: settings
+order: 6
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import MediaGallery from '@components/media/MediaGallery';
+
+## Input modifiers
+
+Sensitivity, dead zones and inversion only take effect if your Input Actions use the plugin's modifiers. Add them in
+your Input Mapping Context (or on the Input Action) for your **look/move** actions:
+
+| Modifier | Settings |
+|---|---|
+| **Setting Based Scalar (Gameplay Common Settings)** | X/Y/Z Axis Scalar Setting Name — the name of a float/double property of the shared settings, e.g. `MouseSensitivityX`, `MouseSensitivityY`, `GamepadLookSensitivity`; min/max clamp. |
+| **Settings Driven Dead Zone (Gameplay Common Settings)** | Dead Zone Stick (Move or Look stick), Type (axial/radial), Upper Threshold. |
+| **Settings Driven Aim Inversion (Gameplay Common Settings)** | Applies *Invert Vertical/Horizontal Axis*. |
+
+<Callout variant="warning">
+
+If the sensitivity/inversion/dead zone options "do nothing", these modifiers are missing from your input actions.
+
+</Callout>
+
+## Key rebinding
+
+1. Mark the keys in your Input Mapping Contexts as **player mappable** (Enhanced Input user settings).
+2. The **Keyboard & Mouse** page and the **Gamepad > Controls** page list them automatically.
+
+* The *press any key* screen (`ExamplePressAnyKeyScreen`) accepts gamepad buttons on the gamepad page (Start cancels).
+* `ExampleKeyAlreadyBoundScreen` handles conflicts.
+* Each action has a **primary and a secondary slot per device type**, so editing a keyboard key never overwrites the
+  gamepad key.
+
+<MediaGallery
+  client:visible
+  columns={3}
+  items={[
+    { src: '/media/gameplay-common-ui/settings-keyboard.jpg', alt: 'Keyboard and mouse page with key bindings', caption: 'Keyboard & Mouse page' },
+    { src: '/media/gameplay-common-ui/press-any-key.jpg', alt: 'Screen waiting for a key', caption: 'Press any key' },
+    { src: '/media/gameplay-common-ui/key-already-bound.jpg', alt: 'Warning about a key that is already in use', caption: 'Key already bound' },
+  ]}
+/>

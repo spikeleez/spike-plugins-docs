@@ -1,0 +1,51 @@
+---
+title: 'The settings module'
+description: 'The Gameplay Common Settings module — a port of Epic''s GameSettings and Lyra settings.'
+manual: gameplay-common-ui
+section: settings
+order: 1
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import VideoShowcase from '@components/media/VideoShowcase';
+
+The **GameplayCommonSettings** module gives you a complete, data-driven options menu: Video, Audio, Gameplay,
+Keyboard & Mouse, Gamepad and Accessibility pages, ready to use and fully extensible. See
+[every setting](/docs/gameplay-common-ui/settings-list).
+
+<Callout variant="note">
+
+Before using the module, set `GameUserSettingsClassName` in `DefaultEngine.ini` — see
+[Installation](/docs/gameplay-common-ui/installation#3-enable-the-settings-module-optional).
+
+</Callout>
+
+<VideoShowcase client:visible src="/media/gameplay-common-ui/settings.mp4" poster="/media/gameplay-common-ui/settings.jpg" title="Moving through the pages of the example settings screen" windowTitle="Play In Editor · Example settings screen" ambientLoop />
+
+## The pieces
+
+| Piece | Role |
+|---|---|
+| **Gameplay Settings Local** (`UGameplaySettingsLocal`, a `UGameUserSettings`) | Per-machine settings: resolution, window mode, graphics quality, frame rate, HDR, display, audio volumes, audio device… |
+| **Gameplay Settings Shared** (`UGameplaySettingsShared`, a save game) | Per-player settings: sensitivity, inversion, dead zones, subtitles, color blind mode, haptics, UI scale, reduce motion, high contrast, background audio… |
+| **Setting Registry** | Builds the tree of settings (pages → collections → settings) for one local player. `Gameplay Example Setting Registry` ships with the Video, Audio, Gameplay, Keyboard & Mouse, Gamepad and Accessibility pages. |
+| **Setting Screen / Panel / List / Entries** | The UI. `ExampleSettingsScreen` is a complete, ready-to-use example. |
+| **Setting Visual Data** | Data asset mapping setting classes/names to entry widgets and detail extensions (`ExampleRegistrySettingsVisual`). |
+
+Both setting objects are available in Blueprint with **Get Local Settings** / **Get Settings Shared** (library), and
+every getter/setter is Blueprint callable.
+
+## Showing the settings screen
+
+Push `/GameplayCommonUI/Screens/ExampleSettingsScreen` (or your copy) to the **Menu** layer. It uses the example
+registry and visual data — that's all you need for a complete settings menu. Its tabs show every page except
+Accessibility: see [how to add that tab](/docs/gameplay-common-ui/accessibility#show-the-page).
+
+## In this section
+
+* [The Settings Screen](/docs/gameplay-common-ui/settings-screen) — apply/cancel, return behavior, "Keep these settings?".
+* [Customizing Entries and Named Actions](/docs/gameplay-common-ui/customizing-entries) — restyle entries, safe zone and brightness editors.
+* [Adding Your Own Settings (C++)](/docs/gameplay-common-ui/custom-settings) — registries, value types, edit conditions.
+* [Input Settings and Key Rebinding](/docs/gameplay-common-ui/input-settings) — the input modifiers that make sensitivity work.
+* [Audio Settings](/docs/gameplay-common-ui/audio-settings) — connect the volumes to your audio pipeline.
+* [Accessibility](/docs/gameplay-common-ui/accessibility) and [Performance Stats](/docs/gameplay-common-ui/performance-stats).

@@ -1,0 +1,385 @@
+---
+title: 'Core classes'
+description: 'The policy, layout, activatable widget, subsystem and library classes you extend or call most.'
+manual: gameplay-common-ui
+section: reference
+order: 2
+badge: C++
+still: true
+updatedAt: 2026-12-23
+---
+
+The policy, layout, activatable widget, subsystem and library classes that you extend or call most. Names, types and defaults come from the 2.1 headers. Deprecated members are left out.
+
+## UGameplayCommonUIPolicy
+
+Policy class that manages the UI lifecycle and primary layout. The UI Policy is responsible for determining which primary layout class to use, creating it for local players, and managing its addition/removal from the viewport. It acts as the bridge between the GameplayCommonUISubsystem and the actual widget instances.
+
+```cpp no-numbers
+#include "GameplayCommonUIPolicy.h"   // module GameplayCommonUI
+class UGameplayCommonUIPolicy : public UObject
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `LayerRules` | `TArray<FGameplayLayerRule>` |  | Rules applied to every primary layout: while a trigger layer is active, the affected layers are suppressed. |
+| `DefaultLayerTransitions` | `TArray<FGameplayLayerTransitionDefaults>` |  | Default intro/outro per layer, used by widgets that don't define their own (e.g. every modal fades and scales in). |
+| `LocalMultiplayerInteractionMode` | `EGameplayLocalMultiplayerInteractionMode` | `EGameplayLocalMultiplayerInteractionMode::Simultaneous` | How several local players share the UI (Simultaneous keeps the 1.x behavior). |
+| `PrimaryLayoutClass` | `TSubclassOf<UGameplayPrimaryLayout>` |  | The class of the widget used as the root layout |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Primary Layout Class** |  | `TSubclassOf<UGameplayPrimaryLayout>` | Gets the class of the primary layout to be created |
+| **Get Primary Layout** |  | `UGameplayPrimaryLayout*` | Gets the default primary layout (useful for single-player or shared UI) |
+| **Get Primary Layout For Player** | `const APlayerController* PlayerController` | `UGameplayPrimaryLayout*` | Returns the primary layout owned by the given player controller's local player. |
+| **Get Local Multiplayer Interaction Mode** |  | `EGameplayLocalMultiplayerInteractionMode` | Returns how several local players share the UI. |
+| **Set Local Multiplayer Interaction Mode** | `EGameplayLocalMultiplayerInteractionMode NewMode` |  | Changes how several local players share the UI and updates every layout's dormancy. |
+| **Set Active Local Player** | `ULocalPlayer* LocalPlayer` |  | SingleToggle: gives UI control to this player's layout (the others become dormant). |
+| **Get Active Local Player** |  | `ULocalPlayer*` | Returns the player whose layout has control in PrimaryOnly/SingleToggle (the primary player by default). |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **Resolve Primary Layout Class** | `ULocalPlayer* LocalPlayer` | `TSubclassOf<UGameplayPrimaryLayout>` | Picks the primary layout class for a player; override to use per-player or per-platform layouts. |
+| **On Primary Layout Created** | `ULocalPlayer* LocalPlayer, UGameplayPrimaryLayout* Layout` |  | Called after a primary layout was created for a player. |
+| **On Primary Layout Added** | `ULocalPlayer* LocalPlayer, UGameplayPrimaryLayout* Layout` |  | Called after a primary layout was added to a player's viewport. |
+| **On Primary Layout Removed** | `ULocalPlayer* LocalPlayer, UGameplayPrimaryLayout* Layout` |  | Called after a primary layout was removed from a player's viewport. |
+
+## UGameplayPrimaryLayout
+
+The root UI layout for a single player. This widget class acts as the container for all UI layers (HUD, Menus, Modals) for a specific player. It manages the registration of these layers and provides methods to push/pop activatable widgets onto specific stacks.
+
+```cpp no-numbers
+#include "Widgets/GameplayPrimaryLayout.h"   // module GameplayCommonUI
+class UGameplayPrimaryLayout : public UCommonUserWidget
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `LayerOptions` | `TMap<FGameplayTag, FGameplayLayerOptions>` |  | Per-layer options applied when the layer registers (e.g. disable the container's own transition). |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Find And Remove Widget From Layer** | `UCommonActivatableWidget* ActivatableWidget` |  | Searches through all layers for a specific widget instance and removes it |
+| **Find And Remove Widgets From Layer** | `FGameplayTag LayerTag` |  | Removes all widgets from a specific layer |
+| **Clear All Layer Stacks** |  |  | Removes all widgets from every registered layer |
+| **Get Layer Stack Container** | `FGameplayTag LayerTag` | `UCommonActivatableWidgetContainerBase*` | Gets the container for a specific layer tag |
+| **Get Layer Name From Container** | `const UCommonActivatableWidgetContainerBase* Container` | `FString` | Helper to retrieve the registration name of a layer container (for debugging) |
+| **Get Layer Widgets** | `FGameplayTag LayerTag` | `TArray<UCommonActivatableWidget*>` | Returns every widget currently on the layer, bottom to top. |
+| **Get Layer Top Widget** | `FGameplayTag LayerTag` | `UCommonActivatableWidget*` | Returns the widget currently displayed on the layer (null if the layer is empty or unknown). |
+| **Is Layer Empty** | `FGameplayTag LayerTag` | `bool` | Returns true when the layer has no widget (or is not registered). |
+| **Find Layer For Widget** | `const UCommonActivatableWidget* Widget, FGameplayTag& OutLayerTag` | `bool` | Finds the layer that contains the widget; returns false if it is on none. |
+| **Find Widget Of Class** | `FGameplayTag LayerTag, TSubclassOf<UCommonActivatableWidget> WidgetClass` | `UCommonActivatableWidget*` | Returns the top-most widget on the layer that is of the given class (null if none). |
+| **Push Widget To Layer** | `FGameplayTag LayerTag, TSubclassOf<UCommonActivatableWidget> WidgetClass` | `UCommonActivatableWidget*` | Pushes a new instance of the class onto the layer and returns it. |
+| **Push Widget To Layer Unique** | `FGameplayTag LayerTag, TSubclassOf<UCommonActivatableWidget> WidgetClass` | `UCommonActivatableWidget*` | Returns the instance of the class already on the layer (popping everything above it) or pushes a new one. |
+| **Replace Top Widget** | `FGameplayTag LayerTag, TSubclassOf<UCommonActivatableWidget> WidgetClass` | `UCommonActivatableWidget*` | Removes the layer's displayed widget and pushes a new instance of the class in its place. |
+| **Pop Top Widget** | `FGameplayTag LayerTag` | `bool` | Removes the layer's displayed widget; returns false if the layer was empty. |
+| **Pop Until** | `UCommonActivatableWidget* Widget` |  | Removes every widget above the given one on its layer, so it becomes the displayed widget. |
+| **Clear Layers Except** | `FGameplayTagContainer LayersToKeep` |  | Clears every registered layer except the given ones. |
+| **Push Widget Instance To Layer** | `FGameplayTag LayerTag, UCommonActivatableWidget* Widget` | `bool` | Adds an existing instance (e.g. from Create Widget) to the layer; it is not pooled, so it can be moved with MoveInstance. |
+| **Move Widget To Layer** | `UCommonActivatableWidget* Widget, FGameplayTag TargetLayer, EGameplayLayerTransferMode Mode` | `UCommonActivatableWidget*` | Moves a widget to another layer and returns the widget that ends up there (the same instance or its replacement). |
+| **Push Layer Suppression** | `FGameplayTag LayerTag, const FGameplayLayerSuppression& Suppression, FName Reason` | `FGameplayLayerSuppressionHandle` | Suppresses a layer (fade + input) until the returned handle is popped; several suppressions on one layer combine. |
+| **Pop Layer Suppression** | `FGameplayLayerSuppressionHandle& Handle` |  | Removes a suppression pushed with PushLayerSuppression and invalidates the handle. |
+| **Is Layer Suppressed** | `FGameplayTag LayerTag` | `bool` | Returns true while the layer has at least one active suppression (manual, policy rule or widget). |
+| **Register Layer Stack** | `FGameplayTag LayerTag, UCommonActivatableWidgetContainerBase* Stack` |  | Registers a layer container widget to a specific tag |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Is Dormant Changed** |  |  | Called when the dormancy state changes |
+| **On Widget Stack Transitioning** | `UCommonActivatableWidgetContainerBase* Widget, bool bIsTransitioning` |  | Called when a layer container begins or ends a transition |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnLayerDisplayedWidgetChanged` | `FGameplayTag LayerTag, UCommonActivatableWidget* DisplayedWidget` | Fired whenever a layer's displayed widget changes (null when the layer becomes empty). |
+
+## UGameplayActivatableWidget
+
+Base class for widgets that can be activated and deactivated within the UI stack. Provides enhanced support for input configuration (Menu vs Game vs Both) and automated binding/unbinding of UI actions based on the widget's lifecycle.
+
+```cpp no-numbers
+#include "Widgets/GameplayActivatableWidget.h"   // module GameplayCommonUI
+class UGameplayActivatableWidget : public UCommonActivatableWidget
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `SuppressedLayersWhileActive` | `FGameplayTagContainer` |  | Layers suppressed (faded / made non-interactive) while this widget is the displayed widget of its layer. |
+| `SuppressionWhileActive` | `FGameplayLayerSuppression` |  | Treatment applied to SuppressedLayersWhileActive. |
+| `IntroTransition` | `UGameplayWidgetTransition*` |  | Transition played when the widget activates (empty = the policy default for its layer, if any). |
+| `OutroTransition` | `UGameplayWidgetTransition*` |  | Transition played by RequestClose / back before the widget deactivates (empty = the policy default for its layer). |
+| `bPlayIntroOnReactivation` | `bool` | `false` | Replays the intro when the widget becomes active again after being covered by another widget of its layer. |
+| `bBlockInputDuringIntro` | `bool` | `false` | Suspends the owning player's input while the intro plays (input is always suspended during the outro). |
+| `InputMode` | `EGameplayActivatableInputMode` |  | The input mode desired by this widget when activated |
+| `MouseCaptureMode` | `EMouseCaptureMode` |  | How the mouse should be captured when in a Game-related input mode |
+| `bHidesCursorDuringViewportCapture` | `uint8` |  | Whether to hide the mouse cursor while it's captured in the viewport |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Register Bound Action Binding** | `FDataTableRowHandle InputAction, const FGameplayActivatableWidgetActionBindingArgs& BindingArgs, const FOnInputActionExecutedSignature& Callback, FUIActionBindingHandle& BindingHandle` |  | Registers a standard UI action binding for this widget |
+| **Register Bound Enhanced Action Binding** | `UInputAction* InputAction, const FGameplayActivatableWidgetActionBindingArgs& BindingArgs, const FOnEnhancedInputActionExecutedSignature& Callback, FUIActionBindingHandle& BindingHandle` |  | Registers an Enhanced Input action binding for this widget |
+| **Unregister Bound Action Binding** | `FUIActionBindingHandle& BindingHandle` |  | Manually unregisters a specific action binding |
+| **Unregister All Bound Action Bindings** |  |  | Unregisters all currently active action bindings for this widget |
+| **Request Close** |  |  | Closes the widget: plays the outro (if any) and then deactivates it, or removes it from its layer if it is covered. |
+| **Cancel Close** |  |  | Cancels a pending RequestClose, playing the intro back to rest. |
+| **Is Closing** |  | `bool` | Returns true while the outro of RequestClose is playing. |
+| **Is Playing Transition** |  | `bool` | Returns true while an intro or outro is playing. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Transition Target** |  | `UWidget*` | Widget animated by the intro/outro (defaults to the whole widget; return an inner panel to keep a backdrop static). |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnIntroFinished` |  | Fired when the intro transition finishes (or right away when there is none). |
+| `OnOutroFinished` |  | Fired when the outro started by RequestClose finishes, just before the widget deactivates. |
+
+## UGameplayCommonUILibrary
+
+General purpose utility library for Gameplay UI operations. Contains a variety of helpers for checking player input types, managing the UI stack (pushing/popping widgets), and handling input suspension.
+
+```cpp no-numbers
+#include "Utilities/GameplayCommonUILibrary.h"   // module GameplayCommonUI
+class UGameplayCommonUILibrary : public UBlueprintFunctionLibrary
+```
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Owning Player Input Type** | `const UUserWidget* WidgetContextObject` | `ECommonInputType` | Returns the current input type (Mouse/Keyboard, Gamepad, Touch) for the widget's owning player |
+| **Is Owning Player Using Touch** | `const UUserWidget* WidgetContextObject` | `bool` | Returns true if the widget's owning player is currently using touch input |
+| **Is Owning Player Using Gamepad** | `const UUserWidget* WidgetContextObject` | `bool` | Returns true if the widget's owning player is currently using a gamepad |
+| **Pop Single Widget** | `UCommonActivatableWidget* ActivatableWidget` |  | Immediately removes a specific activatable widget from the UI stack |
+| **Pop Widgets From Layer** | `const APlayerController* OwningPlayer, FGameplayTag LayerTag` |  | Removes all widgets from a specific UI layer for the given player |
+| **Pop Widgets From Layout** | `APlayerController* OwningPlayer` |  | Removes all widgets from the primary layout (clears the screen) for the given player |
+| **Get Local Player From Controller** | `const APlayerController* PlayerController` | `ULocalPlayer*` | Helper to safely cast a PlayerController to a LocalPlayer |
+| **Suspend Input For Player** | `APlayerController* PlayerController, FName SuspendReason` | `FName` | Suspends game input for a specific player |
+| **Resume Input For Player** | `APlayerController* PlayerController, FName SuspendReason` |  | Resumes game input for a specific player |
+| **Get Player Input Type** | `const APlayerController* PlayerController` | `ECommonInputType` | Returns the current input type (Mouse/Keyboard, Gamepad, Touch) of the player. |
+| **Get Primary Layout** | `const APlayerController* OwningPlayer` | `UGameplayPrimaryLayout*` | Returns the player's primary layout (null until the UI policy created it). |
+| **Push Widget To Layer** | `const APlayerController* OwningPlayer, FGameplayTag LayerTag, TSubclassOf<UCommonActivatableWidget> WidgetClass` | `UCommonActivatableWidget*` | Pushes a new instance of the class onto the player's layer and returns it. |
+| **Push Widget To Layer Unique** | `const APlayerController* OwningPlayer, FGameplayTag LayerTag, TSubclassOf<UCommonActivatableWidget> WidgetClass` | `UCommonActivatableWidget*` | Returns the instance of the class already on the layer (popping everything above it) or pushes a new one. |
+| **Replace Top Widget On Layer** | `const APlayerController* OwningPlayer, FGameplayTag LayerTag, TSubclassOf<UCommonActivatableWidget> WidgetClass` | `UCommonActivatableWidget*` | Removes the layer's displayed widget and pushes a new instance of the class in its place. |
+| **Pop Top Widget From Layer** | `const APlayerController* OwningPlayer, FGameplayTag LayerTag` | `bool` | Removes the layer's displayed widget; returns false if the layer was empty. |
+| **Pop Widgets Until** | `UCommonActivatableWidget* Widget` |  | Removes every widget above the given one on its layer, so it becomes the displayed widget. |
+| **Clear Layers Except** | `const APlayerController* OwningPlayer, FGameplayTagContainer LayersToKeep` |  | Clears every layer of the player except the given ones. |
+| **Push Widget Instance To Layer** | `const APlayerController* OwningPlayer, FGameplayTag LayerTag, UCommonActivatableWidget* Widget` | `bool` | Adds a widget created with Create Widget to the player's layer (it can later be moved with Move Instance). |
+| **Move Widget To Layer** | `UCommonActivatableWidget* Widget, FGameplayTag TargetLayer, EGameplayLayerTransferMode Mode` | `UCommonActivatableWidget*` | Moves a widget to another layer of its owning player and returns the widget now on that layer. |
+| **Get Top Widget On Layer** | `const APlayerController* OwningPlayer, FGameplayTag LayerTag` | `UCommonActivatableWidget*` | Returns the widget currently displayed on the player's layer (null if empty). |
+| **Get Widgets On Layer** | `const APlayerController* OwningPlayer, FGameplayTag LayerTag` | `TArray<UCommonActivatableWidget*>` | Returns every widget on the player's layer, bottom to top. |
+| **Is Layer Empty** | `const APlayerController* OwningPlayer, FGameplayTag LayerTag` | `bool` | Returns true when the player's layer has no widget. |
+| **Find Layer For Widget** | `const UCommonActivatableWidget* Widget, FGameplayTag& OutLayerTag` | `bool` | Finds the layer that contains the widget (searched in its owning player's layout). |
+| **Push Layer Suppression** | `const APlayerController* OwningPlayer, FGameplayTag LayerTag, const FGameplayLayerSuppression& Suppression, FName Reason` | `FGameplayLayerSuppressionHandle` | Suppresses one of the player's layers (fade + input) until the returned handle is popped. |
+| **Pop Layer Suppression** | `const APlayerController* OwningPlayer, FGameplayLayerSuppressionHandle& Handle` |  | Removes a suppression pushed with Push Layer Suppression. |
+| **Set Reduce Motion Enabled** | `bool bEnabled` |  | Makes every widget transition complete instantly (accessibility "reduce motion"); applies to all players. |
+| **Is Reduce Motion Enabled** |  | `bool` | Returns true when reduce motion is enabled. |
+| **Request Close Widget** | `UCommonActivatableWidget* Widget` |  | Asks an activatable widget to close (outro then deactivate); plain CommonUI widgets are deactivated directly. |
+| **Is Layer Suppressed** | `const APlayerController* OwningPlayer, FGameplayTag LayerTag` | `bool` | Returns true while the player's layer is suppressed (manually, by a policy rule or by a widget). |
+| **Start Screen Fade** | `const APlayerController* OwningPlayer, float TargetAlpha, float Duration, FLinearColor Color, bool bBlockInput` |  | Starts a screen fade for the player without waiting for it (use the Fade Screen async node to wait). |
+| **Get Screen Fade Alpha** | `const APlayerController* OwningPlayer` | `float` | Returns the player's current screen fade amount (0 = clear, 1 = covered). |
+| **Push Busy Indicator** | `const APlayerController* OwningPlayer, FName Reason, FText Message, bool bBlockInput` | `FGameplayBusyHandle` | Shows the player's busy overlay until the returned handle is popped (requests are reference counted). |
+| **Pop Busy Indicator** | `const APlayerController* OwningPlayer, FGameplayBusyHandle& Handle` |  | Removes a busy request pushed with Push Busy Indicator. |
+| **Is Player Busy** | `const APlayerController* OwningPlayer` | `bool` | Returns true while the player's busy overlay has at least one request. |
+| **Make Simple Notification** | `FText Title, FText Message, EGameplayNotificationSeverity Severity, float Duration, FGameplayTag Channel, int32 Priority` | `FGameplayNotificationDescriptor` | Builds a notification descriptor with the most common fields. |
+| **Queue Notification** | `const APlayerController* OwningPlayer, const FGameplayNotificationDescriptor& Descriptor` | `FGameplayNotificationHandle` | Queues a notification for the player and returns its handle (use the Show Notification async node to react to it). |
+| **Update Notification Progress** | `const APlayerController* OwningPlayer, FGameplayNotificationHandle Handle, float Progress` | `bool` | Updates the progress (0..1) of one of the player's notifications. |
+| **Dismiss Notification** | `const APlayerController* OwningPlayer, FGameplayNotificationHandle Handle` | `bool` | Removes one of the player's notifications. |
+| **Is Valid (Notification Handle)** | `const FGameplayNotificationHandle& Handle` | `bool` | Returns true when the handle was set (use Is Notification Active on the subsystem to know if it is still shown). |
+
+## UGameplayWidgetTransition
+
+Reusable, data-driven widget animation (fade, slide, scale...) configured inline in the details panel. Alpha 0 means fully "out" (hidden) and 1 means at rest; intros play 0 -> 1, outros play 1 -> 0.
+
+```cpp no-numbers
+#include "Animation/GameplayWidgetTransition.h"   // module GameplayCommonUI
+class UGameplayWidgetTransition : public UObject
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Duration` | `float` | `0.25f` | Seconds the transition lasts. |
+| `Delay` | `float` | `0.0f` | Seconds waited before the transition starts moving. |
+| `Easing` | `TEnumAsByte<EEasingFunc::Type>` | `EEasingFunc::EaseOut` | Easing curve applied to the linear progress. |
+| `BlendExp` | `float` | `2.0f` | Exponent used by the Ease/Expo curves. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **Apply Transition** | `UWidget* Target, float Alpha, const FGameplayWidgetRestState& Rest` |  | Blueprint implementation of ApplyTransition, for custom transitions authored in Blueprint. |
+
+## UGameplayWidgetTransition_Fade
+
+Fades the render opacity from FromOpacity to the rest opacity.
+
+```cpp no-numbers
+#include "Animation/GameplayWidgetTransition.h"   // module GameplayCommonUI
+class UGameplayWidgetTransition_Fade : public UGameplayWidgetTransition
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `FromOpacity` | `float` | `0.0f` | Opacity multiplier when fully out. |
+
+## UGameplayWidgetTransition_Slide
+
+Slides the widget in from an offset (in slate units), optionally fading it.
+
+```cpp no-numbers
+#include "Animation/GameplayWidgetTransition.h"   // module GameplayCommonUI
+class UGameplayWidgetTransition_Slide : public UGameplayWidgetTransition
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Offset` | `FVector2D` | `FVector2D(0.0, 40.0)` | Translation added to the rest position when fully out. |
+| `bFade` | `bool` | `true` | Also fades the opacity while sliding. |
+
+## UGameplayWidgetTransition_Scale
+
+Scales the widget from FromScale to its rest scale, optionally fading it.
+
+```cpp no-numbers
+#include "Animation/GameplayWidgetTransition.h"   // module GameplayCommonUI
+class UGameplayWidgetTransition_Scale : public UGameplayWidgetTransition
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `FromScale` | `FVector2D` | `FVector2D(0.92, 0.92)` | Scale multiplier when fully out. |
+| `bFade` | `bool` | `true` | Also fades the opacity while scaling. |
+
+## UGameplayWidgetTransition_Composite
+
+Runs several transitions together with this transition's timing (the children's own timing is ignored).
+
+```cpp no-numbers
+#include "Animation/GameplayWidgetTransition.h"   // module GameplayCommonUI
+class UGameplayWidgetTransition_Composite : public UGameplayWidgetTransition
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Transitions` | `TArray<UGameplayWidgetTransition*>` |  | Transitions applied together. |
+
+## UGameplayWidgetTransition_WidgetAnimation
+
+Plays a UMG animation of the target widget (forward for intros, reversed for outros); Duration is taken from the animation.
+
+```cpp no-numbers
+#include "Animation/GameplayWidgetTransition.h"   // module GameplayCommonUI
+class UGameplayWidgetTransition_WidgetAnimation : public UGameplayWidgetTransition
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `AnimationName` | `FName` |  | Name of the animation variable on the target user widget (e.g. "Anim_Intro"). |
+
+## UGameplayCommonUITheme
+
+Design tokens (colors, brushes, text styles, metrics) looked up by gameplay tag. Themed widgets and the theme library read the active theme, so switching themes restyles the UI live.
+
+```cpp no-numbers
+#include "Misc/GameplayCommonUITheme.h"   // module GameplayCommonUI
+class UGameplayCommonUITheme : public UPrimaryDataAsset
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `ParentTheme` | `UGameplayCommonUITheme*` |  | Theme queried for tokens this one does not define (e.g. a high contrast theme overriding only a few colors). |
+| `Colors` | `TMap<FGameplayTag, FLinearColor>` |  | Color tokens. |
+| `Brushes` | `TMap<FGameplayTag, FSlateBrush>` |  | Brush tokens (rounded boxes, panels, icons). |
+| `TextStyles` | `TMap<FGameplayTag, TSubclassOf<UCommonTextStyle>>` |  | Text style tokens. |
+| `Metrics` | `TMap<FGameplayTag, float>` |  | Numeric tokens (spacing, corner radius, durations...). |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Find Color** | `FGameplayTag Tag, FLinearColor& OutColor` | `bool` | Finds a color token in this theme or its parents. |
+| **Find Brush** | `FGameplayTag Tag, FSlateBrush& OutBrush` | `bool` | Finds a brush token in this theme or its parents. |
+| **Find Text Style** | `FGameplayTag Tag, TSubclassOf<UCommonTextStyle>& OutTextStyle` | `bool` | Finds a text style token in this theme or its parents. |
+| **Find Metric** | `FGameplayTag Tag, float& OutValue` | `bool` | Finds a metric token in this theme or its parents. |
+
+## UGameplayCommonThemeLibrary
+
+Blueprint access to the active UI theme and its design tokens.
+
+```cpp no-numbers
+#include "Utilities/GameplayCommonThemeLibrary.h"   // module GameplayCommonUI
+class UGameplayCommonThemeLibrary : public UBlueprintFunctionLibrary
+```
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Active Theme** | `const UObject* WorldContextObject` | `UGameplayCommonUITheme*` | Returns the theme in effect for the context (the project's DefaultTheme when no game is running). |
+| **Set Active Theme** | `const UObject* WorldContextObject, UGameplayCommonUITheme* NewTheme` |  | Replaces the game's base theme (restyles every themed widget). |
+| **Set High Contrast Enabled** | `const UObject* WorldContextObject, bool bEnabled` |  | Switches to the project's HighContrastTheme while enabled. |
+| **Is High Contrast Enabled** | `const UObject* WorldContextObject` | `bool` | Returns true while high contrast is enabled. |
+| **Get Theme Color** | `const UObject* WorldContextObject, FGameplayTag Token, FLinearColor Fallback` | `FLinearColor` | Returns a color token of the active theme (Fallback when the token is missing). |
+| **Get Theme Brush** | `const UObject* WorldContextObject, FGameplayTag Token, bool& bFound` | `FSlateBrush` | Returns a brush token of the active theme; bFound is false when the token is missing. |
+| **Get Theme Text Style** | `const UObject* WorldContextObject, FGameplayTag Token` | `TSubclassOf<UCommonTextStyle>` | Returns a text style token of the active theme (null when missing). |
+| **Get Theme Metric** | `const UObject* WorldContextObject, FGameplayTag Token, float Fallback` | `float` | Returns a metric token of the active theme (Fallback when the token is missing). |
+
+## UGameplayCommonFeatureAction_AddWidgets
+
+Game feature action that pushes layout widgets and registers extension widgets for every local player's HUD. The HUD must be a Game Framework Component receiver (AGameplayCommonHUD or any HUD that registers itself).
+
+```cpp no-numbers
+#include "GameFeatures/GameplayCommonFeatureAction_AddWidgets.h"   // module GameplayCommonUI
+class UGameplayCommonFeatureAction_AddWidgets : public UGameplayCommonFeatureAction_WorldActionBase
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Layout` | `TArray<FGameplayCommonHUDLayoutRequest>` |  | Layout widgets pushed onto layers (removed with their outro when the feature deactivates or the HUD goes away). |
+| `Widgets` | `TArray<FGameplayCommonHUDElementEntry>` |  | Widgets registered on extension points for the HUD's local player. |
+
+## AGameplayCommonHUD
+
+HUD actor that registers with the Game Framework Component Manager, so "Add Widgets (Gameplay Common UI)" can extend it. Any HUD that calls AddGameFrameworkComponentReceiver and sends NAME_GameActorReady works the same way.
+
+```cpp no-numbers
+#include "GameFeatures/GameplayCommonHUD.h"   // module GameplayCommonUI
+class AGameplayCommonHUD : public AHUD
+```
+

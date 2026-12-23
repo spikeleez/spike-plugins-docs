@@ -192,11 +192,11 @@
     --accent-text: #f26a5f;
     --accent-ink: #07080a;
   }
-  /* Your brand: set `accent: 'custom'` in site.config.ts and edit these. */
+  /* Spike Plugins: black and white, like the covers on Fab. */
   [data-accent='custom'] {
-    --accent: #2bc4d8;
-    --accent-hover: #55d3e3;
-    --accent-text: #2bc4d8;
+    --accent: #f2f4f7;
+    --accent-hover: #ffffff;
+    --accent-text: #ffffff;
     --accent-ink: #07080a;
   }
 
@@ -230,9 +230,9 @@
   }
   [data-theme='light'][data-accent='custom'],
   [data-theme='light'] [data-accent='custom'] {
-    --accent: #0f7f8e;
-    --accent-hover: #0b6a77;
-    --accent-text: #0b6a77;
+    --accent: #15181d;
+    --accent-hover: #000000;
+    --accent-text: #0a0b0d;
     --accent-ink: #ffffff;
   }
 

@@ -1,0 +1,51 @@
+---
+title: 'Transitions'
+description: 'Data-driven intro and outro animations for any widget.'
+manual: gameplay-common-ui
+section: core
+order: 5
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import VideoShowcase from '@components/media/VideoShowcase';
+
+Transitions are small, data-driven objects edited inline — **Intro Transition**, **Outro Transition**, the policy's
+**Default Layer Transitions**, notification widgets, and so on. They animate render opacity/transform with an
+`FTSTicker`, **ignore game pause**, and become instant when **reduce motion** is enabled.
+
+<VideoShowcase client:visible src="/media/gameplay-common-ui/transitions.mp4" poster="/media/gameplay-common-ui/transitions.jpg" title="Popups opening with slide, scale, composite and custom transitions" windowTitle="Play In Editor · Transitions" ambientLoop />
+
+## Transition types
+
+| Type | Settings |
+|---|---|
+| **Fade** | From Opacity. |
+| **Slide** | Offset (from the rest position), Fade. |
+| **Scale** | From Scale, Fade. |
+| **Composite** | Several transitions played together (e.g. Slide + Scale). |
+| **Widget Animation** | Plays a UMG animation of the target by name (e.g. `Anim_Intro`). |
+| **Your own** | Create a Blueprint subclass of *Gameplay Widget Transition* and implement **Apply Transition** *(Target, Alpha, Rest State)*. In C++, override `ApplyTransition`; the examples module's *Example Pop* (scale overshoot + rotation) is a complete sample. |
+
+Every transition has **Duration**, **Delay**, **Easing** and **Blend Exp**.
+
+## Where transitions are used
+
+* An activatable widget's **Intro Transition** (on activation) and **Outro Transition** (on *Request Close*).
+* The policy's **Default Layer Transitions** — the fallback for every widget of a layer that doesn't define its own.
+* Notification widgets (built-in slide + fade when left empty).
+
+## Nodes
+
+| Node | Description |
+|---|---|
+| **Play Widget Transition** (async) | Plays a transition on any widget, forward or reverse. Outputs *On Finished* / *On Interrupted*. |
+| **Fade Widget** (async) | Fades any widget to an opacity. |
+| Set Reduce Motion Enabled / Is Reduce Motion Enabled | Makes every transition instant (driven by the Accessibility settings page). |
+
+<Callout variant="danger">
+
+**Container transitions stack with widget transitions.** CommonUI containers have their own transition. If a layer's
+widgets use intro/outro transitions, set that layer's container *Transition Duration* to 0 — or enable **Disable
+Container Transition** in the layout's **Layer Options** — otherwise you get a double, half-invisible fade.
+
+</Callout>

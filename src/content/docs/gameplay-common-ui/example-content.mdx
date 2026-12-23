@@ -1,0 +1,60 @@
+---
+title: 'Example content'
+description: 'The example assets shipped under /GameplayCommonUI/.'
+manual: gameplay-common-ui
+section: reference
+order: 8
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+
+All example assets live under `/GameplayCommonUI/` and use the `Example` prefix. Use them as-is, duplicate them into
+your project, or use them as references.
+
+<Callout variant="warning">
+
+**Don't edit or move them inside the plugin** — plugin updates overwrite your changes. Duplicate them into your
+project first.
+
+</Callout>
+
+| Folder | Content |
+|---|---|
+| `/` | `ExamplePrimaryLayout` (default layout), rich text data |
+| `Components/Buttons` | Default, bound action, description, tab and icon buttons |
+| `Components/Dialogs` | Default and error dialogs, an example descriptor |
+| `Components/Navigation` | Bound action bar, horizontal tabs |
+| `Components/Panels` | Settings panel and detail view, performance stat panels |
+| `Components/Settings` | Every settings list entry, detail extensions, `ExampleRegistrySettingsVisual` |
+| `Components/Subtitles`, `Components/Templates` | Subtitles host, menu template |
+| `Screens` | Settings screen, press-any-key, key-already-bound, gamma (brightness) editor |
+| `Input` | Back, Confirm, Apply, Cancel, Tab Next/Previous actions and `UserInterfaceMappingContext` |
+| `Styles`, `Art` | Button/text styles, fonts (Poppins), materials, icons, platform glyphs |
+
+For the other widgets (notifications, menu screen, splash, credits, carousel, radial menu, video, tabs, themes…), open
+the [Examples Showcase](/docs/gameplay-common-ui/examples-showcase): every one of them runs there, built from the
+`GameplayExample` classes of the **GameplayCommonUIExtras** module. Create your own Blueprints from the C++ bases using
+the bind names listed in [Screens](/docs/gameplay-common-ui/screens) and [Components](/docs/gameplay-common-ui/components).
+
+## Suggested visual language
+
+If you want a consistent starting point for your own widgets, this is the reference look of the example content:
+
+| Token | Default | High contrast |
+|---|---|---|
+| Primary | `#3D7BFF` | `#4D8BFF` |
+| Secondary | `#8A93A6` | `#FFFFFF` |
+| Accent (focus ring, selection) | `#FFC24A` | `#FFE600` |
+| Background | `#0E1116` @ 92% | `#000000` |
+| Surface (panels, cards) | `#1A1F27` | `#000000` + 2px white border |
+| Text | `#F2F4F8` | `#FFFFFF` |
+| TextMuted | `#9AA3B2` | `#E0E0E0` |
+| Success | `#3CCB7F` | `#00FF7F` |
+| Warning | `#FFB020` | `#FFD000` |
+| Error | `#FF5A5F` | `#FF3B3B` |
+
+* **Typography (Poppins):** Display 40 SemiBold, Title 28 SemiBold, Body 18 Regular, Label 18 Medium, Caption 14 Regular.
+* **Spacing:** 8 px grid; screen padding 48, panel padding 24, list row height 56.
+* **Shape:** rounded corners 8 (buttons, inputs), 12 (cards, notifications), 16 (dialogs, menus).
+* **Motion:** 150 ms hover/press, 250 ms intros (Slide 24 px + Fade, Ease Out), 200 ms outros, 400 ms full-screen fades.
+* **Gamepad focus:** a 2 px Accent outline on the focused element — never only a color change.

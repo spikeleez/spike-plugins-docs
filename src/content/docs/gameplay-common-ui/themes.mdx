@@ -1,0 +1,69 @@
+---
+title: 'Themes'
+description: 'Design tokens (colors, brushes, text styles, metrics) with live switching and high contrast.'
+manual: gameplay-common-ui
+section: systems
+order: 4
+updatedAt: 2026-12-23
+---
+import RenderPassViewer from '@components/media/RenderPassViewer';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+
+A **Gameplay Common UI Theme** (`UGameplayCommonUITheme`) is a data asset of design tokens keyed by gameplay tags.
+
+| Token map | Tag root | Example |
+|---|---|---|
+| Colors | `GameplayCommonUI.Theme.Color` | Primary, Secondary, Accent, Background, Surface, Text, TextMuted, Success, Warning, Error (native tags) |
+| Brushes | `GameplayCommonUI.Theme.Brush` | your own: `...Brush.Button`, `...Brush.Panel` |
+| Text Styles | `GameplayCommonUI.Theme.Text` | your own: `...Text.Title`, `...Text.Body` |
+| Metrics | `GameplayCommonUI.Theme.Metric` | your own: `...Metric.Spacing` = 8 |
+
+A theme can have a **Parent Theme**: missing tokens are looked up in the parent. A high contrast theme, for example,
+only overrides a few colors.
+
+<RenderPassViewer
+  client:visible
+  windowTitle="Play In Editor · The same screen, three themes"
+  passes={[
+    { label: 'Dark', src: '/media/gameplay-common-ui/theme-dark.jpg', alt: 'Showcase with a dark theme' },
+    { label: 'Light', src: '/media/gameplay-common-ui/theme-light.jpg', alt: 'Showcase with a light theme' },
+    { label: 'High contrast', src: '/media/gameplay-common-ui/theme-contrast.jpg', alt: 'Showcase with a high contrast theme' },
+  ]}
+/>
+
+## Using a theme
+
+<Steps>
+<StepItem title="Create the asset">
+
+*Content Browser → Miscellaneous → Data Asset → **Gameplay Common UI Theme***. Fill the tokens.
+
+</StepItem>
+<StepItem title="Select it">
+
+*Project Settings → Gameplay Common UI Settings → Theme*: **Default Theme** (and **High Contrast Theme**).
+
+</StepItem>
+<StepItem title="Use themed widgets">
+
+Use **Themed Border**, **Themed Image** and **Themed Text** (palette *Gameplay Common UI*) and pick tokens instead of
+fixed colors. They preview the Default Theme in the designer and restyle live.
+
+</StepItem>
+<StepItem title="Use tokens in your own widgets">
+
+Call **Get Theme Color / Brush / Text Style / Metric** and listen to the theme subsystem's **On Theme Changed**.
+
+</StepItem>
+</Steps>
+
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/theme-asset.png" alt="Color tokens of a theme asset" windowTitle="Gameplay Common UI Theme · Data asset" />
+
+## Switching at runtime
+
+Through the **Gameplay Common Theme Subsystem** (game instance) or the theme library:
+
+* **Set Active Theme** / **Get Active Theme**
+* **Set High Contrast Enabled** — the settings module's Accessibility page drives it.

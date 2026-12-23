@@ -1,0 +1,53 @@
+---
+title: 'Audio settings'
+description: 'Connect the volume options to Sound Classes, Control Buses, MetaSounds, Wwise, FMOD...'
+manual: gameplay-common-ui
+section: settings
+order: 7
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+
+The plugin **stores and displays** audio settings — Overall / Music / Sound Effects / Dialogue / Voice Chat volumes,
+output device, background audio, 3D headphones and HDR audio — but **never routes audio itself**. Your project decides
+how the values reach its mix (Sound Classes, Control Buses, MetaSounds, Wwise, FMOD…).
+
+## Connecting your pipeline
+
+<Steps>
+<StepItem title="Create a handler">
+
+Create a Blueprint (or C++) subclass of **Gameplay Audio Settings Handler**.
+
+</StepItem>
+<StepItem title="Apply volumes">
+
+Override **Apply Volume** *(Channel, Volume 0..1)* and set the right sound class / control bus / RTPC.
+
+</StepItem>
+<StepItem title="Optional hooks">
+
+* **Apply HDR Audio Mode** and **Supports HDR Audio** (the HDR option is hidden when it returns false).
+* **On Game World Ready** — activate per-world mixes.
+
+</StepItem>
+<StepItem title="Select it">
+
+*Project Settings → Gameplay Common Settings → Audio → **Audio Settings Handler Class***.
+
+</StepItem>
+</Steps>
+
+## What works without a handler
+
+* The **Overall** volume (it drives the main submix output volume).
+* Output device swapping, background audio and the HRTF (3D headphones) option.
+
+<Callout variant="note">
+
+If your project uses control buses, bus mixes or parameter patches, enable the **Audio Modulation** plugin in your
+`.uproject` — Gameplay Common UI 2.0 no longer enables it for you.
+
+</Callout>

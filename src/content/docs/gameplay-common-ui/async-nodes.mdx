@@ -1,0 +1,34 @@
+---
+title: 'Async Blueprint nodes'
+description: 'Latent Blueprint nodes for pushing, waiting, fading, notifying and asking.'
+manual: gameplay-common-ui
+section: widgets
+order: 4
+updatedAt: 2026-12-23
+---
+| Node | Outputs |
+|---|---|
+| Push Activatable Widget for Class / for Tag | Before Push, After Push |
+| Create Widget Async | On Complete, On Failed |
+| Wait For Primary Layout | On Ready, On Failed |
+| Wait For Widget Deactivated | On Deactivated |
+| Wait For Layer Changed *(Trigger Once)* | On Changed, On Empty |
+| Wait For Input Method Changed *(Trigger Once)* | On Changed (Mouse & Keyboard, Gamepad, Touch) |
+| Fade Screen | On Finished |
+| Play Widget Transition / Fade Widget | On Finished, On Interrupted |
+| Show Notification | On Shown, On Action Triggered, On Dismissed |
+| Show Confirmation (all variants) | Dialog Result |
+| Show Text Input Dialog (and Descriptor) | On Confirmed, On Cancelled |
+
+* Listener nodes without *Trigger Once* keep running until you call **Cancel** on them.
+* Every node completes **exactly once** on every path — success, failure or cancel.
+
+## Other useful library nodes
+
+| Node | Description |
+|---|---|
+| Get Owning Player Input Type | Mouse & Keyboard, Gamepad or Touch. |
+| Is Owning Player Using Gamepad / Touch | Quick checks for input-specific UI. |
+| Suspend Input For Player / Resume Input For Player | Token-based input suspension — resume with the same token, exactly once. |
+
+See every node with its pins in the [Blueprint node library](/docs/gameplay-common-ui/blueprint-nodes).

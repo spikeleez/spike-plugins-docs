@@ -1,0 +1,90 @@
+---
+title: 'Quick Start'
+description: 'Show your first screen in five minutes.'
+manual: gameplay-common-ui
+section: getting-started
+order: 3
+updatedAt: 2026-12-23
+---
+import BlueprintGraph from '@components/docs/BlueprintGraph';
+import Callout from '@components/docs/Callout.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+
+The plugin works out of the box: with the default settings, every local player gets the example primary layout and
+you can push widgets to its layers immediately.
+
+<Steps>
+<StepItem title="Play">
+
+On startup, the UI subsystem creates the UI policy, and the policy creates `ExamplePrimaryLayout` for every local
+player. Nothing is visible yet because the layers are empty.
+
+</StepItem>
+<StepItem title="Create a screen">
+
+Create a Widget Blueprint whose parent is **Gameplay Activatable Widget** (or one of the ready-made screens such as
+**Gameplay Menu Screen**).
+
+* In *Class Defaults*, set its **Input Mode** (Menu, Game or Game & Menu).
+* Override **Get Desired Focus Target** so gamepads have something to focus.
+
+</StepItem>
+<StepItem title="Push it">
+
+From your Player Controller, HUD or Game Mode, call the async node **Push Activatable Widget for Class** with your
+widget class and a layer tag, e.g. `GameplayCommonUI.Layer.Menu`.
+
+Use the **Before Push** output to initialize the widget (layers reuse widget instances).
+
+</StepItem>
+<StepItem title="Close it">
+
+Call **Request Close** on the widget (or press Back): it plays its outro transition and leaves its layer.
+
+</StepItem>
+<StepItem title="Customize">
+
+* Duplicate `ExamplePrimaryLayout` or create your own — see [Primary Layout and Layers](/docs/gameplay-common-ui/primary-layout).
+* Create your own **UI Policy** Blueprint — see [The UI Policy](/docs/gameplay-common-ui/ui-policy).
+* Select it in *Project Settings → Game → Gameplay Common UI Settings → **Gameplay Gameplay Common UI Policy Class***.
+
+</StepItem>
+</Steps>
+
+<Callout variant="tip">
+
+**Showing a HUD:** push your HUD widget (an activatable widget with *Input Mode = Game*) to
+`GameplayCommonUI.Layer.Game` as soon as gameplay starts, or let the **Add Widgets** Game Feature action do it for you
+([UI Extensions and Game Features](/docs/gameplay-common-ui/extensions-and-game-features)).
+
+</Callout>
+
+## The graph
+
+Copy it and paste it into a Player Controller Blueprint. It opens the example settings screen on the Menu layer.
+
+<BlueprintGraph client:visible src="/blueprints/gameplay-common-ui/push-menu.txt" title="Open a screen on the Menu layer" height={400} />
+
+## The same thing in C++
+
+```cpp
+#include "Widgets/GameplayPrimaryLayout.h"
+#include "Misc/GameplayCommonTags.h"
+
+void AMyPlayerController::OpenPauseMenu()
+{
+    if (UGameplayPrimaryLayout* Layout = UGameplayPrimaryLayout::GetPrimaryGameLayout(this))
+    {
+        Layout->PushWidgetToLayerStack<UMyPauseMenu>(GameplayCommonTags::Layer_Menu, PauseMenuClass,
+            [](UMyPauseMenu& Menu) { Menu.ResetState(); });
+    }
+}
+```
+
+See [Pushing, Popping and Querying Widgets](/docs/gameplay-common-ui/pushing-widgets) for every option.
+
+## See everything running
+
+Run `GameplayCommonUI.Examples` in the console during PIE to open the [Examples Showcase](/docs/gameplay-common-ui/examples-showcase): one
+button per feature, each telling you which Blueprint nodes reproduce it.

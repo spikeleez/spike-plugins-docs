@@ -1,0 +1,657 @@
+---
+title: 'Structs and enums'
+description: 'Every struct and enum you fill or read in Blueprint and C++.'
+manual: gameplay-common-ui
+section: reference
+order: 6
+badge: C++
+still: true
+updatedAt: 2026-12-23
+---
+
+The structs and enums you fill or read in Blueprint. Names, types and defaults come from the 2.1 headers.
+
+## Structs
+
+### FGameplayNotificationDescriptor
+
+Everything needed to show a notification (toast).
+
+```cpp no-numbers
+#include "Misc/GameplayNotificationTypes.h"   // module GameplayCommonUI
+struct FGameplayNotificationDescriptor
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Channel` | `FGameplayTag` |  | Channel (and therefore host widget) that displays the notification. |
+| `Title` | `FText` |  | Bold first line. |
+| `Message` | `FText` |  | Body text (shown by Text_Message or, with rich text markup, RichText_Message). |
+| `Icon` | `TSoftObjectPtr<UObject>` |  | Optional icon (texture or material), streamed in by the widget. |
+| `Severity` | `EGameplayNotificationSeverity` | `EGameplayNotificationSeverity::Info` | Visual importance (drives colors/sounds in the widget). |
+| `Duration` | `float` | `4.0f` | Seconds the notification stays visible; 0 or less keeps it until dismissed. |
+| `Priority` | `int32` | `0` | Higher priorities are shown first when several notifications wait in the queue. |
+| `DedupeKey` | `FName` |  | When set, a notification with the same key that is queued or visible is updated instead of adding a new one. |
+| `bShowProgress` | `bool` | `false` | Shows a progress bar (driven by Progress / UpdateNotificationProgress). |
+| `Progress` | `float` | `0.0f` | Progress 0..1 when bShowProgress is set. |
+| `Actions` | `TArray<FGameplayNotificationAction>` |  | Buttons / input actions offered by the notification. |
+| `WidgetClassOverride` | `TSoftClassPtr<UGameplayNotificationWidget>` |  | Widget class used instead of the host's default one. |
+| `Payload` | `UObject*` | `nullptr` | Free data for custom notification widgets. |
+
+### FGameplayNotificationAction
+
+A button (and optional input action) shown on a notification.
+
+```cpp no-numbers
+#include "Misc/GameplayNotificationTypes.h"   // module GameplayCommonUI
+struct FGameplayNotificationAction
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `ActionTag` | `FGameplayTag` |  | Identifies the action in OnActionTriggered. |
+| `DisplayText` | `FText` |  | Text shown on the action button. |
+| `InputAction` | `UInputAction*` | `nullptr` | Optional Enhanced Input action that triggers this action without focusing the notification (needs CommonUI Enhanced Input support). |
+| `bDismissOnTrigger` | `bool` | `true` | Dismisses the notification after the action is triggered. |
+
+### FGameplayConfirmationDialogAction
+
+Represents a single actionable button within a confirmation dialog.
+
+```cpp no-numbers
+#include "Misc/GameplayCommonTypes.h"   // module GameplayCommonUI
+struct FGameplayConfirmationDialogAction
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `DialogResult` | `EGameplayConfirmationResult` |  | The result that will be broadcast if this button is clicked |
+| `ButtonDisplayText` | `FText` |  | The localized text displayed on the button |
+
+### FGameplayTabDescriptor
+
+Configuration data for individual tabs within a tab list widget.
+
+```cpp no-numbers
+#include "Misc/GameplayCommonTypes.h"   // module GameplayCommonUI
+struct FGameplayTabDescriptor
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `TabId` | `FName` |  | Internal unique identifier for the tab |
+| `TabAssetTags` | `FGameplayTagContainer` |  | Metadata tags associated with the tab (useful for filtering or appearance mapping) |
+| `TabDisplayName` | `FText` |  | Localized name shown on the tab button |
+| `TabIcon` | `FSlateBrush` |  | Visual icon for the tab |
+| `bHidden` | `uint8` |  | Whether this tab is currently hidden from the user |
+| `TabButtonType` | `TSubclassOf<UCommonButtonBase>` |  | The class of the button to use for this tab in the tab list |
+| `TabContentType` | `TSubclassOf<UCommonUserWidget>` |  | The class of the content widget to display when this tab is active |
+
+### FGameplayRegisteredWidgetEntry
+
+Project-settings entry that resolves a widget tag to an activatable widget class and its default layer.
+
+```cpp no-numbers
+#include "Misc/GameplayCommonTypes.h"   // module GameplayCommonUI
+struct FGameplayRegisteredWidgetEntry
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `WidgetClass` | `TSoftClassPtr<UCommonActivatableWidget>` |  | Activatable widget class pushed when this tag is requested. |
+| `DefaultLayer` | `FGameplayTag` |  | Layer used when the caller does not provide one explicitly. |
+| `bSuspendInputWhileLoading` | `bool` | `true` | Whether the owning player's input is suspended while the class streams in. |
+
+### FGameplayLayerSuppression
+
+Visual and input treatment applied to a layer while it is suppressed (e.g. the HUD while a menu is open).
+
+```cpp no-numbers
+#include "Misc/GameplayCommonTypes.h"   // module GameplayCommonUI
+struct FGameplayLayerSuppression
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Opacity` | `float` | `0.0f` | Render opacity the layer fades to while suppressed. |
+| `FadeDuration` | `float` | `0.2f` | Seconds used to fade to/from the suppressed opacity (0 = instant). |
+| `HitTestMode` | `EGameplayLayerHitTestMode` | `EGameplayLayerHitTestMode::HitTestInvisible` | How the suppressed layer reacts to pointer input. |
+| `bPauseNotifications` | `bool` | `false` | Whether notifications hosted on this layer wait until the suppression ends. |
+
+### FGameplayLayerRule
+
+Policy rule: while any of the trigger layers shows a widget, suppress the affected layers.
+
+```cpp no-numbers
+#include "Misc/GameplayCommonTypes.h"   // module GameplayCommonUI
+struct FGameplayLayerRule
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `WhenAnyLayerActive` | `FGameplayTagContainer` |  | The rule is active while any of these layers has a displayed widget. |
+| `AffectedLayers` | `FGameplayTagContainer` |  | Layers suppressed while the rule is active. |
+| `Suppression` | `FGameplayLayerSuppression` |  | Treatment applied to the affected layers. |
+
+### FGameplayLayerTransitionDefaults
+
+Default intro/outro used by the widgets of one layer that don't define their own transitions.
+
+```cpp no-numbers
+#include "Animation/GameplayWidgetTransition.h"   // module GameplayCommonUI
+struct FGameplayLayerTransitionDefaults
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `LayerTag` | `FGameplayTag` |  | Layer these defaults apply to. |
+| `IntroTransition` | `UGameplayWidgetTransition*` |  | Intro used by widgets of the layer without their own. |
+| `OutroTransition` | `UGameplayWidgetTransition*` |  | Outro used by widgets of the layer without their own. |
+
+### FGameplayLayerOptions
+
+Per-layer behavior options applied when the layer registers.
+
+```cpp no-numbers
+#include "Misc/GameplayCommonTypes.h"   // module GameplayCommonUI
+struct FGameplayLayerOptions
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `bDisableContainerTransition` | `bool` | `false` | Sets the container's own transition to 0 (use when widgets on this layer play their own intro/outro). |
+
+### FGameplayActivatableWidgetActionBindingArgs
+
+Optional overrides applied when an activatable widget binds a UI action.
+
+```cpp no-numbers
+#include "Misc/GameplayCommonTypes.h"   // module GameplayCommonUI
+struct FGameplayActivatableWidgetActionBindingArgs
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `ActionDisplayName` | `FText` |  | Override action display name to shown. |
+| `bDisplayInActionBar` | `uint8` |  | Determines whether to display this action in action bar. |
+| `bShouldConsumeInput` | `uint8` |  | Determines whether to consume the input action associated with this binding. |
+
+### FGameplayButtonAnimationState
+
+Drives a single interactive state (hovered/pressed/disabled/selected/clicked) as a 0..1 blend. The stored.
+
+```cpp no-numbers
+#include "Widgets/GameplayButtonBase.h"   // module GameplayCommonUI
+struct FGameplayButtonAnimationState
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `EasingFunction` | `TEnumAsByte<EEasingFunc::Type>` | `EEasingFunc::Linear` | Easing curve applied to the linear progress when producing the blend alpha. |
+| `InterpolationSpeed` | `float` | `3.0f` | Rate (per second) at which progress moves toward its target. 1.0 == full transition in one second. |
+| `BlendExponent` | `float` | `2.0f` | Exponent used by the Ease/Expo curves; ignored by Linear/Sinusoidal/Circular/Step. |
+| `bAutoReverse` | `uint8` | `false` | When set, the state auto-returns to 0 after reaching the peak — a one-shot pulse (used by clicks). |
+| `bIsActive` | `uint8` | `false` | Whether this state is currently targeted (the button is hovered/pressed/disabled/selected, or mid-pulse). |
+| `Progress` | `float` | `0.0f` | Linear 0..1 progress toward the active (1) / inactive (0) target. |
+
+### FGameplayRadialMenuItem
+
+One choice of a radial menu (emotes, quick items, pings...).
+
+```cpp no-numbers
+#include "Widgets/GameplayRadialMenuItemWidget.h"   // module GameplayCommonUI
+struct FGameplayRadialMenuItem
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `ItemTag` | `FGameplayTag` |  | Identifies the item in OnItemSelected. |
+| `Label` | `FText` |  | Label of the item. |
+| `Icon` | `FSlateBrush` |  | Icon of the item. |
+| `bEnabled` | `bool` | `true` | Disabled items can be highlighted but not selected. |
+| `Payload` | `UObject*` | `nullptr` | Free data for the game. |
+
+### FGameplayCreditsLine
+
+One line of a credits screen.
+
+```cpp no-numbers
+#include "Widgets/GameplayCreditsLineWidget.h"   // module GameplayCommonUI
+struct FGameplayCreditsLine
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Type` | `EGameplayCreditsLineType` | `EGameplayCreditsLineType::Entry` | Kind of line. |
+| `PrimaryText` | `FText` |  | Header title or entry role. |
+| `SecondaryText` | `FText` |  | Entry names (one per line). |
+| `Image` | `FSlateBrush` |  | Image of an image line. |
+| `SpacerHeight` | `float` | `64.0f` | Height of a spacer line. |
+
+### FGameplaySplashEntry
+
+One logo (or widget) of a splash sequence.
+
+```cpp no-numbers
+#include "Widgets/GameplaySplashScreen.h"   // module GameplayCommonUI
+struct FGameplaySplashEntry
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Image` | `FSlateBrush` |  | Image shown by Image_Logo (ignored when WidgetClass is set). |
+| `WidgetClass` | `TSubclassOf<UUserWidget>` |  | Widget shown in Panel_Content instead of the image (an animated logo, a video player...). |
+| `HoldDuration` | `float` | `2.0f` | Seconds fully visible. |
+| `FadeInDuration` | `float` | `0.5f` | Seconds of the fade in. |
+| `FadeOutDuration` | `float` | `0.5f` | Seconds of the fade out. |
+| `bSkippable` | `bool` | `true` | Player input can skip this entry (legal screens usually can't be skipped). |
+
+### FGameplayCommonHUDLayoutRequest
+
+An activatable widget pushed onto a layer of each local player's primary layout while the feature is active (e.g. the HUD).
+
+```cpp no-numbers
+#include "GameFeatures/GameplayCommonFeatureAction_AddWidgets.h"   // module GameplayCommonUI
+struct FGameplayCommonHUDLayoutRequest
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `LayoutClass` | `TSoftClassPtr<UCommonActivatableWidget>` |  | Widget pushed for every local player (streamed in if not loaded). |
+| `LayerID` | `FGameplayTag` |  | Layer receiving the widget. |
+
+### FGameplayCommonHUDElementEntry
+
+A widget added to an extension point of each local player while the feature is active.
+
+```cpp no-numbers
+#include "GameFeatures/GameplayCommonFeatureAction_AddWidgets.h"   // module GameplayCommonUI
+struct FGameplayCommonHUDElementEntry
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `WidgetClass` | `TSoftClassPtr<UUserWidget>` |  | Widget added to the extension point (streamed in if not loaded). |
+| `ExtensionPoint` | `FGameplayTag` |  | Extension point receiving the widget. |
+| `Priority` | `int32` | `-1` | Order inside the extension point (higher values come first; -1 keeps the registration order). |
+
+### FGameplayUIExtensionRequest
+
+Data structure passed to extension point callbacks when an extension is added or removed.
+
+```cpp no-numbers
+#include "Subsystems/GameplayCommonExtensionSubsystem.h"   // module GameplayCommonUI
+struct FGameplayUIExtensionRequest
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `ExtensionHandle` | `FGameplayUIExtensionHandle` |  | Handle identifying the specific extension instance |
+| `ExtensionPointTag` | `FGameplayTag` |  | The tag of the extension point this request is for |
+| `Priority` | `int32` | `INDEX_NONE` | The priority of the extension |
+| `Data` | `UObject*` | `nullptr` | The data associated with the extension |
+| `ContextObject` | `UObject*` | `nullptr` | The context object associated with the extension |
+
+### FGameplaySubtitleFormat
+
+Combined formatting options for subtitle display.
+
+```cpp no-numbers
+#include "Misc/GameplaySubtitlesTypes.h"   // module GameplayCommonUI
+struct FGameplaySubtitleFormat
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `SubtitleTextSize` | `EGameplaySubtitleDisplayTextSize` |  | The size category for the text |
+| `SubtitleTextColor` | `EGameplaySubtitleDisplayTextColor` |  | The color category for the text |
+| `SubtitleTextBorder` | `EGameplaySubtitleDisplayTextBorder` |  | The border or shadow style for the text |
+| `SubtitleBackgroundOpacity` | `EGameplaySubtitleDisplayBackgroundOpacity` |  | The opacity of the background box behind the text |
+
+## Enums
+
+### EGameplayAudioVolumeChannel
+
+Volume sliders stored by UGameplaySettingsLocal.
+
+| Value | Meaning |
+|---|---|
+| `Overall` | Everything. |
+| `Music` | Music. |
+| `SoundEffects` | Sound effects. |
+| `Dialogue` | Dialogue and voice-overs. |
+| `VoiceChat` | Voice chat. |
+
+### EGameplaySettingChangeReason
+
+Specifies why a gameplay setting value changed. This enum is used to track the reason for setting changes, which can be useful for analytics, UI updates, and understanding user behavior.
+
+| Value | Meaning |
+|---|---|
+| `Change` | The setting was changed by the user or programmatically |
+| `DependencyChanged` | The setting changed because a dependency changed |
+| `ResetToDefault` | The setting was reset to its default value |
+| `RestoreToInitial` | The setting was restored to its initial value |
+
+### EGameplayColorBlindMode
+
+Color vision deficiency mode simulated/corrected by the renderer.
+
+| Value | Meaning |
+|---|---|
+| `Off` | Off |
+| `Deuteranope` | Deuteranope |
+| `Protanope` | Protanope |
+| `Tritanope` | Tritanope |
+
+### EGameplayAllowBackgroundAudio
+
+Whether the game keeps playing audio while its window is in the background.
+
+| Value | Meaning |
+|---|---|
+| `Off` | Off |
+| `AllSounds` | All Sounds |
+
+### EGameplayDeadZoneStick
+
+Which stick's dead zone setting a UGameplayInputModifier_DeadZone reads.
+
+| Value | Meaning |
+|---|---|
+| `MoveStick` | GamepadMoveStickDeadZone of the shared settings. |
+| `LookStick` | GamepadLookStickDeadZone of the shared settings. |
+
+### EGameplayPerformanceStatDisplayMode
+
+Specifies how a performance statistic should be displayed in the UI.
+
+| Value | Meaning |
+|---|---|
+| `TextOnly` | Show this stat in text form only |
+| `GraphOnly` | Show this stat in graph form only |
+| `TextAndGraph` | Show this stat as both text and graph |
+
+### EGameplayDisplayablePerformanceStat
+
+Redefines various performance stats that can be tracked and displayed.
+
+| Value | Meaning |
+|---|---|
+| `ClientFPS` | Stat fps (in Hz) |
+| `ServerFPS` | Server tick rate (in Hz) |
+| `IdleTime` | Idle time spent waiting for vsync or frame rate limit (in seconds) |
+| `FrameTime_Total` | Stat unit overall (in seconds) |
+| `thread` | thread |
+| `DisplayName` | Display Name |
+| `FrameTime_RenderThread` | Stat unit (render thread, in seconds) |
+| `FrameTime_RHIThread` | Stat unit (RHI thread, in seconds) |
+| `FrameTime_GPU` | Stat unit (inferred GPU time, in seconds) |
+| `Ping` | Network ping (in ms) |
+| `PacketLoss_Incoming` | The incoming packet loss percentage (%) |
+| `PacketLoss_Outgoing` | The outgoing packet loss percentage (%) |
+| `PacketRate_Incoming` | The number of packets received in the last second |
+| `PacketRate_Outgoing` | The number of packets sent in the past seconds |
+| `PacketSize_Incoming` | The avg. size (in bytes) of packets received |
+| `PacketSize_Outgoing` | The avg. size (in bytes) of packets sent |
+| `Latency_Total` | The total latency in MS of the game |
+| `Latency_Game` | Game simulation start to driver submission end |
+| `Latency_Render` | OS render queue start to GPU render end |
+
+### EGameplayFramePacingMode
+
+Specifies how frame pacing and graphics settings are exposed for a platform.
+
+| Value | Meaning |
+|---|---|
+| `DesktopStyle` | Manual frame rate limits, user is allowed to choose whether to lock to vsync |
+| `ConsoleStyle` | Limits handled by choosing present intervals driven by device profiles |
+| `MobileStyle` | Limits handled by a user-facing choice of frame rate from among ones allowed by device profiles |
+
+### EGameplaySettingsReturnBehavior
+
+What a settings screen does with unapplied changes when the player leaves it.
+
+| Value | Meaning |
+|---|---|
+| `ApplyChanges` | Applies and saves the changes (1.x behaviour). |
+| `PromptIfDirty` | Asks whether to apply, discard or stay on the screen. |
+| `DiscardChanges` | Discards the changes. |
+
+### EGameplayActivatableInputMode
+
+Defines the available input modes for activatable widgets.
+
+| Value | Meaning |
+|---|---|
+| `Default` | Default behavior, inherited from parent or system defaults |
+| `Menu` | Menu-only input mode (UI focus) |
+| `Game` | Game-only input mode (Player control focus) |
+| `GameMenu` | Simultaneous game and menu input mode |
+
+### EGameplayConfirmationResult
+
+Results representing the outcome of a confirmation dialog.
+
+| Value | Meaning |
+|---|---|
+| `Confirmed` | The "yes" or positive button was pressed |
+| `Declined` | The "no" or negative button was pressed |
+| `Cancelled` | The "ignore" or "cancel" button was pressed |
+| `Killed` | The dialog was closed or killed without specific user input |
+
+### EGameplayPushWidgetAsyncState
+
+State representing the progress of an asynchronous widget push operation.
+
+| Value | Meaning |
+|---|---|
+| `BeforePush` | Load is starting, before the widget is actually pushed to the layer |
+| `AfterPush` | Load is complete and the widget has been pushed |
+
+### EGameplayWidgetLayerAsyncState
+
+State representing the progress of a widget layer's asynchronous lifecycle.
+
+| Value | Meaning |
+|---|---|
+| `Canceled` | Operation was canceled |
+| `Initialize` | Operation is starting initialization |
+| `AfterPush` | Operation finished pushing to the layer |
+
+### EGameplayLayerHitTestMode
+
+How a suppressed layer reacts to pointer input.
+
+| Value | Meaning |
+|---|---|
+| `Unchanged` | Keep the container's own visibility (only the opacity changes). |
+| `HitTestInvisible` | The layer stays visible but ignores pointer input (keyboard/gamepad focus is not changed). |
+| `Collapsed` | The layer is collapsed: invisible and not laid out. |
+
+### EGameplayLocalMultiplayerInteractionMode
+
+How several local players (split-screen) share the UI.
+
+| Value | Meaning |
+|---|---|
+| `Simultaneous` | Every player's layout is active at the same time (1.x behavior). |
+| `PrimaryOnly` | Only the primary player's layout is active; the others stay dormant. |
+| `SingleToggle` | One layout is active at a time; SetActiveLocalPlayer hands control to another player. |
+
+### EGameplayNotificationSeverity
+
+Visual importance of a notification.
+
+| Value | Meaning |
+|---|---|
+| `Info` | Neutral information. |
+| `Success` | Something went well (saved, unlocked, connected). |
+| `Warning` | Attention needed, nothing broken yet. |
+| `Error` | Something failed. |
+
+### EGameplayNotificationDismissReason
+
+Why a notification left the screen (or the queue).
+
+| Value | Meaning |
+|---|---|
+| `Expired` | Its duration elapsed. |
+| `Dismissed` | DismissNotification was called. |
+| `ActionTriggered` | An action with bDismissOnTrigger was triggered. |
+| `Cleared` | Removed by DismissAllNotifications or because the player was removed. |
+
+### EGameplaySubtitleDisplayTextSize
+
+Options for subtitle text scaling.
+
+| Value | Meaning |
+|---|---|
+| `ExtraSmall` | Smallest text size. |
+| `Small` | Small text size. |
+| `Medium` | Default text size. |
+| `Large` | Large text size. |
+| `ExtraLarge` | Largest text size. |
+
+### EGameplaySubtitleDisplayTextColor
+
+Preset colors for subtitle text.
+
+| Value | Meaning |
+|---|---|
+| `White` | White text. |
+| `Yellow` | Yellow text. |
+| `Cyan` | Cyan text. |
+| `Magenta` | Magenta text. |
+| `Red` | Red text. |
+| `Black` | Black text. |
+| `Blue` | Blue text. |
+| `Green` | Green text. |
+
+### EGameplaySubtitleDisplayTextBorder
+
+Visual styles for the subtitle text outline or shadow.
+
+| Value | Meaning |
+|---|---|
+| `None` | No outline or shadow |
+| `Outline` | Full outline around the text |
+| `DropShadow` | Standard drop shadow effect |
+
+### EGameplaySubtitleDisplayBackgroundOpacity
+
+Opacity levels for the subtitle background box.
+
+| Value | Meaning |
+|---|---|
+| `Clear` | Fully transparent background |
+| `Low` | Mostly transparent background. |
+| `Medium` | Half-transparent background. |
+| `High` | Mostly opaque background. |
+| `Solid` | Fully opaque background |
+
+### EGameplayUIExtensionAction
+
+Whether an extension was added to or removed from an extension point.
+
+| Value | Meaning |
+|---|---|
+| `Added` | An extension has been added |
+| `Removed` | An extension has been removed |
+
+### EGameplayUIExtensionPointMatch
+
+Rules for matching tags to extension points.
+
+| Value | Meaning |
+|---|---|
+| `ExactMatch` | An exact match will only receive extensions with exactly the same point (e.g., "A.B" matches "A.B" only) |
+| `PartialMatch` | A partial match will receive any extensions rooted in the same point (e.g., "A.B" matches "A.B.C") |
+
+### EGameplayCountdownFormat
+
+How a countdown is written.
+
+| Value | Meaning |
+|---|---|
+| `MinutesSeconds` | 1:05 |
+| `HoursMinutesSeconds` | 1:01:05 |
+| `Seconds` | 65 |
+| `SecondsTenths` | 65.3 |
+
+### EGameplayCreditsLineType
+
+Kind of credits line.
+
+| Value | Meaning |
+|---|---|
+| `Header` | Section title (Primary Text). |
+| `Entry` | Role (Primary Text) and names (Secondary Text). |
+| `Image` | Logo or picture (Image). |
+| `Spacer` | Empty gap (Spacer Height). |
+
+### EGameplayLayerTransferMode
+
+How Move Widget To Layer brings a widget to another layer.
+
+| Value | Meaning |
+|---|---|
+| `Recreate` | Creates a new instance on the target layer and hands the state over through IGameplayLayerTransferInterface (safe for every widget). |
+| `MoveInstance` | Moves the same instance (only for widgets pushed with Push Widget Instance To Layer; others fall back to Recreate). |
+
+### EGameplayRadialMenuStick
+
+Which gamepad stick drives the radial selection.
+
+| Value | Meaning |
+|---|---|
+| `Left` | Left thumbstick. |
+| `Right` | Right thumbstick. |
+| `Both` | Whichever stick is pushed. |
+
+### EGameplayVideoCardState
+
+Visual state of a video card.
+
+| Value | Meaning |
+|---|---|
+| `Idle` | Not hovered, not expanded. |
+| `Hovered` | Hovered or focused (previews the video when bPlayOnHover is set). |
+| `Expanded` | Expanded in place via ExpandCard. |
+

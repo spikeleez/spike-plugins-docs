@@ -1,0 +1,61 @@
+---
+title: 'Game pause and controller loss'
+description: 'Reference-counted game pause from UI, and gamepad disconnection handling.'
+manual: gameplay-common-ui
+section: systems
+order: 6
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+
+Both live on the **Gameplay Common Local Player Subsystem** (get it from the player's local player).
+
+## Pausing the game from UI
+
+| Node | Description |
+|---|---|
+| **Add Game Pause Request** *(Requester)* | Adds a pause request. |
+| **Remove Game Pause Request** *(Requester)* | Removes it. |
+| **Is Game Paused By UI** | Whether any request is active. |
+
+* Requests are **reference counted** — several menus can pause at once.
+* Only **standalone** games pause.
+* Unpausing waits one frame, so replacing one menu with another doesn't flicker.
+* **Gameplay Menu Screen** does it for you with **Pause Game While Active**.
+
+<Callout variant="danger">
+
+Never call *Set Game Paused* from UI code — it fights with the request counter.
+
+</Callout>
+
+## Controller disconnection
+
+| Name | Description |
+|---|---|
+| **On Controller Disconnected** / **On Controller Reconnected** | Events. |
+| **Is Controller Connected** | Current state. |
+| **Is Controller Disconnect Tracked** | Whether tracking is active on this platform. |
+
+Tracking only happens on platforms matching *Controller Disconnect Platform Traits* (Project Settings → Controller).
+
+### Automatic screen
+
+Either:
+
+* set **Controller Disconnected Screen Class** (and its layer) in Project Settings, or
+* let a **Gameplay Game Layout** present its own *Controller Disconnected Screen*.
+
+Enable **Pause Game While Controller Disconnected** to pause standalone games meanwhile.
+
+### Gameplay Controller Disconnected Screen
+
+| Bind | Required |
+|---|---|
+| `HBox_SwitchUser` | yes |
+| `Button_ChangeUser` | yes |
+| `Text_PlayerName` | no |
+| `Text_DisconnectedTime` | no |
+
+* **Close On Reconnect** closes it with its outro.
+* **On Change User Completed** reports the platform user selector result.

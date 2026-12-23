@@ -1,0 +1,94 @@
+---
+title: 'Widget gallery'
+description: 'What each ready-made widget looks like running, and the class to derive from.'
+manual: gameplay-common-ui
+section: widgets
+order: 1
+updatedAt: 2026-12-23
+---
+import MediaGallery from '@components/media/MediaGallery';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+import VideoShowcase from '@components/media/VideoShowcase';
+import Callout from '@components/docs/Callout.astro';
+
+Every widget here is a C++ base: you create a Widget Blueprint from it, add the bind names it asks for and style it your way. The captures show the plugin's own examples running in the editor, with a custom [theme](/docs/gameplay-common-ui/themes).
+
+## Menu screen
+
+Title, back button, background blur and an optional game pause. The example adds tabs, a rotator and a description panel. Derive from **Gameplay Menu Screen**.
+
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/menu-screen.jpg" alt="Example menu screen with tabs, a rotator and a description panel" windowTitle="Gameplay Menu Screen" />
+
+## Radial menu
+
+Weapon and emote wheels, driven by the mouse angle or a stick. Items can be disabled. Derive from **Gameplay Radial Menu** and **Gameplay Radial Menu Item Widget**.
+
+<VideoShowcase client:visible src="/media/gameplay-common-ui/radial-menu.mp4" poster="/media/gameplay-common-ui/radial-menu.jpg" title="Radial menu following the mouse" windowTitle="Gameplay Radial Menu" ambientLoop />
+
+## Carousel
+
+News, tips and featured content. Pages advance on their own, stop while hovered and answer to buttons or input actions. Derive from **Gameplay Carousel**.
+
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/carousel.jpg" alt="Carousel page with previous and next buttons" windowTitle="Gameplay Carousel" />
+
+## Progress bar and countdown
+
+The bar eases to its new value and can leave a delayed "ghost" of what was lost. The countdown is a text block with its own clock, for match timers and vote timers. Use **Gameplay Animated Progress Bar** and **Countdown Text**.
+
+<VideoShowcase client:visible src="/media/gameplay-common-ui/progress-and-countdown.mp4" poster="/media/gameplay-common-ui/progress-and-countdown.jpg" title="Animated progress bar and countdown text" windowTitle="Gameplay Animated Progress Bar · Countdown Text" ambientLoop />
+
+## Splash and credits
+
+Logo sequences the player can skip, and credits written as data that scroll on their own and speed up while a key is held. Derive from **Gameplay Splash Screen** and **Gameplay Credits Screen**.
+
+<MediaGallery
+  client:visible
+  columns={2}
+  items={[
+    { src: '/media/gameplay-common-ui/splash.jpg', alt: 'Splash screen showing a logo', caption: 'Gameplay Splash Screen' },
+    { src: '/media/gameplay-common-ui/credits.jpg', alt: 'Credits scrolling over the level', caption: 'Gameplay Credits Screen' },
+  ]}
+/>
+
+## Dialogs
+
+Confirmation, error and text input, pushed on the Modal layer. See [Dialogs](/docs/gameplay-common-ui/dialogs).
+
+<MediaGallery
+  client:visible
+  columns={3}
+  items={[
+    { src: '/media/gameplay-common-ui/dialog-confirm.jpg', alt: 'Confirmation dialog with two buttons', caption: 'Confirmation' },
+    { src: '/media/gameplay-common-ui/dialog-error.jpg', alt: 'Error dialog', caption: 'Error' },
+    { src: '/media/gameplay-common-ui/dialog-text-input.jpg', alt: 'Dialog with a text field', caption: 'Text input' },
+  ]}
+/>
+
+## Notifications
+
+Toasts tinted by severity, with progress and action buttons. See [Notifications](/docs/gameplay-common-ui/notifications).
+
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/notifications.jpg" alt="Four notifications stacked on the right side of the screen" windowTitle="Gameplay Notification Host" />
+
+## Settings menu
+
+A complete options menu with rotators, sliders, key bindings and a detail panel. See [The settings module](/docs/gameplay-common-ui/settings-overview).
+
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/settings-video.jpg" alt="Video page of the example settings screen" windowTitle="Gameplay Setting Screen" />
+
+## Everything else
+
+| Widget | Use it for |
+|---|---|
+| **Gameplay Button Base** | Text buttons with hover, press, disable, click and select states, tooltips and hold to confirm. |
+| **Gameplay Tab List Widget Base** | Tabs from descriptors, registered in the designer or at runtime. |
+| **Gameplay Button Description Panel** | The help text of the hovered button. |
+| **Gameplay Bound Action Button** | Action bar buttons with a style per input method. |
+| **Gameplay Video Card Widget** and **Gameplay Video Player Widget** | Cards that preview a video on hover, and a full-screen player with scrubbing. |
+| **Gameplay Subtitle Display** | Subtitles that follow the player's size, color and background settings. |
+| **Gameplay Extension Point** | A slot other systems fill. |
+| **Themed Border**, **Themed Image**, **Themed Text** | Widgets that take their look from theme tokens. |
+
+<Callout variant="tip" title="Bind names">
+  [Screens](/docs/gameplay-common-ui/screens) and [Components](/docs/gameplay-common-ui/components) list the names each base expects in the designer.
+</Callout>

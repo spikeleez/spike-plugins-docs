@@ -1,0 +1,58 @@
+---
+title: 'Screen fade and busy overlay'
+description: 'Full-screen fades and a "please wait" overlay that survive map travel.'
+manual: gameplay-common-ui
+section: systems
+order: 3
+updatedAt: 2026-12-23
+---
+import BlueprintGraph from '@components/docs/BlueprintGraph';
+import Callout from '@components/docs/Callout.astro';
+import VideoShowcase from '@components/media/VideoShowcase';
+
+Both overlays live **above the whole UI**, per local player, and **survive map travel** — ideal for loading
+transitions. They work without any asset; restyle them in *Project Settings → Gameplay Common UI Settings → Screen*.
+
+<VideoShowcase client:visible src="/media/gameplay-common-ui/screen-fade.mp4" poster="/media/gameplay-common-ui/screen-fade.jpg" title="The busy overlay, then a fade to black and back" windowTitle="Play In Editor · Busy overlay and fade" ambientLoop />
+
+## Screen fade
+
+| Node | Description |
+|---|---|
+| **Fade Screen** (async) | Fades to *Target Alpha* (1 = covered by *Color*, 0 = clear) over *Duration*, optionally blocking input. Fires **On Finished**. Leave *Player Controller* empty to fade every local player. |
+| **Start Screen Fade** | Same, fire and forget. |
+| **Get Screen Fade Alpha** | Current fade value. |
+
+**Typical level change:**
+
+```text no-numbers
+Fade Screen (Alpha 1, 0.4 s) → On Finished → Open Level
+(new map) → Fade Screen (Alpha 0, 0.4 s)
+```
+
+<BlueprintGraph client:visible src="/blueprints/gameplay-common-ui/fade-and-travel.txt" title="Fade out, then open a level" height={360} />
+
+**Custom look:** subclass *Gameplay Screen Fade Widget* (optional bind `Border_Fade`, event *On Fade Updated*) and set
+it as **Screen Fade Widget Class**.
+
+## Busy overlay
+
+| Node | Description |
+|---|---|
+| **Push Busy Indicator** *(Reason, Message, Block Input)* | Returns a handle. |
+| **Pop Busy Indicator** *(handle)* | Ends that request. |
+| **Is Player Busy** | Whether any request is active. |
+
+* Requests are **reference counted**; the overlay shows the newest message.
+* The overlay appears only if a request lasts longer than *Busy Overlay Show Delay* (default 0.2 s), so quick
+  operations don't flicker.
+
+**Custom look:** subclass *Gameplay Busy Overlay Widget* (optional bind `Text_BusyMessage`, event *On Busy Changed*)
+and set it as **Busy Overlay Widget Class**.
+
+<Callout variant="warning">
+
+Every *Push Busy Indicator* needs a matching *Pop Busy Indicator* on every path (success, failure, cancel), or the
+overlay stays up.
+
+</Callout>

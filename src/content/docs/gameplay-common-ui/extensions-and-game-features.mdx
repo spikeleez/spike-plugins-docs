@@ -1,0 +1,60 @@
+---
+title: 'UI extensions and Game Features'
+description: 'Lyra-style UI extension points and the Add Widgets Game Feature action.'
+manual: gameplay-common-ui
+section: systems
+order: 5
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+
+## Extension points
+
+An **extension point** is a slot in your UI identified by a tag. Other systems add widgets (or data) to it without
+knowing your layout — perfect for modular HUDs.
+
+### Declaring an extension point
+
+Place a **Gameplay Extension Point** widget in a layout and set:
+
+* **Extension Point Tag**
+* **Match** — *Exact* or *Partial*
+* **Data Classes** (optional) — for data extensions, also bind *Get Widget Class For Data* and *Configure Widget For
+  Data*.
+
+**Preview it in the designer:** set *Design Time Preview Class* and *Design Time Preview Count* to draw real widgets in the
+point while you lay out the screen. Without them, the point shows its tag. Nothing changes at runtime.
+
+From code, **Register Extension Point (For Context)** lets any widget act as an extension point.
+
+### Registering content
+
+Through the **Gameplay Common Extension Subsystem** (world subsystem):
+
+| Function | Description |
+|---|---|
+| Register Extension As Widget | A widget for every player. |
+| Register Extension As Widget For Context | A widget for one local player only. |
+| Register Extension As Data / ... For Context | A data object turned into a widget by the extension point. |
+| Unregister Extension | Removes it (keep the handle returned on registration). |
+
+Each registration has a **Priority** — higher comes first.
+
+## "Add Widgets" Game Feature action
+
+In a Game Feature Data (or an Experience action set), add the action **Add Widgets (Gameplay Common UI)**:
+
+| Field | Description |
+|---|---|
+| **Layout** | Widgets pushed on a layer (*Layer ID*) for every local player — e.g. your HUD on `Layer.Game`. |
+| **Widgets** | Widgets registered on extension points (*Extension Point*, *Priority*). |
+
+Classes are streamed in, the action waits for the primary layout, and widgets are removed (with their outro) when the
+feature deactivates.
+
+<Callout variant="warning">
+
+**Requirement:** the HUD must be registered as a Game Framework Component Manager receiver. Use **Gameplay Common HUD**
+(`AGameplayCommonHUD`) as your Game Mode's HUD class, or a subclass of it. Otherwise the action does nothing.
+
+</Callout>

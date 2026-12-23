@@ -1,0 +1,29 @@
+---
+version: '2.1'
+title: 'Gameplay Common UI 2.1: Unreal Engine 5.9'
+date: 2026-12-23
+engineVersions: ['UE 5.7', 'UE 5.8', 'UE 5.9']
+tag: 'release'
+summary: 'Unreal Engine 5.9 support, clearer extension points in the designer, notification keys that work everywhere, and example assets that open on 5.7 again.'
+changes:
+  - type: added
+    text: 'Unreal Engine 5.9 is supported. One plugin covers 5.7, 5.8 and 5.9.'
+  - type: added
+    text: 'Extension points in the designer: an empty `Gameplay Extension Point` shows its tag on a readable label, and stacked points no longer cover each other.'
+  - type: added
+    text: '`Design Time Preview Class` and `Design Time Preview Count` draw real widgets in an extension point. Designer only, nothing changes at runtime.'
+  - type: added
+    text: '`Set Displayed Input Action` on Gameplay Button shows the key of an Enhanced Input action without binding it.'
+  - type: added
+    text: '`Suspend Input During Transitions` in the project settings: turn it off and the UI never blocks input during transitions, fades and busy overlays. On by default, as before.'
+  - type: changed
+    text: 'Notification action keys answer during gameplay and in menus, and the key is shown on the action button.'
+  - type: fixed
+    text: 'Example assets open on 5.7 again. 20 of them had been saved with 5.8, including the default primary layout.'
+  - type: fixed
+    text: 'Example texts and icons no longer need Substrate. With it disabled, icons were drawn as white squares.'
+  - type: fixed
+    text: 'Din font: every typeface points at its own font face.'
+  - type: fixed
+    text: 'C++: `GameplayNotificationWidget.h` compiles on its own.'
+---

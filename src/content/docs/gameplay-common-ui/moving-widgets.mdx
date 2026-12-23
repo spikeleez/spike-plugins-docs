@@ -1,0 +1,32 @@
+---
+title: 'Moving widgets between layers'
+description: 'Promote a screen to another layer and keep its state.'
+manual: gameplay-common-ui
+section: core
+order: 7
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+
+**Move Widget To Layer** *(Widget, Target Layer, Mode)* moves a screen to another layer — for example, promoting a
+GameMenu popup to Modal. The node returns the widget that ends up on the target layer.
+
+## Modes
+
+| Mode | Behavior |
+|---|---|
+| **Recreate** (default) | A new instance of the same class is pushed on the target layer and the old one is removed. |
+| **Move Instance** | Moves the same instance. Only works for widgets added with **Push Widget Instance To Layer**. |
+
+### Keeping state when recreating
+
+Implement the **Gameplay Layer Transfer Interface** on your widget. Its event
+**On Layer Transfer** *(Previous Widget, From Layer, To Layer)* runs on the new instance, so you can copy whatever
+state you need from the old one.
+
+<Callout variant="note">
+
+Pooled widgets (pushed by class) always fall back to **Recreate**: moving them as-is is unsafe because the source
+container's pool could hand the same instance out again.
+
+</Callout>

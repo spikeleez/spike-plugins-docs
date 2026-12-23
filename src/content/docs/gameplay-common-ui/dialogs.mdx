@@ -1,0 +1,84 @@
+---
+title: 'Dialogs'
+description: 'Confirmation, error and text input dialogs on the Modal layer.'
+manual: gameplay-common-ui
+section: systems
+order: 1
+updatedAt: 2026-12-23
+---
+import BlueprintGraph from '@components/docs/BlueprintGraph';
+import MediaGallery from '@components/media/MediaGallery';
+
+Dialogs are pushed on the **Modal** layer of the requesting player and report a result: **Confirmed**, **Declined**,
+**Cancelled** or **Killed** (closed without an answer).
+
+<MediaGallery
+  client:visible
+  columns={3}
+  items={[
+    { src: '/media/gameplay-common-ui/dialog-confirm.jpg', alt: 'Confirmation dialog', caption: 'Confirmation' },
+    { src: '/media/gameplay-common-ui/dialog-error.jpg', alt: 'Error dialog in red', caption: 'Error (Show Error on)' },
+    { src: '/media/gameplay-common-ui/dialog-text-input.jpg', alt: 'Dialog with a text field', caption: 'Text input' },
+  ]}
+/>
+
+## Quick nodes
+
+Category *Gameplay Common UI | Dialogs*:
+
+* *Show Confirmation Ok*, *Ok/Cancel*, *Yes*, *Yes/No*, *Yes/No/Cancel*
+
+Each takes **Title**, **Message** and **Show Error** (uses the Dialog Error Class). Output: **Dialog Result**.
+
+<BlueprintGraph client:visible src="/blueprints/gameplay-common-ui/confirm-leave.txt" title="Ask before leaving" height={360} caption="Branch on Result to act on the answer." />
+
+## Descriptors (full control)
+
+**Make Confirmation Descriptor** builds a `Gameplay Confirmation Descriptor`:
+
+| Field | Description |
+|---|---|
+| Dialog Title / Message | Rich text supported. |
+| **Dialog Buttons** | Any list of buttons (result + text). |
+| Dialog Icon | Optional texture/material. |
+| Back Result | Result of the Back action (Unknown → Cancelled, then Declined, then the only button). |
+| Default Focus Result | Button focused first on gamepad (Unknown → last button). |
+| **Timeout Seconds / Timeout Result** | The dialog resolves itself after N seconds ("Keep these settings? 15"). |
+| **Body Widget Class** | Custom widget inserted into the dialog's `Panel_Body` (preview, list, extra info). |
+
+Show it with **Show Confirmation with Descriptor**.
+
+### Reusable descriptors by tag
+
+1. Create a Blueprint subclass of *Gameplay Confirmation Descriptor*.
+2. Register it under **Registered Dialog Descriptors** in Project Settings.
+3. Show it with **Show Confirmation with Tag**.
+
+## Custom dialog widgets
+
+Subclass **Gameplay Confirmation Dialog** and select it as *Dialog Confirmation Class* / *Dialog Error Class*.
+
+| Bind | Required | Type |
+|---|---|---|
+| `RichText_DialogTitle` | yes | Common Rich Text |
+| `RichText_DialogMessage` | yes | Common Rich Text |
+| `EntryBox_DialogButtons` | yes | Dynamic Entry Box whose entry class is a button |
+| `Text_Timeout` | no | Common Text (countdown of timed dialogs) |
+| `LazyImage_DialogIcon` | no | Common Lazy Image |
+| `Panel_Body` | no | Named Slot / panel (receives the Body Widget Class) |
+
+Events: *On Confirmation Dialog Button Clicked*, *On Timeout Tick*.
+
+## Text input dialog
+
+1. Subclass **Gameplay Text Input Dialog** — a dialog plus `EditableText_Input` (required) and optional
+   `Text_ValidationError` — and set it as **Dialog Text Input Class**.
+2. Call **Show Text Input Dialog** *(Title, Message, Initial Text, Hint Text, Min/Max Length, Is Password)*, or
+   **Show Text Input Dialog (Descriptor)** with **Make Text Input Descriptor**.
+   Outputs: **On Confirmed (Text)** and **On Cancelled (Text)**.
+3. Override **Validate Text** to add your own rules (return false + an error message).
+
+## Queueing
+
+* **Queue Confirmation Dialogs** (Project Settings) shows dialogs one after another instead of stacking them.
+* Dialogs requested before the primary layout exists are shown as soon as it appears.

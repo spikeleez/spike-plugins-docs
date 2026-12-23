@@ -1,71 +1,79 @@
 # Documentation plan
 
-The brief and the progress of this site in one file. People and coding assistants both work
-from it. The steps are explained in `AGENTS.md`, section 5.
-
-**How to use it:** fill in what you know in part 1 (short notes are fine) and ask your
-assistant to continue. It completes the rest from the plugin's source, asks you what it
-cannot find, and waits for your OK on part 3 before writing pages.
-
----
+The brief and the state of this site. The steps are explained in `AGENTS.md`, section 5.
 
 ## 1. Brief
 
 | Question | Answer |
 | --- | --- |
-| Plugin name | |
-| What it does, in one sentence | |
-| Who reads this (artists, designers, programmers, all) | |
-| Where the source is (folder or repository) | |
-| Engine versions and platforms | |
-| Current version | |
-| Language of the documentation (`en`, `pt-BR`, ...) | |
-| One manual, or a hub with several | |
-| Links (Fab, repository, Discord, support) | |
-| Accent color (amber, cobalt, emerald, crimson, custom) | |
-| Images, videos and Blueprints available (folder) | |
-| Must be covered | |
-| Must NOT be published | |
+| Site | Spike Plugins: one manual per plugin sold on Fab |
+| Plugin documented | Gameplay Common UI 2.1 |
+| Readers | UI designers and gameplay programmers, in Blueprint and C++ |
+| Engine versions and platforms | Unreal Engine 5.7, 5.8 and 5.9. Win64, Mac, Linux |
+| Language | English |
+| Accent | `custom`: black and white, like the covers on Fab |
 
-## 2. Facts and open questions
-
-Facts found in the source, each with the file it comes from. Pages may only state what is
-listed here or answered below.
+## 2. Where the facts come from
 
 | Fact | Source |
 | --- | --- |
-| | |
+| Class, node, struct and enum reference | Generated from the plugin's public headers |
+| List of settings | Generated from `GameplayExampleSettingRegistry.cpp` |
+| Guides | The previous manual, with every name checked against the source |
+| Captures and videos | The plugin's own examples in Unreal Engine 5.8, on a demo level |
 
-Questions for the owner of the plugin:
+## 3. Adding another plugin
 
-| Question | Answer |
-| --- | --- |
-| | |
+1. Add an entry to `manuals` in `src/config/site.config.ts`. The second entry turns on the hub at `/hub`.
+2. Put its pages in `src/content/docs/<plugin-id>/`, with `manual: <plugin-id>` in the frontmatter.
+3. Put its media in `public/media/<plugin-id>/` and its graphs in `public/blueprints/<plugin-id>/`.
+4. Run `npm run verify` and push to `main`: GitHub Actions publishes the site.
 
-## 3. Pages
+## 4. Pages of Gameplay Common UI
 
-One row per page. `Template` is a file in `templates/pages/`. `Status` is one of: planned,
-writing, review, done.
-
-| # | File in `src/content/docs/` | Title | Section | What the reader can do afterwards | Template | Blocks | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | | | planned |
-
-- [ ] The owner approved this list
-
-## 4. Images still needed
-
-| File in `public/media/` | What it must show | Page | Ready |
-| --- | --- | --- | --- |
-| | | | |
-
-## 5. Progress
-
-- [ ] Mode set to `cleared`
-- [ ] Brief complete, open questions answered or marked as unknown
-- [ ] `src/config/site.config.ts` filled in, no TODO left
-- [ ] `public/favicon.svg` replaced
-- [ ] Every page written and marked as done
-- [ ] First release in `src/content/changelog/`
-- [ ] `npm run verify` passes
-- [ ] Owner reviewed the site in the browser
+| File in `src/content/docs/gameplay-common-ui/` | Title | Section |
+| --- | --- | --- |
+| `overview.mdx` | Gameplay Common UI | getting-started |
+| `installation.mdx` | Installation | getting-started |
+| `quick-start.mdx` | Quick Start | getting-started |
+| `examples-showcase.mdx` | Examples Showcase | getting-started |
+| `architecture.mdx` | How the framework is organized | getting-started |
+| `ui-policy.mdx` | The UI Policy | core |
+| `primary-layout.mdx` | Primary layout and layers | core |
+| `pushing-widgets.mdx` | Pushing, popping and finding widgets | core |
+| `activatable-widgets.mdx` | Activatable widgets | core |
+| `transitions.mdx` | Transitions | core |
+| `layer-suppression.mdx` | Layer suppression | core |
+| `moving-widgets.mdx` | Moving widgets between layers | core |
+| `dialogs.mdx` | Dialogs | systems |
+| `notifications.mdx` | Notifications | systems |
+| `screen-fade-and-busy-overlay.mdx` | Screen fade and busy overlay | systems |
+| `themes.mdx` | Themes | systems |
+| `extensions-and-game-features.mdx` | UI extensions and Game Features | systems |
+| `pause-and-controller.mdx` | Game pause and controller loss | systems |
+| `widget-gallery.mdx` | Widget gallery | widgets |
+| `screens.mdx` | Screens | widgets |
+| `components.mdx` | Components | widgets |
+| `async-nodes.mdx` | Async Blueprint nodes | widgets |
+| `blueprint-nodes.mdx` | Blueprint node library | widgets |
+| `settings-overview.mdx` | The settings module | settings |
+| `settings-screen.mdx` | The settings screen | settings |
+| `settings-list.mdx` | Every setting | settings |
+| `customizing-entries.mdx` | Entries and named actions | settings |
+| `custom-settings.mdx` | Adding your own settings | settings |
+| `input-settings.mdx` | Input settings and key rebinding | settings |
+| `audio-settings.mdx` | Audio settings | settings |
+| `accessibility.mdx` | Accessibility | settings |
+| `performance-stats.mdx` | Performance stats | settings |
+| `project-settings.mdx` | Project settings | reference |
+| `class-reference-core.mdx` | Core classes | reference |
+| `class-reference-subsystems.mdx` | Subsystems | reference |
+| `class-reference-widgets.mdx` | Widget classes | reference |
+| `class-reference-settings.mdx` | Settings classes | reference |
+| `class-reference-types.mdx` | Structs and enums | reference |
+| `gameplay-tags.mdx` | Gameplay tags | reference |
+| `example-content.mdx` | Example content | reference |
+| `engine-versions.mdx` | Engine versions | reference |
+| `debugging.mdx` | Debugging | help |
+| `troubleshooting.mdx` | Troubleshooting | help |
+| `upgrading.mdx` | Upgrading from 1.x | help |

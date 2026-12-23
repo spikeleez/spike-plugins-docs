@@ -1,0 +1,54 @@
+---
+title: 'Project settings'
+description: 'Every option of Gameplay Common UI Settings and Gameplay Common Settings.'
+manual: gameplay-common-ui
+section: reference
+order: 1
+updatedAt: 2026-12-23
+---
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+Both pages live under *Project Settings → Game*.
+
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/project-settings.png" alt="Gameplay Common UI Settings in the editor" windowTitle="Project Settings · Gameplay Common UI Settings" />
+
+## Gameplay Common UI Settings
+
+| Category | Setting | Purpose |
+|---|---|---|
+| Common | **Gameplay Common UI Policy Class** | The policy class (default: `Gameplay Common UI Policy`). Point it at your Blueprint subclass. |
+| Common | **Registered Activatable Widgets** | `GameplayCommonUI.Widget.*` tag → widget class + default layer + *Suspend Input While Loading*. Lets you push screens by tag. |
+| Common › Legacy | Registered Activatable Widgets (Legacy) | 1.x map (tag to class only), still read as a fallback. Use *Registered Activatable Widgets* instead. |
+| Confirmation Dialog | **Dialog Confirmation Class** / **Dialog Error Class** | Widgets used by the *Show Confirmation* nodes (defaults: `ExampleDialogDefaultScreen` / `ExampleDialogErrorScreen`). |
+| Confirmation Dialog | **Registered Dialog Descriptors** | Tag → descriptor class, used by *Show Confirmation with Tag*. |
+| Confirmation Dialog | **Dialog Text Input Class** | Widget used by *Show Text Input Dialog* (must be set to use text input dialogs). |
+| Confirmation Dialog | **Queue Confirmation Dialogs** | When a dialog is already open, wait for it to close instead of stacking a second one. |
+| Screen | **Screen Fade Widget Class** / **Busy Overlay Widget Class** | Custom widgets for the fade and busy overlays (the native classes work without assets). |
+| Screen | Screen Overlay Z Order | Viewport Z order of the overlays (default 10000, above the primary layout's 1000). |
+| Screen | Busy Overlay Show Delay | Seconds a busy request must last before the overlay appears (default 0.2). |
+| Notifications | Notification History Size | Dismissed notifications kept per player (default 50). |
+| Controller | Controller Disconnect Platform Traits | Platforms where gamepad disconnection is tracked. |
+| Controller | **Controller Disconnected Screen Class** / **Layer** | Screen pushed automatically when a player loses their last gamepad (empty = no automatic screen). |
+| Controller | Pause Game While Controller Disconnected | Pauses standalone games while the gamepad is gone. |
+| Theme | **Default Theme** / **High Contrast Theme** | Theme assets — see [Themes](/docs/gameplay-common-ui/themes). |
+| Navigation | Disable Tab Navigation / Disable Arrow Keys Navigation | Turn off Slate's Tab-key and arrow-key focus navigation. |
+| Miscellaneous | **Suspend Input During Transitions** | Blocks input during UI transitions, fades and busy overlays (on by default). Turn it off and the UI never blocks input. |
+| Miscellaneous | Show Warning For Desired Focus Target | Warns when an activatable widget doesn't implement *Get Desired Focus Target* (needed for gamepads). |
+
+### Registering widgets by tag
+
+**Registered Activatable Widgets** lets gameplay code open screens without referencing their classes:
+
+1. Add a tag under `GameplayCommonUI.Widget` (e.g. `GameplayCommonUI.Widget.Inventory`).
+2. Add an entry in *Registered Activatable Widgets* with that tag, the widget class and its default layer.
+3. Push it with **Push Activatable Widget for Tag**. An explicit layer passed to the node overrides the default one.
+
+## Gameplay Common Settings
+
+| Setting | Purpose |
+|---|---|
+| **Shared Settings Class** | Class of the per-player save-game settings (subclass `UGameplaySettingsShared` to add your own). |
+| **Audio Settings Handler Class** | Class that applies the audio settings to your audio pipeline — see [Audio Settings](/docs/gameplay-common-ui/audio-settings). |
+| Desktop Frame Rate Limits | Frame rate options shown in the video settings. |
+| User Facing Performance Stats | Performance stats players can enable. |
+| Per Platform Settings | Device profiles, video quality options, frame pacing, mobile frame rate limits. |

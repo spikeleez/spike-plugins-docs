@@ -1,0 +1,93 @@
+---
+title: 'Adding your own settings'
+description: 'Store a value, build a registry, and pick the right setting type and edit conditions.'
+manual: gameplay-common-ui
+section: settings
+order: 5
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+
+## 1. Store the value
+
+Add a property with a getter/setter to a subclass of:
+
+* `UGameplaySettingsShared` — per player (save game). Select it in *Gameplay Common Settings → **Shared Settings Class***.
+* `UGameplaySettingsLocal` — per machine. Select it in `GameUserSettingsClassName` (`DefaultEngine.ini`).
+
+## 2. Create a registry
+
+Subclass `UGameplaySettingRegistry` — or `UGameplayExampleSettingRegistry` to keep the example pages — and build your
+settings in `OnInitialize()`:
+
+```cpp
+void UMySettingRegistry::OnInitialize()
+{
+    Super::OnInitialize(); // keep the example pages (only when subclassing the example registry)
+
+    UGameplaySettingCollection* Page = NewObject<UGameplaySettingCollection>();
+    Page->SetDevName(TEXT("MyGameCollection"));
+    Page->SetDisplayName(LOCTEXT("MyGame", "My Game"));
+    Page->Initialize(OwningLocalPlayer);
+
+    UGameplaySettingValueScalarDynamic* Fov = NewObject<UGameplaySettingValueScalarDynamic>();
+    Fov->SetDevName(TEXT("FieldOfView"));
+    Fov->SetDisplayName(LOCTEXT("Fov", "Field of View"));
+    Fov->SetDescriptionRichText(LOCTEXT("FovDesc", "Camera field of view."));
+    Fov->SetDynamicGetter(BIND_SHARED_SETTING_FUNCTION(UMySettingsShared, GetFieldOfView));
+    Fov->SetDynamicSetter(BIND_SHARED_SETTING_FUNCTION(UMySettingsShared, SetFieldOfView));
+    Fov->SetDefaultValue(90.0);
+    Fov->SetSourceRangeAndStep(TRange<double>(70.0, 110.0), 1.0);
+    Fov->SetDisplayFormat(UGameplaySettingValueScalarDynamic::SourceAsInteger);
+    Page->AddSetting(Fov);
+
+    RegisterSetting(Page);
+}
+```
+
+## 3. Use it
+
+Set your registry as the settings screen's **Registry Class**.
+
+## Binding macros
+
+| Macro | Binds to |
+|---|---|
+| `BIND_SHARED_SETTING_FUNCTION(Class, Function)` | A getter/setter of the shared settings. |
+| `BIND_SHARED_SETTING_PROPERTY(Class, Property)` | A property of the shared settings. |
+| `BIND_LOCAL_SETTING_FUNCTION(Class, Function)` | A getter/setter of the local settings. |
+| `BIND_LOCAL_SETTING_PROPERTY(Class, Property)` | A property of the local settings. |
+
+The class argument must be the class that **declares** the member (checked at compile time).
+
+## Setting types
+
+| Class | Use |
+|---|---|
+| `UGameplaySettingCollection` / `...CollectionPage` | Groups (headers) and sub-pages. |
+| `UGameplaySettingValueScalarDynamic` | Sliders (range, step, display format: `ZeroToOnePercent`, `SourceAsInteger`, `RawOneDecimal`…). |
+| `UGameplaySettingValueDiscreteDynamic_Bool / _Number / _Enum / _Color / _Vector2D` | Option rotators (`AddOption`, `SetDefaultValue`). |
+| `UGameplaySettingValueDiscreteDynamic_AudioOutputDevice` | Audio output device picker. |
+| `UGameplaySettingValueKeyboard` | Key binding (Enhanced Input player-mappable keys; primary/secondary slot per device type). |
+| `UGameplaySettingAction` | A button running a named action (`SetNamedAction`, `SetActionText`). |
+
+## Edit conditions
+
+Add them with `AddEditCondition`:
+
+| Condition | Effect |
+|---|---|
+| `FGameplaySettingWhenPlayingAsPrimaryPlayer::Get()` | Only the primary player can edit. |
+| `FGameplaySettingWhenPlatformHasTrait::KillIfMissing / DisableIfMissing / KillIfPresent / DisableIfPresent` | Hide or disable by platform trait. |
+| `FGameplaySettingWhenCondition` | Your own lambda. |
+
+* `AddEditDependency(OtherSetting)` re-evaluates a setting when another one changes.
+* Tag a setting with `GameplayCommonSettingsTags::Setting_RequiresConfirmation` to include it in the "Keep these
+  settings?" flow.
+
+<Callout variant="danger">
+
+Custom discrete value classes **must** call `Super::StoreInitial()` — otherwise changes are never detected, applied
+or saved.
+
+</Callout>

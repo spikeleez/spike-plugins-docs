@@ -1,0 +1,223 @@
+---
+title: 'Subsystems'
+description: 'Every subsystem of the plugin: where it lives, what it owns and what it exposes to Blueprint.'
+manual: gameplay-common-ui
+section: reference
+order: 3
+badge: C++
+still: true
+updatedAt: 2026-12-23
+---
+
+Every subsystem of the plugin: where it lives, what it owns and what it exposes to Blueprint. Names, types and defaults come from the 2.1 headers. Deprecated members are left out.
+
+## UGameplayCommonUISubsystem
+
+Core GameInstance subsystem for managing the global UI lifecycle. This subsystem acts as the central coordinator for the UI system. It initializes the configured UI policy, manages player connection/disconnection events, and provides global accessibility to the active UI policy.
+
+```cpp no-numbers
+#include "Subsystems/GameplayCommonUISubsystem.h"   // module GameplayCommonUI
+class UGameplayCommonUISubsystem : public UGameInstanceSubsystem
+```
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get UI Policy** |  | `UGameplayCommonUIPolicy*` | Returns the currently active UI policy |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnButtonTooltipChanged` | `UGameplayButtonBase* Button, FText NewTooltipText` | Blueprint-assignable event for when button descriptions change globally |
+
+## UGameplayCommonLocalPlayerSubsystem
+
+Subsystem managing UI-related state for a specific local player. This subsystem handles player-specific UI logic, such as showing confirmation or error dialogs, and tracking changes to the player's pawn and player state for UI updates.
+
+```cpp no-numbers
+#include "Subsystems/GameplayCommonLocalPlayerSubsystem.h"   // module GameplayCommonUI
+class UGameplayCommonLocalPlayerSubsystem : public ULocalPlayerSubsystem
+```
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Is Controller Connected** |  | `bool` | Returns false while the player has no connected gamepad (always true where disconnection is not tracked). |
+| **Is Controller Disconnect Tracked** |  | `bool` | Returns true when gamepad disconnection is tracked on this platform (ControllerDisconnectPlatformTraits). |
+| **Add Game Pause Request** | `UObject* Requester` |  | Pauses a standalone game until every requester removed its request (menus, disconnected controller...). |
+| **Remove Game Pause Request** | `UObject* Requester` |  | Removes a pause request; the game resumes (next frame) when none is left and the UI paused it. |
+| **Is Game Paused By UI** |  | `bool` | Returns true while the game is paused by UI pause requests. |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnControllerDisconnected` |  | Fired when the player loses its last gamepad (only on platforms matching ControllerDisconnectPlatformTraits). |
+| `OnControllerReconnected` |  | Fired when the player gets a gamepad back after OnControllerDisconnected. |
+
+## UGameplayCommonScreenSubsystem
+
+Per-player screen overlays that live above the primary layout and survive map travel: full-screen fades (to/from a color) and a reference-counted busy indicator.
+
+```cpp no-numbers
+#include "Subsystems/GameplayCommonScreenSubsystem.h"   // module GameplayCommonUI
+class UGameplayCommonScreenSubsystem : public ULocalPlayerSubsystem
+```
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Fade Screen** | `float TargetAlpha, float Duration, FLinearColor Color, bool bBlockInput` |  | Fades the screen to TargetAlpha (1 = fully covered by Color, 0 = clear) over Duration seconds; ignores game pause and time dilation. |
+| **Get Screen Fade Alpha** |  | `float` | Returns the current fade amount (0 = clear, 1 = covered). |
+| **Is Screen Fading** |  | `bool` | Returns true while a fade is running. |
+| **Push Busy** | `FName Reason, FText Message, bool bBlockInput` | `FGameplayBusyHandle` | Shows the busy overlay (after a short delay) until every pushed request is popped; returns the request handle. |
+| **Pop Busy** | `FGameplayBusyHandle& Handle` |  | Removes a busy request; the overlay hides when no request is left. |
+| **Is Busy** |  | `bool` | Returns true while at least one busy request is active. |
+| **Get Busy Message** |  | `FText` | Returns the message currently displayed by the busy overlay (the newest request with a message). |
+
+## UGameplayCommonNotificationSubsystem
+
+Per-player notification (toast) queue: channels, priorities, dedupe, max visible per host, pause and history. Notifications are displayed by UGameplayNotificationHost widgets placed in the UI, which register themselves.
+
+```cpp no-numbers
+#include "Subsystems/GameplayCommonNotificationSubsystem.h"   // module GameplayCommonUI
+class UGameplayCommonNotificationSubsystem : public ULocalPlayerSubsystem
+```
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Show Notification** | `const FGameplayNotificationDescriptor& Descriptor` | `FGameplayNotificationHandle` | Queues a notification (or updates the one with the same DedupeKey) and returns its handle. |
+| **Update Notification** | `FGameplayNotificationHandle Handle, const FGameplayNotificationDescriptor& Descriptor` | `bool` | Replaces the descriptor of a queued or visible notification and restarts its timer; returns false if it is gone. |
+| **Update Notification Progress** | `FGameplayNotificationHandle Handle, float Progress` | `bool` | Updates only the progress (0..1) of a notification; returns false if it is gone. |
+| **Dismiss Notification** | `FGameplayNotificationHandle Handle` | `bool` | Removes a queued or visible notification; returns false if it is gone. |
+| **Dismiss All Notifications** | `FGameplayTag Channel` |  | Removes every notification of the channel (every channel when the tag is empty). |
+| **Trigger Notification Action** | `FGameplayNotificationHandle Handle, FGameplayTag ActionTag` |  | Triggers an action of a notification (as if its button was pressed). |
+| **Set Notification Timer Paused** | `FGameplayNotificationHandle Handle, bool bPaused` |  | Pauses or resumes the expiration timer of one notification (used by widgets on hover). |
+| **Is Notification Active** | `FGameplayNotificationHandle Handle` | `bool` | Returns true while the notification is queued or visible. |
+| **Is Notification Visible** | `FGameplayNotificationHandle Handle` | `bool` | Returns true while the notification is on screen. |
+| **Get Notification Descriptor** | `FGameplayNotificationHandle Handle, FGameplayNotificationDescriptor& OutDescriptor` | `bool` | Copies the current descriptor of a queued or visible notification; returns false if it is gone. |
+| **Get Active Notification Count** | `FGameplayTag Channel` | `int32` | Returns how many notifications of the channel are queued or visible (every channel when the tag is empty). |
+| **Set Channel Paused** | `FGameplayTag Channel, bool bPaused` |  | Pauses a channel: nothing new is shown and visible notifications stop counting down. |
+| **Is Channel Paused** | `FGameplayTag Channel` | `bool` | Returns true while the channel is paused with SetChannelPaused. |
+| **Get Notification History** |  | `const TArray<FGameplayNotificationHistoryEntry>&` | Returns the notifications that already left, newest first (size set by NotificationHistorySize). |
+| **Clear Notification History** |  |  | Clears the notification history. |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnNotificationShown` | `FGameplayNotificationHandle Handle, const FGameplayNotificationDescriptor& Descriptor` | Fired when a notification appears on screen. |
+| `OnNotificationDismissed` | `FGameplayNotificationHandle Handle, EGameplayNotificationDismissReason Reason` | Fired when a notification leaves the screen or the queue. |
+| `OnNotificationActionTriggered` | `FGameplayNotificationHandle Handle, FGameplayTag ActionTag` | Fired when an action of a notification is triggered. |
+
+## UGameplayCommonThemeSubsystem
+
+Owns the active UI theme of the game (DefaultTheme at startup, HighContrastTheme while high contrast is on).
+
+```cpp no-numbers
+#include "Subsystems/GameplayCommonThemeSubsystem.h"   // module GameplayCommonUI
+class UGameplayCommonThemeSubsystem : public UGameInstanceSubsystem
+```
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Active Theme** | `UGameplayCommonUITheme* NewTheme` |  | Replaces the base theme (high contrast still takes precedence while enabled). |
+| **Get Active Theme** |  | `UGameplayCommonUITheme*` | Returns the theme in effect (the high contrast theme while enabled, else the base theme). |
+| **Get Base Theme** |  | `UGameplayCommonUITheme*` | Returns the theme set with SetActiveTheme (or DefaultTheme). |
+| **Set High Contrast Enabled** | `bool bEnabled` |  | Switches to HighContrastTheme (from the project settings) while enabled. |
+| **Is High Contrast Enabled** |  | `bool` | Returns true while high contrast is enabled. |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnThemeChanged` | `UGameplayCommonUITheme* NewTheme` | Fired when the active theme changes. |
+
+## UGameplayCommonExtensionSubsystem
+
+Subsystem for managing dynamic UI extensions. This subsystem allows widgets or other systems to register "Extension Points" identified by Gameplay Tags. Other parts of the game can then "extend" these points by providing widgets or data. For example: A HUD might register an extension point "HUD.BottomLeft". A gameplay ability system might then register a "CooldownWidget" to that point without the HUD having to know anything about the ability system.
+
+```cpp no-numbers
+#include "Subsystems/GameplayCommonExtensionSubsystem.h"   // module GameplayCommonUI
+class UGameplayCommonExtensionSubsystem : public UWorldSubsystem
+```
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Unregister Extension** | `const FGameplayUIExtensionHandle& ExtensionHandle` |  | Unregisters a previously registered extension |
+| **Unregister Extension Point** | `const FGameplayUIExtensionPointHandle& ExtensionPointHandle` |  | Unregisters a previously registered extension point |
+| **Register Extension Point** | `FGameplayTag ExtensionPointTag, EGameplayUIExtensionPointMatch ExtensionPointTagMatchType, const TArray<UClass*>& AllowedDataClasses, FGameplayExtendUIExtensionPointDynamicSignature ExtensionCallback` | `FGameplayUIExtensionPointHandle` | Blueprint: Registers a new extension point |
+| **Register Extension Point (For Context)** | `FGameplayTag ExtensionPointTag, UObject* ContextObject, EGameplayUIExtensionPointMatch ExtensionPointTagMatchType, const TArray<UClass*>& AllowedDataClasses, FGameplayExtendUIExtensionPointDynamicSignature ExtensionCallback` | `FGameplayUIExtensionPointHandle` | Blueprint: Registers an extension point that only receives extensions registered for the given context object. |
+| **Register Extension (Widget)** | `FGameplayTag ExtensionPointTag, TSubclassOf<UUserWidget> WidgetClass, int32 Priority` | `FGameplayUIExtensionHandle` | Blueprint: Registers a widget class as an extension to a point |
+| **Register Extension (Widget For Context)** | `FGameplayTag ExtensionPointTag, TSubclassOf<UUserWidget> WidgetClass, UObject* ContextObject, int32 Priority` | `FGameplayUIExtensionHandle` | Registers a widget class for a specific context (e.g. a local player), so only points registered for that context receive it. |
+| **Register Extension (Data)** | `FGameplayTag ExtensionPointTag, UObject* Data, int32 Priority` | `FGameplayUIExtensionHandle` | Registers the extension as data for any extension point that can make use of it. |
+| **Register Extension (Data For Context)** | `FGameplayTag ExtensionPointTag, UObject* ContextObject, UObject* Data, int32 Priority` | `FGameplayUIExtensionHandle` | Registers the extension as data for a specific context object. |
+
+## UGameplayCommonExtensionLibrary
+
+Blueprint function library for the UI Extension system. Provides static utility methods for manual management of extension and extension point handles, such as validation and unregistration.
+
+```cpp no-numbers
+#include "Utilities/GameplayCommonExtensionLibrary.h"   // module GameplayCommonUI
+class UGameplayCommonExtensionLibrary : public UBlueprintFunctionLibrary
+```
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Unregister Extension** | `FGameplayUIExtensionHandle& Handle` |  | Unregisters an extension using its handle |
+| **Is Valid Extension** | `FGameplayUIExtensionHandle& Handle` | `bool` | Checks if an extension handle is currently valid |
+| **Unregister Extension Point** | `FGameplayUIExtensionPointHandle& Handle` |  | Unregisters an extension point using its handle |
+| **Is Valid Extension Point** | `FGameplayUIExtensionPointHandle& Handle` | `bool` | Checks if an extension point handle is currently valid |
+
+## UGameplaySubtitlesSubsystem
+
+Subsystem for managing global subtitle display settings. This subsystem maintains the current formatting and display preferences for subtitles (size, color, background, etc.) across the game instance. It broadcasts events when these settings change so that subtitle widgets can update accordingly.
+
+```cpp no-numbers
+#include "Subsystems/GameplaySubtitlesSubsystem.h"   // module GameplayCommonUI
+class UGameplaySubtitlesSubsystem : public UGameInstanceSubsystem
+```
+
+## UGameplaySettingsLocalPlayerSubsystem
+
+Per-player access point to the local (machine) and shared (save game) settings, and the audio device swapping they drive.
+
+```cpp no-numbers
+#include "Subsystems/GameplaySettingsLocalPlayerSubsystem.h"   // module GameplayCommonSettings
+class UGameplaySettingsLocalPlayerSubsystem : public ULocalPlayerSubsystem
+```
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Shared Settings** |  | `UGameplaySettingsShared*` | Returns this player's shared settings, loading them synchronously if the async load has not finished yet. |
+| **Get Local Settings** |  | `UGameplaySettingsLocal*` | Returns the global local settings (UGameUserSettings) object. |
+
+## UGameplayPerformanceStatSubsystem
+
+Subsystem that provides access to performance stats for display purposes. UGameplayPerformanceStatSubsystem is a game instance subsystem that tracks and caches performance statistics such as FPS, frame time, and other metrics. This subsystem integrates with the engine's performance charting system and provides a Blueprint-accessible interface for querying performance data. Use this subsystem to display performance metrics in your UI, create performance graphs, or implement dynamic quality adjustments based on current performance.
+
+```cpp no-numbers
+#include "Subsystems/GameplayPerformanceStatSubsystem.h"   // module GameplayCommonSettings
+class UGameplayPerformanceStatSubsystem : public UGameInstanceSubsystem
+```
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Cached Stat** | `EGameplayDisplayablePerformanceStat Stat` | `double` | Gets the most recent cached value for a performance stat |
+

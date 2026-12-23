@@ -1,0 +1,88 @@
+---
+title: 'Installation'
+description: 'Install the plugin and configure CommonUI for your project.'
+manual: gameplay-common-ui
+section: getting-started
+order: 2
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+
+## Requirements
+
+* **Engine:** Unreal Engine **5.7**, **5.8** or **5.9**. Display options that need 5.8 are hidden on 5.7
+  (see [Engine versions](/docs/gameplay-common-ui/engine-versions)).
+* **Platforms:** Win64, Mac, Linux.
+* **Plugin dependencies** (enabled automatically): CommonUI, EnhancedInput, GameFeatures, ModularGameplay.
+
+## Steps
+
+### 1. Install and enable the plugin
+
+1. Install the plugin from **Fab** (into the engine), or copy it into your project's `Plugins/` folder.
+2. Enable **Gameplay Common UI Framework** in *Edit → Plugins* and restart the editor.
+
+### 2. Configure CommonUI
+
+These settings are required by CommonUI itself, not specifically by this plugin:
+
+* *Project Settings → Engine → General Settings → **Game Viewport Client Class*** = `CommonGameViewportClient`.
+* *Project Settings → Plugins → **Common UI Input Settings***:
+  * turn on **Enable Enhanced Input Support**;
+  * set your **Input Data** (click and back actions). `ExampleCommonInputData` works out of the box.
+
+<Callout variant="danger" title="Enhanced Input Support is required">
+
+The example settings screen uses Enhanced Input actions. Opening it with **Enable Enhanced Input Support** turned off crashes the editor.
+
+</Callout>
+
+### 3. Enable the settings module (optional)
+
+To use the settings module, open `Config/DefaultEngine.ini` and set the user settings class:
+
+```ini
+[/Script/Engine.Engine]
+GameUserSettingsClassName=/Script/GameplayCommonSettings.GameplaySettingsLocal
+```
+
+You can also point it at your own subclass of `UGameplaySettingsLocal`.
+
+<Callout variant="warning">
+
+Without this line the settings screen still opens, but local settings (resolution, quality, volumes...) are not
+stored in the plugin's settings object and won't be saved.
+
+</Callout>
+
+### 4. C++ projects
+
+If your code uses the plugin from C++, add the modules to your `*.Build.cs`:
+
+```csharp
+PublicDependencyModuleNames.AddRange(new string[]
+{
+    "CommonUI",
+    "CommonInput",
+    "GameplayTags",
+    "GameplayCommonUI"
+});
+
+// Only if you use the settings module:
+PublicDependencyModuleNames.Add("GameplayCommonSettings");
+```
+
+Never depend on **GameplayCommonUIExtras** from game code: it only contains the examples and is not compiled into
+packaged games (*UncookedOnly*).
+
+## Check that it works
+
+1. Press Play.
+2. Open the console and type `GameplayCommonUI.Examples`.
+3. The [Examples Showcase](/docs/gameplay-common-ui/examples-showcase) opens. Press Back or Escape to close it.
+
+<Callout variant="note" title="A GameFeatureData error in the log">
+
+The plugin enables **GameFeatures**. In a project that never used it, the engine logs *Asset manager settings do not include a rule for assets of type GameFeatureData* at startup. It is harmless if you do not use Game Features. To clear it, add **GameFeatureData** under *Project Settings → Asset Manager → Primary Asset Types to Scan*.
+
+</Callout>

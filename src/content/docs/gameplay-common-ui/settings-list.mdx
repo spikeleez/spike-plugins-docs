@@ -1,0 +1,191 @@
+---
+title: 'Every setting'
+description: 'All 76 options that the example registry puts on the Video, Audio, Gameplay, Keyboard & Mouse, Gamepad and Accessibility pages.'
+manual: gameplay-common-ui
+section: settings
+order: 3
+updatedAt: 2026-12-23
+---
+
+`UGameplayExampleSettingRegistry` builds the 76 options below, plus one row per rebindable key. Each one already reads, applies and saves its value.
+
+Edit conditions hide or disable the rows a machine cannot use:
+
+* **Monitor** needs Unreal Engine 5.8 or newer and at least two monitors.
+* **HDR Brightness** needs Unreal Engine 5.8 or newer and an HDR display.
+* **Safe Zone** is offered only on platforms without a windowed mode (TVs and consoles).
+* **Brightness** and **Calibrate Brightness** need the `Platform.Trait.NeedsBrightnessAdjustment` trait.
+
+
+## Video
+
+### Display
+
+| Setting | Control | What it does |
+|---|---|---|
+| **Window Mode** | Rotator | In Windowed mode you can interact with other windows more easily, and drag the edges of the window to set the size. |
+| **Resolution** | Rotator | Display Resolution determines the size of the window in Windowed mode. |
+| **Monitor** | Rotator | The monitor the game is displayed on. |
+| **HDR** | On / off | Outputs high dynamic range video to an HDR capable display. |
+| **HDR Brightness** | Slider | Brightness of white in HDR, in nits. |
+| **Safe Zone** | Button | Moves the interface away from the screen edges, for TVs that crop the picture. |
+| **Color Blind Mode** | Rotator | Using the provided images, test out the different color blind modes to find a color correction that works best for you. |
+| **Color Blind Strength** | Rotator | Using the provided images, test out the different strengths to find a color correction that works best for you. |
+| **Brightness** | Slider | Adjusts the brightness. |
+| **Calibrate Brightness** | Button | Opens a calibration screen to set the brightness for your display. |
+
+### Graphics Quality
+
+| Setting | Control | What it does |
+|---|---|---|
+| **Auto-Set Quality** | Button | Automatically configure the graphics quality options based on a benchmark of the hardware. |
+| **Quality Presets** | Rotator | Quality Preset allows you to adjust multiple video options at once. |
+| **3D Resolution** | Slider | 3D resolution determines the resolution that objects are rendered in game, but does not affect the main menu. |
+| **Global Illumination** | Rotator | Global Illumination controls the quality of dynamically calculated indirect lighting bounces, sky shadowing and Ambient Occlusion. |
+| **Shadows** | Rotator | Shadow quality determines the resolution and view distance of dynamic shadows. |
+| **Landscape** | Rotator | Landscape quality sets the detail of terrain. |
+| **Anti-Aliasing** | Rotator | Anti-Aliasing reduces jaggy artifacts along geometry edges. |
+| **View Distance** | Rotator | View distance determines how far away objects are culled for performance. |
+| **Textures** | Rotator | Texture quality determines the resolution of textures in game. |
+| **Effects** | Rotator | Effects determines the quality of visual effects and lighting in game. |
+| **Reflections** | Rotator | Reflection quality determines the resolution and accuracy of reflections. |
+| **Post Processing** | Rotator | Post Processing effects include Motion Blur, Depth of Field and Bloom. |
+
+### Advanced Graphics
+
+| Setting | Control | What it does |
+|---|---|---|
+| **Vertical Sync** | On / off | Enabling Vertical Sync eliminates screen tearing by always rendering and presenting a full frame. |
+
+
+### Performance
+
+| Setting | Control | What it does |
+|---|---|---|
+| **Client FPS** | Hidden, text, graph or both | Client frame rate (higher is better). |
+| **Server FPS** | Hidden, text, graph or both | Server frame rate. |
+| **Frame Time (Total)** | Hidden, text, graph or both | The total frame time. |
+| **Idle Time** | Hidden, text, graph or both | The amount of time spent waiting idle for frame pacing. |
+| **Frame Time (Game Thread)** | Hidden, text, graph or both | The amount of time spent on the main game thread. |
+| **Frame Time (Render Thread)** | Hidden, text, graph or both | The amount of time spent on the rendering thread. |
+| **Frame Time (RHI Thread)** | Hidden, text, graph or both | The amount of time spent on the Render Hardware Interface (RHI) thread. |
+| **Frame Time (GPU)** | Hidden, text, graph or both | The amount of time spent on the GPU. |
+
+### Network
+
+| Setting | Control | What it does |
+|---|---|---|
+| **Ping (ms)** | Hidden, text, graph or both | The roundtrip latency of your connection to the server. |
+| **Packet Loss (Incoming)** | Hidden, text, graph or both | The percentage of incoming packet lost. |
+| **Packet Loss (Outgoing)** | Hidden, text, graph or both | The percentage of outgoing packet lost. |
+| **Packet Rate (Incoming)** | Hidden, text, graph or both | Rate of incoming packets (per second). |
+| **Packet Rate (Outgoing)** | Hidden, text, graph or both | Rate of outgoing packets (per second). |
+| **Packet Size (Incoming)** | Hidden, text, graph or both | The average size (in bytes) of packets received in the last second. |
+| **Packet Size (Outgoing)** | Hidden, text, graph or both | The average size (in bytes) of packets sent in the last second. |
+
+### Latency
+
+| Setting | Control | What it does |
+|---|---|---|
+| **Enable Latency Tracking Stats** | On / off | Enabling Input Latency stat tracking. |
+| **Enable Latency Markers** | On / off | Enabling Input Latency Markers to flash the screen. |
+| **Total Game Latency** | Hidden, text, graph or both | The total amount of latency. |
+| **Game Latency** | Hidden, text, graph or both | Game simulation start to driver submission end. |
+| **Render Latency** | Hidden, text, graph or both | OS render queue start to GPU render end. |
+
+### Frame Rate
+
+| Setting | Control | What it does |
+|---|---|---|
+| **Frame Rate Limit (On Battery)** | Rotator | Frame rate limit when running on battery. |
+| **Frame Rate Limit (Menu)** | Rotator | Frame rate limit when in the menu. Set this lower for a more consistent frame rate or higher for the best experience on faster machines. |
+| **Frame Rate Limit (Background)** | Rotator | Frame rate limit when in the background. Set this lower for a more consistent frame rate or higher for the best experience on faster machines. |
+| **Frame Rate Limit** | Rotator | Frame rate limit sets the highest frame rate that is allowed. |
+
+
+## Audio
+
+### Volume
+
+| Setting | Control | What it does |
+|---|---|---|
+| **Overall** | Slider | Adjusts the volume of everything. |
+| **Music** | Slider | Adjusts the volume of music. |
+| **Sound Effects** | Slider | Adjusts the volume of sound effects. |
+| **Dialogue** | Slider | Adjusts the volume of dialogue for game characters and voice overs. |
+| **Voice Chat** | Slider | Adjusts the volume of voice chat. |
+
+### Audio Devices
+
+| Setting | Control | What it does |
+|---|---|---|
+| **Audio Output Device** | Rotator | Changes the audio output device for game audio (not voice chat). |
+| **Background Audio** | Rotator | Turns game audio on/off when the game is in the background. |
+| **3D Headphones** | On / off | Enable binaural audio. Provides 3D audio spatialization, so you can hear the location of sounds more precisely, including above, below, and behind you. |
+| **High Dynamic Range Audio** | On / off | Enable high dynamic range audio. Increases the dynamic range of the audio mixdown, appropriate for theater or more cinematic experiences. |
+
+### Subtitles
+
+| Setting | Control | What it does |
+|---|---|---|
+| **Subtitles** | On / off | Turns subtitles on/off. |
+| **Text Size** | Rotator | Choose different sizes of the subtitle text. |
+| **Text Color** | Rotator | Choose different colors for the subtitle text. |
+| **Text Border** | Rotator | Choose different borders for the subtitle text. |
+| **Background Opacity** | Rotator | Choose a different background or letterboxing for the subtitles. |
+
+## Gameplay
+
+### Language
+
+| Setting | Control | What it does |
+|---|---|---|
+| **Language** | Rotator | The language of the game. |
+
+## Keyboard & Mouse
+
+### Sensitivity
+
+| Setting | Control | What it does |
+|---|---|---|
+| **X-Axis Sensitivity** | Slider | Sets the sensitivity of the mouse's horizontal (x) axis. |
+| **Y-Axis Sensitivity** | Slider | Sets the sensitivity of the mouse's vertical (y) axis. |
+| **Invert Vertical Axis** | On / off | Enable the inversion of the vertical look axis. |
+| **Invert Horizontal Axis** | On / off | Enable the inversion of the horizontal look axis. |
+
+### Keyboard & Mouse
+
+Every **player mappable** key of your Input Mapping Contexts, with a primary and a secondary slot. See [Input settings and key rebinding](/docs/gameplay-common-ui/input-settings).
+
+## Gamepad
+
+### Hardware
+
+| Setting | Control | What it does |
+|---|---|---|
+| **Controller Hardware** | Rotator | The type of controller you're using. |
+| **Vibration** | On / off | Turns controller vibration on/off. |
+| **Look Sensitivity** | Slider | How fast the camera turns with the look stick (needs the Setting Based Scalar input modifier on the look action). |
+| **Invert Vertical Axis** | On / off | Enable the inversion of the vertical look axis. |
+| **Invert Horizontal Axis** | On / off | Enable the inversion of the horizontal look axis. |
+
+### Controls
+
+Every **player mappable** gamepad key of your Input Mapping Contexts, with a primary and a secondary slot.
+
+### Deadzone
+
+| Setting | Control | What it does |
+|---|---|---|
+| **Left Stick DeadZone** | Slider | Increase or decrease the area surrounding the stick that we ignore input from. |
+| **Right Stick DeadZone** | Slider | Increase or decrease the area surrounding the stick that we ignore input from. |
+
+## Accessibility
+
+### Interface
+
+| Setting | Control | What it does |
+|---|---|---|
+| **Interface Scale** | Slider | Makes menus and the HUD bigger or smaller. |
+| **Reduce Motion** | On / off | Turns off interface animations (screens appear and disappear instantly). |
+| **High Contrast** | On / off | Uses a high contrast interface theme. |
