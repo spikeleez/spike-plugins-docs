@@ -62,7 +62,7 @@ class UGameplaySettingRegistry : public UObject
 | **Get Local Player** |  | `ULocalPlayer*` | Returns the player the settings belong to. |
 | **Is Built** |  | `bool` | Returns true once every setting exists and has its value. |
 | **Add Page** | `FName PageName, FText DisplayName` | `UGameplaySettingPage*` | Adds a page, or returns the page that already has this name. |
-| **Add Setting To Group** | `UGameplaySettingGroup* Group, TSubclassOf<UGameplaySetting> SettingClass, FName SettingName, FText DisplayName` | `UGameplaySetting*` | Creates a setting inside a page or group. The class carries the range, the options and the default: use a Blueprint child of a setting class. |
+| **Add Setting To Group** | `UGameplaySettingGroup* Group, TSubclassOf<UGameplaySetting> SettingClass, FName SettingName, FText DisplayName` | `UGameplaySetting*` | Creates a setting inside a page or group. Set its details on the returned object: Set Range, Add Option, Set Storage, Add Condition, Add Effect... |
 | **Find Setting** | `FName SettingName` | `UGameplaySetting*` | Finds a setting by name. |
 | **Get Pages** | `bool bOnlyWithVisibleSettings` | `TArray<UGameplaySettingPage*>` | Returns the top level pages in order, optionally without the ones that have nothing to show. |
 | **Get Settings** | `const FGameplaySettingFilter& Filter` | `TArray<UGameplaySetting*>` | Returns the settings that pass a filter, in the order they are shown. |
@@ -79,7 +79,7 @@ class UGameplaySettingRegistry : public UObject
 
 | Event | Inputs | Returns | Description |
 |---|---|---|---|
-| **On Build Settings** |  |  | Adds settings in Blueprint, after the catalogs, with Add Page and Add Setting To Group. |
+| **On Build Settings** |  |  | Adds settings in Blueprint, after the catalogs: Add Page, then Add Setting To Group. The class Group makes a titled section. |
 
 **Event dispatchers**
 
@@ -143,6 +143,7 @@ class UGameplaySetting : public UObject
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
 | **Get Setting Name** |  | `FName` | Returns the unique name of the setting (saved values, conditions and gameplay code use it). |
+| **Set Setting Name** | `FName InSettingName` |  | Sets the unique name of the setting; call it before the setting is registered. |
 | **Get Display Name** |  | `FText` | Returns the text shown to the player. |
 | **Set Display Name** | `const FText& InDisplayName` |  | Changes the text shown to the player. |
 | **Get Description** |  | `FText` | Returns the rich text shown in the detail panel. |
@@ -150,9 +151,13 @@ class UGameplaySetting : public UObject
 | **Get Warning** |  | `FText` | Returns the warning shown in the detail panel (e.g. "Requires a restart"). |
 | **Set Warning** | `const FText& InWarning` |  | Changes the warning shown in the detail panel. |
 | **Get Setting Tags** |  | `const FGameplayTagContainer&` | Returns the tags of the setting. |
+| **Add Setting Tag** | `const FGameplayTag& Tag` |  | Adds a tag to the setting. |
+| **Set Entry Widget Override** | `const TSoftClassPtr<UGameplaySettingListEntry>& InEntryWidget` |  | Uses this entry widget instead of the one in the visual data. |
 | **Get Registry** |  | `UGameplaySettingRegistry*` | Returns the registry the setting belongs to (null while it is a template). |
 | **Get Parent Group** |  | `UGameplaySettingGroup*` | Returns the group or page that contains the setting. |
 | **Get Local Player** |  | `ULocalPlayer*` | Returns the player the setting belongs to. |
+| **Add Condition** | `UGameplaySettingCondition* Condition` |  | Adds a condition; call it before the setting is registered. |
+| **Add Dependency** | `FName OtherSettingName` |  | Re-evaluates this setting whenever another one changes (conditions about settings already do it). |
 | **Get Edit State** |  | `const FGameplaySettingEditState&` | Returns whether the setting is visible, enabled and resettable, and why not. |
 | **Is Visible** |  | `bool` | Returns true when the setting is shown. |
 | **Is Enabled** |  | `bool` | Returns true when the setting can be changed. |
@@ -203,7 +208,12 @@ class UGameplaySettingValue : public UGameplaySetting
 | **Reset To Default** |  |  | Goes back to the default value; the player still has to apply it. |
 | **Revert Value** |  |  | Discards the unapplied change of this setting. |
 | **Requires Confirmation** |  | `bool` | Returns true when the player must confirm the change after applying it, or it reverts by itself. |
+| **Set Requires Confirmation** | `bool bInRequiresConfirmation` |  | Makes the player confirm the change after applying it (resolution, window mode...). |
 | **Get Storage** |  | `EGameplaySettingStorage` | Returns where the value lives. |
+| **Set Storage** | `EGameplaySettingStorage InStorage` |  | Chooses where the value lives; call it before the setting is registered. |
+| **Set Binding** | `UGameplaySettingBinding* InBinding` |  | Reads and writes the value through a binding instead of storing it. |
+| **Add Former Name** | `FName FormerName` |  | Adds a name this setting had in an older version of the game, so its saved value is kept. |
+| **Add Effect** | `UGameplaySettingEffect* Effect` |  | Adds an effect. |
 
 **Events you can override**
 
@@ -237,6 +247,8 @@ class UGameplaySettingToggle : public UGameplaySettingChoice
 |---|---|---|---|
 | **Is On** |  | `bool` | Returns true when the toggle is on. |
 | **Set Is On** | `bool bInIsOn` |  | Turns the toggle on or off. |
+| **Set Default Value** | `bool bInDefaultValue` |  | Sets the default value. |
+| **Set Texts** | `const FText& InOffText, const FText& InOnText` |  | Replaces the "Off" and "On" texts. |
 
 ### UGameplaySettingChoice
 
@@ -260,6 +272,8 @@ class UGameplaySettingChoice : public UGameplaySettingValue
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
+| **Add Option** | `const FGameplaySettingOption& Option` |  | Adds an option. |
+| **Set Option Source** | `UGameplaySettingOptionSource* InOptionSource` |  | Takes the options from a source (enum, range, data table, your own class) instead of the list. |
 | **Get Available Options** |  | `TArray<FGameplaySettingOption>` | Returns the options the player can select now. |
 | **Refresh Options** |  |  | Rebuilds the options; call it when the source has new ones (a device was plugged in...). |
 | **Find Option** | `const FString& OptionValue, FGameplaySettingOption& OutOption` | `bool` | Returns the text of an option from its value. |
@@ -267,6 +281,7 @@ class UGameplaySettingChoice : public UGameplaySettingValue
 | **Get Default Index** |  | `int32` | Returns the index of the default value in the available options, or -1. |
 | **Select Index** | `int32 Index` |  | Selects an available option by index. |
 | **Select Next** | `int32 Direction, bool bWrap` |  | Selects the next (1) or previous (-1) available option. |
+| **Set Default Option** | `const FString& OptionValue` |  | Chooses the default option by its value. |
 
 ### UGameplaySettingSlider
 
@@ -303,6 +318,10 @@ class UGameplaySettingSlider : public UGameplaySettingValue
 | **Get Normalized Step** |  | `double` | Returns the size of one step, from 0 to 1. |
 | **Get Min Value** |  | `double` | Returns the smallest value. |
 | **Get Max Value** |  | `double` | Returns the largest value. |
+| **Set Range** | `double InMinValue, double InMaxValue, double InStep` |  | Sets the range and the step. |
+| **Set Default Value** | `double InDefaultValue` |  | Sets the default value. |
+| **Set Format** | `EGameplaySettingNumberFormat InFormat, int32 InDecimals, const FText& InDisplayPattern` |  | Chooses how the value is written; DisplayPattern may add a unit ("&#123;0&#125; FPS"). |
+| **Set Display Range** | `double InDisplayMin, double InDisplayMax` |  | Sets the numbers shown at both ends of the range (Display Range format). |
 
 **Events you can override**
 
@@ -331,6 +350,9 @@ class UGameplaySettingTextField : public UGameplaySettingValue
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
+| **Set Default Text** | `const FString& InDefaultText` |  | Sets the default text. |
+| **Set Hint Text** | `const FText& InHintText` |  | Sets the text shown while the field is empty. |
+| **Set Max Length** | `int32 InMaxLength` |  | Sets the largest number of characters (0 is unlimited). |
 | **Get Max Length** |  | `int32` | Returns the largest number of characters (0 is unlimited). |
 | **Get Hint Text** |  | `FText` | Returns the text shown while the field is empty. |
 
@@ -374,7 +396,11 @@ class UGameplaySettingAction : public UGameplaySetting
 |---|---|---|---|
 | **Execute Action** |  |  | Runs the action. |
 | **Get Action Text** |  | `FText` | Returns the text of the button. |
+| **Set Action Text** | `const FText& InActionText` |  | Changes the text of the button. |
 | **Get Action Tag** |  | `FGameplayTag` | Returns the tag sent to listeners. |
+| **Set Action Tag** | `const FGameplayTag& InActionTag` |  | Changes the tag sent to listeners. |
+| **Set Widget To Open** | `const TSoftClassPtr<UCommonActivatableWidget>& InWidgetToOpen` |  | Opens this widget when the action runs. |
+| **Set Widget Layer** | `FGameplayTag InWidgetLayer` |  | Chooses the layer that receives the widget. |
 
 **Events you can override**
 
@@ -401,6 +427,8 @@ class UGameplaySettingGroup : public UGameplaySetting
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
+| **Add Setting** | `UGameplaySetting* Setting` |  | Adds a setting object to the end of the group; it is registered at once when the registry is already built. Add Setting To Group creates the object too. |
+| **Remove Setting** | `UGameplaySetting* Setting` |  | Removes a setting from the group. |
 | **Get Settings** |  | `TArray<UGameplaySetting*>` | Returns the settings directly inside the group. |
 | **Has Visible Settings** |  | `bool` | Returns true when at least one setting below the group is visible. |
 
@@ -408,7 +436,7 @@ class UGameplaySettingGroup : public UGameplaySetting
 
 | Event | Inputs | Returns | Description |
 |---|---|---|---|
-| **On Build Settings** |  |  | Lets a group class create its children in Blueprint (Add Setting); called while the registry is being built. |
+| **On Build Settings** |  |  | Lets a group class create its children in Blueprint (Get Registry > Add Setting To Group); called while the registry is being built. |
 
 ### UGameplaySettingPage
 
@@ -431,7 +459,9 @@ class UGameplaySettingPage : public UGameplaySettingGroup
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
 | **Get Navigation Text** |  | `FText` | Returns the text of the button that opens the page (the display name when empty). |
+| **Set Navigation Text** | `const FText& InNavigationText` |  | Changes the text of the button that opens the page. |
 | **Get Page Icon** |  | `UTexture2D*` | Returns the icon of the page (tabs and page lists). |
+| **Set Page Icon** | `const TSoftObjectPtr<UTexture2D>& InPageIcon` |  | Changes the icon of the page. |
 | **Is Top Level Page** |  | `bool` | Returns true when the page is a top level page of the registry (a tab). |
 
 ## Ready-made settings
@@ -689,6 +719,12 @@ class UGameplaySettingCondition_Group : public UGameplaySettingCondition
 | `bRequireAll` | `bool` | `false` | Requires every condition; off requires a single one. |
 | `Conditions` | `TArray<UGameplaySettingCondition*>` |  | Conditions to combine; only their Invert option is used, not their result. |
 
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Add Condition** | `UGameplaySettingCondition* Condition` |  | Adds a condition. |
+
 ## Effects
 
 ### UGameplaySettingEffect
@@ -871,6 +907,12 @@ class UGameplaySettingOptionSource_NumberRange : public UGameplaySettingOptionSo
 | `Step` | `double` | `1.0` | Distance between two numbers. |
 | `DisplayPattern` | `FText` |  | Text around the number, e.g. "&#123;0&#125; FPS". |
 
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Range** | `double InMinValue, double InMaxValue, double InStep, const FText& InDisplayPattern` |  | Sets the numbers and the text around them ("&#123;0&#125;%"). |
+
 ### UGameplaySettingOptionSource_DataTable
 
 One option per row of a data table made of Gameplay Setting Option rows. The row name is saved when Value is empty. Shown in the editor as **Data Table**.
@@ -1003,7 +1045,7 @@ class UGameplayMachineSettings : public UGameUserSettings
 | **Set Frame Rate Limit In Menus** | `float NewLimitFPS` |  | Changes the frame rate limit used in menus (0 is unlimited). |
 | **Get Frame Rate Limit In Background** |  | `float` | Returns the frame rate limit used while the window has no focus (0 is unlimited). |
 | **Set Frame Rate Limit In Background** | `float NewLimitFPS` |  | Changes the frame rate limit used while the window has no focus (0 is unlimited). |
-| **Set Is In Menus** | `bool bInIsInMenus` |  | Tells the settings that the player is in a front end menu, so the menu frame rate limit is used. |
+| **Set Is In Menus** | `bool bInIsInMenus` |  | Uses the menu frame rate limit even when no menu is detected, e.g. in a main menu that is not an activatable widget. |
 | **Get HDR Output Enabled** |  | `bool` | Returns true when the picture is sent in HDR. |
 | **Set HDR Output Enabled** | `bool bEnabled` |  | Turns the HDR picture on or off; it changes when the settings are applied. |
 | **Get HDR White Brightness** |  | `float` | Returns the brightness of white in HDR, in nits (always 200 before Unreal 5.8). |

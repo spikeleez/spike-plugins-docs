@@ -51,6 +51,7 @@ class UGameplayCommonLocalPlayerSubsystem : public ULocalPlayerSubsystem
 | **Add Game Pause Request** | `UObject* Requester` |  | Pauses a standalone game until every requester removed its request (menus, disconnected controller...). |
 | **Remove Game Pause Request** | `UObject* Requester` |  | Removes a pause request; the game resumes (next frame) when none is left and the UI paused it. |
 | **Is Game Paused By UI** |  | `bool` | Returns true while the game is paused by UI pause requests. |
+| **Is Menu Open** |  | `bool` | Returns true while the player has a menu open: an activated Gameplay Activatable Widget with the input mode Menu. |
 
 **Event dispatchers**
 

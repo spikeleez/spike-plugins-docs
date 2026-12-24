@@ -61,19 +61,17 @@ Mode** changes how one is shown from code.
 | Setting | Used |
 |---|---|
 | **Frame Rate Limit** | Always |
-| **Frame Rate Limit (Menu)** | While your game says it is in a menu |
+| **Frame Rate Limit (Menu)** | While a menu is open |
 | **Frame Rate Limit (Background)** | While the window has no focus |
 | **Frame Rate Limit (On Battery)** | While the computer runs on battery. Only shown when it has one |
 
 The lowest limit that applies wins. The options come from *Project Settings → Gameplay Common Settings → Video → **Frame Rate Limits***,
 and *Unlimited* is always there.
 
-<Callout variant="warning" title="Tell it when you are in a menu">
-
-The plugin doesn't know which of your screens is the main menu. Call **Set Is In Menus** on **Get Gameplay Machine Settings** when it opens
-and when it closes. Until then, the menu limit is never used.
-
-</Callout>
+**What counts as a menu.** Any open [activatable widget](/docs/gameplay-common-ui/activatable-widgets) of the first player whose *Input
+Mode* is **Menu**: the pause menu, the settings screens, dialogs. A menu made in another way can call **Set Is In Menus** on **Get
+Gameplay Machine Settings** when it opens and when it closes. To decide everything yourself, turn off *Project Settings → Gameplay
+Common Settings → Video → **Detect Menus For Frame Rate Limit***.
 
 The limits of menu, background and battery are ignored while playing in the editor. To try them there, run
 `GameplayCommonSettings.ApplyFrameRateLimitsInPIE 1`.

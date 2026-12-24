@@ -56,12 +56,13 @@ Both pages live under *Project Settings → Game*. The settings of other plugins
 | Player Profile | Load Profile In Background | Loads the save game without waiting (off by default). See [Where settings are saved](/docs/gameplay-common-ui/settings-storage). |
 | Audio | **Audio Settings Handler Class** | Sends the volumes to your mix. See [Audio settings](/docs/gameplay-common-ui/audio-settings). |
 | Video | Frame Rate Limits | Limits offered to the player: 30, 60, 120, 144, 160, 165, 180, 200, 240, 360, 500 and 540 by default. *Unlimited* is always added. |
+| Video | Detect Menus For Frame Rate Limit | Uses the [frame rate limit of the menus](/docs/gameplay-common-ui/performance-stats#frame-rate-limits) while a menu is open (on by default). |
 | Platform | **Capability Overrides** | Forces what the plugin [detects](/docs/gameplay-common-ui/settings-list#rows-that-hide-themselves). Use the ini file of a platform to force it only there. |
 | Platform | Per Platform Settings | *Supports Granular Video Quality*, *Supports Quality Benchmark* and *Frame Pacing Mode* (Desktop or Console) of each platform. |
 
 <Callout variant="note">
 
-The Blueprint nodes that read settings list the names of the catalogs in **Catalogs**. A setting that isn't in their drop-down is in
-a catalog that is not listed here, or was added with code.
+The Blueprint nodes that read settings list the names of the catalogs in **Catalogs**, and the settings that Blueprint or C++ added the
+last time you pressed Play. A setting that isn't in their drop-down is in a catalog that is not listed here.
 
 </Callout>

@@ -7,7 +7,7 @@ tag: 'breaking'
 summary: 'The settings module is rebuilt: a new setting is made in a data asset, in Blueprint or in C++. Six example screens, one-click project setup and working gamepad navigation in every menu. Settings of 2.x have to be recreated.'
 changes:
   - type: added
-    text: '`Gameplay Setting Catalog`: a data asset with pages, groups, toggles, choices, sliders, text fields, buttons and presets. C++ builds the same objects with a short builder, and Blueprint with a registry class.'
+    text: '`Gameplay Setting Catalog`: a data asset with pages, groups, toggles, choices, sliders, text fields, buttons and presets. C++ builds the same settings with a short builder, and Blueprint with nodes.'
   - type: added
     text: 'Conditions, effects, option sources and bindings say when a setting can be seen or changed, what it does, which options it has and where its value is. Each one can be extended in Blueprint or C++.'
   - type: added
@@ -29,7 +29,7 @@ changes:
   - type: added
     text: '`On Failed` output on the Push Activatable Widget nodes.'
   - type: changed
-    text: 'Performance stats and NVIDIA Reflex were rewritten: low latency modes, latency stats, stats of your own, and frame rate limits in menus, in the background and on battery.'
+    text: 'Performance stats and NVIDIA Reflex were rewritten: low latency modes, latency stats, stats of your own, and frame rate limits in menus, in the background and on battery. Open menus are detected.'
   - type: changed
     text: 'Dialogs are always shown one at a time and always give a result, also after a map change. `Queue Confirmation Dialogs` is gone.'
   - type: changed

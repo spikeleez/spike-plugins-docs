@@ -89,16 +89,7 @@ take it out. The screens that are open refresh by themselves.
 
 ## In Blueprint
 
-The range, the options and the default of a setting are properties of its class. So you make a class for the setting, and a
-registry that adds it.
-
 <Steps>
-<StepItem title="Create the setting">
-
-*Add → Blueprint Class*, search for `GameplaySettingSlider` as the parent and name it `BP_Setting_CrosshairSize`. In *Class
-Defaults* set the same values as in the catalog: Storage, Default Value, Min Value, Max Value, Step and Format.
-
-</StepItem>
 <StepItem title="Create the registry">
 
 *Add → Gameplay Common UI → Settings Logic (Blueprint) → **Setting Registry***. Name it `BP_SettingRegistry`.
@@ -118,9 +109,16 @@ by the first one is the *Group* of the second one.
 
 <BlueprintNode
   title="Add Setting To Group"
-  inputs={[{ name: 'Exec', type: 'exec' }, { name: 'Group', type: 'object' }, { name: 'Setting Class', type: 'object', defaultValue: 'BP_Setting_CrosshairSize' }, { name: 'Setting Name', type: 'name', defaultValue: 'CrosshairSize' }, { name: 'Display Name', type: 'string', defaultValue: 'Crosshair Size' }]}
+  inputs={[{ name: 'Exec', type: 'exec' }, { name: 'Group', type: 'object' }, { name: 'Setting Class', type: 'object', defaultValue: 'GameplaySettingSlider' }, { name: 'Setting Name', type: 'name', defaultValue: 'CrosshairSize' }, { name: 'Display Name', type: 'string', defaultValue: 'Crosshair Size' }]}
   outputs={[{ name: 'Then', type: 'exec' }, { name: 'Return Value', type: 'object' }]}
 />
+
+</StepItem>
+<StepItem title="Set its details">
+
+The second node returns the new slider. Drag from it and call **Set Range** (`0.5`, `2.0`, `0.1`), **Set Default Value** (`1.0`),
+**Set Format** (*Percent*) and **Set Storage** (*This Machine*). Do it right there, in *On Build Settings*: the values are read when the
+event ends.
 
 </StepItem>
 <StepItem title="Use the registry">
@@ -129,6 +127,23 @@ Select it in *Project Settings → Gameplay Common Settings → **Registry Class
 
 </StepItem>
 </Steps>
+
+Every option of the details panel has a node:
+
+| On | Nodes |
+|---|---|
+| Any setting | Set Description, Set Warning, Add Setting Tag, Add Condition, Add Dependency, Set Entry Widget Override |
+| Toggle, slider, choice, text field | Set Storage, Set Binding, Add Effect, Set Requires Confirmation, Add Former Name |
+| Slider | Set Range, Set Default Value, Set Format, Set Display Range |
+| Choice | Add Option, Set Option Source, Set Default Option |
+| Toggle | Set Default Value, Set Texts |
+| Text field | Set Default Text, Set Hint Text, Set Max Length |
+| Button | Set Action Text, Set Widget To Open, Set Widget Layer, Set Action Tag |
+| Page | Set Navigation Text, Set Page Icon |
+
+For a [condition, an effect or an option source](/docs/gameplay-common-ui/settings-building-blocks), use **Construct Object from
+Class** with *Outer* set to *Self*. Its options are pins of the node. Give the result to *Add Condition*, *Add Effect* or *Set Option
+Source*.
 
 To add a titled section, call **Add Setting To Group** with the class `GameplaySettingGroup`, and use what it returns as the
 *Group* of the next settings.
@@ -227,8 +242,8 @@ reads it.
 | **Listen For Setting Change** | You need the value now and every time it changes: the size of a crosshair, the field of view of a camera. |
 | **Set Setting Bool / Float / String** | The game changes the setting. *Apply And Save* is on by default; off, the change waits like in a menu. |
 
-The names of your catalogs are in the drop-down of the node. For a setting added in Blueprint or C++, connect a *Name* to the
-pin instead. Leave *Player Controller* empty for the first local player.
+The names of your settings are in the drop-down of the node. The ones added in Blueprint or C++ appear after you press Play once.
+Leave *Player Controller* empty for the first local player.
 
 <BlueprintNode
   title="Listen For Setting Change"
@@ -268,10 +283,3 @@ Some kinds already know what they do. Add them and they work:
 | **Language** | Every culture your game is localized to, and the one of the system. |
 | **Key Bindings**, **Key Binding** | Every rebindable key of a device, or a single action. See [Input settings](/docs/gameplay-common-ui/input-settings). |
 | **Performance Stat** | How one stat is shown. See [Performance and latency](/docs/gameplay-common-ui/performance-stats). |
-
-<Callout variant="note" title="Text fields need an entry widget">
-
-The example visual data has no widget for text fields. Before you use one, create a Widget Blueprint from *Gameplay Setting
-List Entry (Text Field)* and [assign it](/docs/gameplay-common-ui/customizing-entries).
-
-</Callout>
