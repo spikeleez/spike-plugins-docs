@@ -1,0 +1,177 @@
+---
+title: 'Conditions, effects and sources'
+description: 'The objects that decide when a setting is shown, what it does, which options it has and where its value comes from.'
+manual: gameplay-common-ui
+section: settings
+order: 3
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+
+A setting carries small objects that you add in its details panel, or with the builder in C++. The plugin brings the common
+ones. For anything else, make your own: *Content Browser → Add → Gameplay Common UI → **Settings Logic (Blueprint)***. Yours
+appear in the same lists.
+
+| Object | Question it answers |
+|---|---|
+| [Condition](#conditions) | Is the setting shown? Can the player change it? |
+| [Effect](#effects) | What does the value do in the game? |
+| [Option source](#option-sources) | Which options does a choice have? |
+| [Binding](#bindings) | Where is the value, if the settings don't store it? |
+
+## Conditions
+
+Every condition of a setting must be met. When one is not, **Result When Not Met** says what happens:
+
+* **Hide**: the setting is not shown (the default).
+* **Disable**: it is shown but can't be changed, and **Disabled Reason** tells the player why.
+
+**Invert** uses the opposite. A page or group with nothing left to show disappears too, with its tab.
+
+| Condition | Met when |
+|---|---|
+| **Setting Value** | Another setting has a value: `==`, `!=`, `<`, `<=`, `>`, `>=` or *Is Any Of*. It is checked again when that setting changes. |
+| **Platform Capability** | The platform, the hardware or the engine version can do something, such as HDR. [Everything it detects](/docs/gameplay-common-ui/settings-list#rows-that-hide-themselves). |
+| **Platform Trait** | The platform has a CommonUI trait of your project. |
+| **Primary Player** | The player is the first local one. Disables the setting for the others, with a reason. |
+| **Input Method** | The player is using mouse and keyboard, a gamepad or touch now. |
+| **All / Any Of** | Combines other conditions: all of them, or a single one. |
+
+**Example.** *Camera Shake Strength* is only shown while *Camera Shake* is on: add a **Setting Value** condition with *Other
+Setting Name* `CameraShake`, *Comparison* `==` and *Value* `true`. The value is always the
+[saved text](/docs/gameplay-common-ui/custom-settings#kinds-of-settings) of the other setting.
+
+```cpp title="The same in C++"
+#include "Conditions/GameplaySettingConditions.h"
+
+UGameplaySettingCondition_SettingValue* ShakeIsOn = NewObject<UGameplaySettingCondition_SettingValue>(this);
+ShakeIsOn->SetComparison("CameraShake", EGameplaySettingComparison::Equal, TEXT("true"));
+
+Page.AddSlider("CameraShakeStrength", LOCTEXT("CameraShakeStrength", "Camera Shake Strength"))
+    .Condition(ShakeIsOn);
+```
+
+For a rule of a few lines in C++, use a lambda. `DependsOn` checks it again when another setting changes:
+
+```cpp
+Page.AddToggle("TeamColors", LOCTEXT("TeamColors", "Team Colors"))
+    .DependsOn("ColorBlindMode")
+    .When([this](const ULocalPlayer* Player, FGameplaySettingEditState& State)
+    {
+        const UGameplaySettingValue* ColorBlindMode = FindSetting<UGameplaySettingValue>("ColorBlindMode");
+        if (ColorBlindMode && ColorBlindMode->GetValueAsText() != TEXT("Off"))
+        {
+            State.Disable(LOCTEXT("TeamColorsReason", "A color blind mode is in use."));
+        }
+    });
+```
+
+**Your own condition:** override **Is Met**. If the answer can change while the menu is open, bind to your event in *On
+Initialized* and call **Refresh Condition** from it.
+
+## Effects
+
+An effect runs when the game starts with the saved value, every time the value changes, and when a change is undone.
+
+| Effect | What it does | Main fields |
+|---|---|---|
+| **Set Console Variable** | Sets a console variable. Toggles send 0 and 1. | *Variable Name*; *Value Map* sends another text for a value (`true` → `4`). |
+| **Run Console Command** | Runs a command. | *Command*, where `{0}` becomes the value. |
+| **Set Audio Volume** | Sends the value to your [audio settings handler](/docs/gameplay-common-ui/audio-settings). | *Channel* |
+| **Control Feature** | Controls something the engine or the plugin already has. | *Feature*, see below |
+| **Color Vision Correction** | Corrects the colors from two settings, the type and the strength. Add it to both. | The names of both settings |
+| **Subtitle Style** | Sends size, color, border and background to the subtitles. Add it to the four settings. | The names of the four settings |
+
+Every effect also has:
+
+| Field | Default | What it does |
+|---|---|---|
+| **Timing** | Immediately | *Immediately* previews the change; *On Apply* waits until the player applies it. |
+| **Primary Player Only** | on | Ignores the other local players. Turn it off for effects that belong to each player. |
+| **Run For New Controllers** | off | Runs again when the player gets a new player controller, for example after loading a level. For effects on the controller, the camera or the pawn. |
+
+### Features
+
+| Feature | Setting it needs |
+|---|---|
+| **Interface Scale** | Number, 1 is 100% |
+| **Reduce Motion**, **High Contrast**, **Subtitles** | Toggle |
+| **Display Gamma** | Number, 2.2 is neutral |
+| **Safe Zone** | Number, 1 uses the whole screen |
+| **Gamepad Vibration** | Toggle, with *Primary Player Only* off and *Run For New Controllers* on |
+| **Gamepad Model** | Choice with the option source *Gamepad Models* |
+| **HDR Audio**, **Headphone Audio**, **Background Audio** | Toggle |
+| **Latency Tracking**, **Latency Flash** | Toggle |
+| **Low Latency Mode** | Choice with the values `Off`, `On` and `Boost` |
+
+**Your own effect:** override **Apply Effect**. *Saved Value* is the text that is saved, and *Get Registry* gives you the other
+settings when the effect combines several.
+
+```cpp title="Source/MyGame/MySettingEffect_CrosshairSize.h"
+#pragma once
+
+#include "Effects/GameplaySettingEffect.h"
+#include "MySettingEffect_CrosshairSize.generated.h"
+
+/** Resizes the crosshair of the HUD. */
+UCLASS(meta = (DisplayName = "Crosshair Size"))
+class UMySettingEffect_CrosshairSize : public UGameplaySettingEffect
+{
+    GENERATED_BODY()
+
+    //~Begin UGameplaySettingEffect interface
+protected:
+    virtual void ApplyEffect_Implementation(const ULocalPlayer* LocalPlayer, const UGameplaySettingValue* Setting, const FString& SavedValue) const override;
+    //~End of UGameplaySettingEffect interface
+};
+```
+
+<Callout variant="tip" title="Effect or node?">
+
+Use an effect for what is true for the whole game (a console variable, a volume). When an actor or a widget needs the value,
+let it read the setting with **Listen For Setting Change**: it works for every actor that spawns later.
+
+</Callout>
+
+## Option sources
+
+A choice shows the **Options** you type, or the ones of its **Option Source**:
+
+| Source | Options |
+|---|---|
+| **Enum** | One per value of a C++ or Blueprint enum. The name is saved, so the enum can be reordered. |
+| **Number Range** | One per number, from *Min Value* to *Max Value*. *Display Pattern* adds a unit: `{0} FPS`. |
+| **Data Table** | One per row of a table made of `GameplaySettingOptionRow`. |
+| **Frame Rate Limits** | The limits of *Project Settings → Gameplay Common Settings → Video*, and *Unlimited*. |
+| **Quality Levels** | Low, Medium, High and Epic. *Include Cinematic* adds one more. |
+| **Gamepad Models** | The gamepads of *Project Settings → Common Input* for the platform. |
+
+**Your own source:** override **Gather Options** and add the options: characters the player unlocked, servers, voices. Call
+**Refresh Options** on the choice when the list changes. *Keep Unknown Value* (advanced) keeps a saved value while it is not in
+the list, like a device that is unplugged.
+
+## Bindings
+
+With **Storage** set to **Binding**, the setting stores nothing. It reads and writes a value that already exists.
+
+| Binding | Reads and writes |
+|---|---|
+| **Property or Function** | A property, or a getter and a setter, of an object the player can reach. |
+| **Quality Group** | One quality group of the engine: shadows, textures, effects... |
+
+**Property or Function** starts from a *Root*: the game user settings, the [player's profile](/docs/gameplay-common-ui/settings-storage#save-your-own-data-with-the-profile),
+the local player, the player controller or the game instance. *Getter Path* is a property, or a function without parameters
+that returns the value. *Setter Path* is a function with one parameter; leave it empty to write the same property. A dot goes
+into sub-objects.
+
+**Example.** Vertical sync is already in the engine: *Root* `Machine Settings`, *Getter Path* `IsVSyncEnabled`, *Setter Path*
+`SetVSyncEnabled`.
+
+**Your own binding:** override **Read Value** and **Write Value**, and **Save Value** if somebody has to write the file. In C++,
+`UGameplaySettingBinding_Native` takes two lambdas instead of a class.
+
+<Callout variant="note">
+
+Values in the game user settings and in the profile are saved by the plugin. For any other root, your game saves the value.
+
+</Callout>

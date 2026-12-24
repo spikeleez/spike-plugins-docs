@@ -61,9 +61,9 @@ export const siteConfig: SiteConfig = {
       id: 'gameplay-common-ui',
       name: 'Gameplay Common UI',
       tagline:
-        'A modular, cross-platform UI framework built on CommonUI: tagged layers, transitions, dialogs, notifications, themes and a complete settings menu.',
+        'A modular, cross-platform UI framework built on CommonUI: tagged layers, transitions, dialogs, notifications, themes and a settings menu you extend with data.',
       category: 'User Interface',
-      version: '2.1',
+      version: '3.0',
       status: 'stable',
       engineVersions: ['UE 5.7', 'UE 5.8', 'UE 5.9'],
       entryHref: '/docs/gameplay-common-ui/overview',
@@ -89,10 +89,19 @@ export const siteConfig: SiteConfig = {
           caption: 'Notifications: channels, priority, progress and actions bound to keys.',
         },
         {
-          src: '/media/gameplay-common-ui/settings.mp4',
-          poster: '/media/gameplay-common-ui/settings.jpg',
-          alt: 'The settings menu being used',
+          src: '/media/gameplay-common-ui/settings-top-tabs.jpg',
+          alt: 'Settings menu with the pages as tabs at the top',
           caption: 'Settings menu: video, audio, gameplay, controls and accessibility.',
+        },
+        {
+          src: '/media/gameplay-common-ui/settings-sidebar.jpg',
+          alt: 'Settings menu with the pages in a column on the left',
+          caption: 'Six example layouts share one catalog of settings. This one is Sidebar.',
+        },
+        {
+          src: '/media/gameplay-common-ui/settings-quick-settings.jpg',
+          alt: 'A small panel with five settings over the game',
+          caption: 'Quick Settings, for the pause menu.',
         },
         {
           src: '/media/gameplay-common-ui/radial-menu.mp4',

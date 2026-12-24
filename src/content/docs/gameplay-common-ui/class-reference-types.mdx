@@ -3,13 +3,13 @@ title: 'Structs and enums'
 description: 'Every struct and enum you fill or read in Blueprint and C++.'
 manual: gameplay-common-ui
 section: reference
-order: 6
+order: 7
 badge: C++
 still: true
 updatedAt: 2026-12-23
 ---
 
-The structs and enums you fill or read in Blueprint. Names, types and defaults come from the 2.1 headers.
+The structs and enums you fill or read in Blueprint. Names, types and defaults come from the 3.0 headers.
 
 ## Structs
 
@@ -71,7 +71,7 @@ struct FGameplayConfirmationDialogAction
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `DialogResult` | `EGameplayConfirmationResult` |  | The result that will be broadcast if this button is clicked |
+| `DialogResult` | `EGameplayConfirmationResult` | `EGameplayConfirmationResult::Unknown` | The result that will be broadcast if this button is clicked |
 | `ButtonDisplayText` | `FText` |  | The localized text displayed on the button |
 
 ### FGameplayTabDescriptor
@@ -91,7 +91,7 @@ struct FGameplayTabDescriptor
 | `TabAssetTags` | `FGameplayTagContainer` |  | Metadata tags associated with the tab (useful for filtering or appearance mapping) |
 | `TabDisplayName` | `FText` |  | Localized name shown on the tab button |
 | `TabIcon` | `FSlateBrush` |  | Visual icon for the tab |
-| `bHidden` | `uint8` |  | Whether this tab is currently hidden from the user |
+| `bHidden` | `bool` | `false` | Whether this tab is currently hidden from the user |
 | `TabButtonType` | `TSubclassOf<UCommonButtonBase>` |  | The class of the button to use for this tab in the tab list |
 | `TabContentType` | `TSubclassOf<UCommonUserWidget>` |  | The class of the content widget to display when this tab is active |
 
@@ -192,13 +192,13 @@ struct FGameplayActivatableWidgetActionBindingArgs
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `ActionDisplayName` | `FText` |  | Override action display name to shown. |
-| `bDisplayInActionBar` | `uint8` |  | Determines whether to display this action in action bar. |
-| `bShouldConsumeInput` | `uint8` |  | Determines whether to consume the input action associated with this binding. |
+| `ActionDisplayName` | `FText` |  | Name shown instead of the one of the action (empty keeps it). |
+| `bDisplayInActionBar` | `bool` | `false` | Shows the action in the action bar. |
+| `bShouldConsumeInput` | `bool` | `false` | Consumes the input, so nothing else reacts to it. |
 
 ### FGameplayButtonAnimationState
 
-Drives a single interactive state (hovered/pressed/disabled/selected/clicked) as a 0..1 blend. The stored.
+Drives a single interactive state (hovered/pressed/disabled/selected/clicked) as a 0..1 blend.
 
 ```cpp no-numbers
 #include "Widgets/GameplayButtonBase.h"   // module GameplayCommonUI
@@ -344,114 +344,395 @@ struct FGameplaySubtitleFormat
 | `SubtitleTextBorder` | `EGameplaySubtitleDisplayTextBorder` |  | The border or shadow style for the text |
 | `SubtitleBackgroundOpacity` | `EGameplaySubtitleDisplayBackgroundOpacity` |  | The opacity of the background box behind the text |
 
+### FGameplaySettingOption
+
+One option of a choice setting.
+
+```cpp no-numbers
+#include "Core/GameplaySettingTypes.h"   // module GameplayCommonSettings
+struct FGameplaySettingOption
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Value` | `FString` |  | Text saved to disk and compared by conditions. Never localized; don't change it after release. |
+| `DisplayName` | `FText` |  | Text shown to the player. |
+| `Description` | `FText` |  | Optional text explaining the option (detail panels). |
+
+### FGameplaySettingOptionRow
+
+Data table row with one option of a choice.
+
+```cpp no-numbers
+#include "Options/GameplaySettingOptionRow.h"   // module GameplayCommonSettings
+struct FGameplaySettingOptionRow : public FTableRowBase
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Option` | `FGameplaySettingOption` |  | Option; the row name is saved when its value is empty. |
+
+### FGameplaySettingPresetValues
+
+One preset: the values it gives to other settings.
+
+```cpp no-numbers
+#include "Core/GameplaySettingPreset.h"   // module GameplayCommonSettings
+struct FGameplaySettingPresetValues
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Option` | `FGameplaySettingOption` |  | Name and texts of the preset. |
+| `Values` | `TMap<FName, FString>` |  | Value of each setting, by setting name. |
+
+### FGameplaySettingEditState
+
+Result of evaluating the conditions of a setting: visible, enabled, resettable, and why not.
+
+```cpp no-numbers
+#include "Core/GameplaySettingTypes.h"   // module GameplayCommonSettings
+struct FGameplaySettingEditState
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `bIsVisible` | `bool` | `true` | The setting is shown. |
+| `bIsEnabled` | `bool` | `true` | The setting can be changed. |
+| `bIsResettable` | `bool` | `true` | "Reset to defaults" includes the setting. |
+| `DisabledReasons` | `TArray<FText>` |  | Localized reasons why the setting is disabled. |
+| `HiddenReasons` | `TArray<FString>` |  | Developer reasons why the setting is hidden. |
+| `DisabledOptions` | `TArray<FString>` |  | Values of the options that can't be selected now. |
+
+### FGameplaySettingFilter
+
+Which settings a list shows.
+
+```cpp no-numbers
+#include "Core/GameplaySettingFilter.h"   // module GameplayCommonSettings
+struct FGameplaySettingFilter
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `RootNames` | `TArray<FName>` |  | Pages, groups or settings to show, in this order; empty shows every top level page. |
+| `SearchText` | `FString` |  | Text typed in the search box; every word must be found. |
+| `bIncludeHidden` | `bool` | `false` | Includes settings hidden by their conditions. |
+| `bIncludeDisabled` | `bool` | `true` | Includes settings disabled by their conditions. |
+| `bIncludeGroups` | `bool` | `true` | Includes the groups themselves, shown as headers. |
+| `bIncludePageTitles` | `bool` | `false` | Includes a title for each root page (lists that show every page one after the other). |
+| `bExpandNestedPages` | `bool` | `false` | Lists the content of pages inside pages instead of the entry that opens them; always on while searching. |
+| `bListPagesOnly` | `bool` | `false` | Lists the root pages as entries instead of their content (page lists). |
+
+### FGameplaySettingCatalogExtension
+
+Adds settings to a page or group that another catalog declares.
+
+```cpp no-numbers
+#include "Core/GameplaySettingCatalog.h"   // module GameplayCommonSettings
+struct FGameplaySettingCatalogExtension
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `TargetName` | `FName` |  | Name of the page or group that receives the settings. |
+| `Settings` | `TArray<UGameplaySetting*>` |  | Settings added to the end of the target. |
+
+### FGameplaySettingClassExtensions
+
+Extra widgets of the detail panel for a class of settings.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingVisualData.h"   // module GameplayCommonSettings
+struct FGameplaySettingClassExtensions
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Extensions` | `TArray<TSoftClassPtr<UGameplaySettingDetailExtension>>` |  | Widgets shown below the description. |
+
+### FGameplaySettingNameExtensions
+
+Extra widgets of the detail panel for one setting.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingVisualData.h"   // module GameplayCommonSettings
+struct FGameplaySettingNameExtensions
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `bIncludeClassDefaultExtensions` | `bool` | `false` | Shows the widgets of the class of the setting too. |
+| `Extensions` | `TArray<TSoftClassPtr<UGameplaySettingDetailExtension>>` |  | Widgets shown below the description. |
+
 ## Enums
 
-### EGameplayAudioVolumeChannel
+### EGameplaySettingBindingRoot
 
-Volume sliders stored by UGameplaySettingsLocal.
+Object a property binding starts from.
 
 | Value | Meaning |
 |---|---|
-| `Overall` | Everything. |
-| `Music` | Music. |
-| `SoundEffects` | Sound effects. |
-| `Dialogue` | Dialogue and voice-overs. |
-| `VoiceChat` | Voice chat. |
+| `MachineSettings` | The machine settings (Game User Settings) of the project. |
+| `ProfileSettings` | The profile settings (save game) of the player. |
+| `LocalPlayer` | The local player. |
+| `PlayerController` | The player controller of the local player. |
+| `GameInstance` | The game instance. |
+
+### EGameplayScalabilityGroup
+
+Quality groups of the engine.
+
+| Value | Meaning |
+|---|---|
+| `ResolutionScale` | 3D resolution, from 0 to 100. |
+| `ViewDistance` | View Distance |
+| `AntiAliasing` | Anti Aliasing |
+| `Shadows` | Shadows |
+| `GlobalIllumination` | Global Illumination |
+| `Reflections` | Reflections |
+| `PostProcessing` | Post Processing |
+| `Textures` | Textures |
+| `Effects` | Effects |
+| `Foliage` | Foliage |
+| `Shading` | Shading |
+| `Landscape` | Landscape |
+
+### EGameplaySettingComparison
+
+How a condition compares the value of a setting.
+
+| Value | Meaning |
+|---|---|
+| `Equal` | == |
+| `NotEqual` | != |
+| `Less` | &lt; |
+| `LessOrEqual` | &lt;= |
+| `Greater` | > |
+| `GreaterOrEqual` | >= |
+| `IsAnyOf` | Is Any Of |
+
+### EGameplaySettingNumberFormat
+
+How a slider writes its value for the player.
+
+| Value | Meaning |
+|---|---|
+| `Number` | The value itself (90). |
+| `Percent` | The value times 100 (0.8 is 80%). |
+| `RangePercent` | Position of the value in the range (the middle is 50%). |
+| `DisplayRange` | Position of the value in the range, converted to the display range. |
 
 ### EGameplaySettingChangeReason
 
-Specifies why a gameplay setting value changed. This enum is used to track the reason for setting changes, which can be useful for analytics, UI updates, and understanding user behavior.
+Why the value of a setting changed.
 
 | Value | Meaning |
 |---|---|
-| `Change` | The setting was changed by the user or programmatically |
-| `DependencyChanged` | The setting changed because a dependency changed |
-| `ResetToDefault` | The setting was reset to its default value |
-| `RestoreToInitial` | The setting was restored to its initial value |
+| `Changed` | The player or the game changed the value. |
+| `DependencyChanged` | Another setting this one depends on changed. |
+| `ResetToDefault` | The value went back to its default. |
+| `Reverted` | Unapplied changes were discarded. |
+| `Loaded` | The value came from disk or from another local player. |
 
-### EGameplayColorBlindMode
+### EGameplaySettingStorage
 
-Color vision deficiency mode simulated/corrected by the renderer.
-
-| Value | Meaning |
-|---|---|
-| `Off` | Off |
-| `Deuteranope` | Deuteranope |
-| `Protanope` | Protanope |
-| `Tritanope` | Tritanope |
-
-### EGameplayAllowBackgroundAudio
-
-Whether the game keeps playing audio while its window is in the background.
+Where the value of a setting lives.
 
 | Value | Meaning |
 |---|---|
-| `Off` | Off |
-| `AllSounds` | All Sounds |
+| `Profile` | Saved with the player's profile (save game), so it follows the player through cloud saves. |
+| `Machine` | Saved in GameUserSettings.ini, for this computer only. |
+| `Session` | Kept in memory until the game closes. |
+| `Binding` | Read and written by the Binding object (engine settings, your own properties...). |
+
+### EGameplaySettingEffectTiming
+
+When an effect runs.
+
+| Value | Meaning |
+|---|---|
+| `Immediately` | As soon as the value changes, so the player previews it. |
+| `OnApply` | Only when the changes are applied. |
+
+### EGameplaySettingConditionResult
+
+What happens to a setting while a condition is not met.
+
+| Value | Meaning |
+|---|---|
+| `Hide` | The setting is not shown. |
+| `Disable` | The setting is shown but can't be changed; the reason is shown to the player. |
+
+### EGameplaySettingFeature
+
+Engine and plugin features a value can control without any extra data.
+
+| Value | Meaning |
+|---|---|
+| `HDRAudio` | Toggle: high dynamic range audio (audio settings handler). |
+| `HeadphoneAudio` | Toggle: spatial audio for headphones. |
+| `BackgroundAudio` | Toggle: keep playing audio while the window has no focus. |
+| `InterfaceScale` | Number: scale of the whole interface (1 is 100%). |
+| `ReduceMotion` | Toggle: widget transitions become instant. |
+| `HighContrast` | Toggle: high contrast version of the theme. |
+| `DisplayGamma` | Number: display gamma (2.2 is neutral). |
+| `SafeZone` | Number: share of the screen the interface may use (1 is all of it). |
+| `Subtitles` | Toggle: engine subtitles. |
+| `GamepadVibration` | Toggle: gamepad vibration of the player (turn Primary Player Only off and Run For New Controllers on). |
+| `GamepadModel` | Choice: gamepad model whose button icons are shown. |
+| `LatencyTracking` | Toggle: measure the input latency. |
+| `LatencyFlash` | Toggle: flash the screen on left click for latency analyzers. |
+| `LowLatencyMode` | Choice "Off", "On", "Boost": NVIDIA Reflex low latency mode. |
 
 ### EGameplayDeadZoneStick
 
-Which stick's dead zone setting a UGameplayInputModifier_DeadZone reads.
+Stick whose dead zone is used.
 
 | Value | Meaning |
 |---|---|
-| `MoveStick` | GamepadMoveStickDeadZone of the shared settings. |
-| `LookStick` | GamepadLookStickDeadZone of the shared settings. |
+| `MoveStick` | The stick that moves the character. |
+| `LookStick` | The stick that moves the camera. |
 
-### EGameplayPerformanceStatDisplayMode
+### EGameplayPlatformCapability
 
-Specifies how a performance statistic should be displayed in the UI.
-
-| Value | Meaning |
-|---|---|
-| `TextOnly` | Show this stat in text form only |
-| `GraphOnly` | Show this stat in graph form only |
-| `TextAndGraph` | Show this stat as both text and graph |
-
-### EGameplayDisplayablePerformanceStat
-
-Redefines various performance stats that can be tracked and displayed.
+Things a platform, its hardware or the running engine version may be able to do.
 
 | Value | Meaning |
 |---|---|
-| `ClientFPS` | Stat fps (in Hz) |
-| `ServerFPS` | Server tick rate (in Hz) |
-| `IdleTime` | Idle time spent waiting for vsync or frame rate limit (in seconds) |
-| `FrameTime_Total` | Stat unit overall (in seconds) |
-| `thread` | thread |
-| `DisplayName` | Display Name |
-| `FrameTime_RenderThread` | Stat unit (render thread, in seconds) |
-| `FrameTime_RHIThread` | Stat unit (RHI thread, in seconds) |
-| `FrameTime_GPU` | Stat unit (inferred GPU time, in seconds) |
-| `Ping` | Network ping (in ms) |
-| `PacketLoss_Incoming` | The incoming packet loss percentage (%) |
-| `PacketLoss_Outgoing` | The outgoing packet loss percentage (%) |
-| `PacketRate_Incoming` | The number of packets received in the last second |
-| `PacketRate_Outgoing` | The number of packets sent in the past seconds |
-| `PacketSize_Incoming` | The avg. size (in bytes) of packets received |
-| `PacketSize_Outgoing` | The avg. size (in bytes) of packets sent |
-| `Latency_Total` | The total latency in MS of the game |
-| `Latency_Game` | Game simulation start to driver submission end |
-| `Latency_Render` | OS render queue start to GPU render end |
+| `WindowedMode` | The game can run in a window. |
+| `MonitorSelection` | More than one monitor is connected and the game can be moved between them (Unreal 5.8 and newer). |
+| `HDRDisplay` | The display accepts HDR video. |
+| `HDRPaperWhite` | The brightness of white in HDR can be chosen (Unreal 5.8 and newer). |
+| `GranularVideoQuality` | Each quality group can be changed on its own. |
+| `QualityBenchmark` | The quality can be detected with a benchmark. |
+| `FrameRateLimit` | Frame rate limits are chosen by the player. |
+| `Battery` | The device has a battery. |
+| `SafeZoneAdjustment` | The picture may be cropped by a TV, so the interface can be moved away from the edges. |
+| `BrightnessAdjustment` | The brightness of the picture can be adjusted. |
+| `AudioOutputSelection` | The audio output device can be chosen. |
+| `BackgroundAudio` | Audio can keep playing while the game is in the background. |
+| `HeadphoneAudio` | Spatial audio for headphones can be turned on. |
+| `HDRAudio` | Your audio settings handler supports HDR audio. |
+| `LatencyStats` | Input latency can be measured (a latency module such as NVIDIA Reflex is available). |
+| `LatencyFlash` | The game can turn the latency flash indicator on (recent NVIDIA drivers control it from the NVIDIA app instead). |
+| `LowLatencyMode` | Input latency can be reduced (NVIDIA Reflex low latency mode is available). |
+| `MouseAndKeyboard` | A mouse or keyboard can be used. |
+| `Gamepad` | A gamepad can be used. |
+| `HighContrastTheme` | The active theme has a high contrast version. |
 
 ### EGameplayFramePacingMode
 
-Specifies how frame pacing and graphics settings are exposed for a platform.
+How the frame rate is controlled on a platform.
 
 | Value | Meaning |
 |---|---|
-| `DesktopStyle` | Manual frame rate limits, user is allowed to choose whether to lock to vsync |
-| `ConsoleStyle` | Limits handled by choosing present intervals driven by device profiles |
-| `MobileStyle` | Limits handled by a user-facing choice of frame rate from among ones allowed by device profiles |
+| `Desktop` | The player chooses the limits and vertical sync (computers). |
+| `Console` | The device profile chooses the frame rate (consoles). |
 
-### EGameplaySettingsReturnBehavior
+### EGameplayKeyBindingDevice
+
+Device whose keys are edited.
+
+| Value | Meaning |
+|---|---|
+| `KeyboardAndMouse` | Keyboard And Mouse |
+| `Gamepad` | Gamepad |
+
+### EGameplayLowLatencyMode
+
+Low latency mode of the graphics card. The names are saved by settings; don't rename them.
+
+| Value | Meaning |
+|---|---|
+| `Off` | The engine paces the frames. |
+| `On` | The driver delays the start of each frame so the input is read as late as possible. |
+| `Boost` | Like On, and the GPU keeps its clocks high; it uses more power. |
+
+### EGameplayPerformanceStatDisplayMode
+
+How a performance stat is shown to the player.
+
+| Value | Meaning |
+|---|---|
+| `Hidden` | The stat is not shown. |
+| `Text` | The value is written. |
+| `Graph` | The latest values are drawn as a line. |
+| `TextAndGraph` | The value is written and the latest values are drawn. |
+
+### EGameplayPerformanceStatUnit
+
+Unit of a performance stat.
+
+| Value | Meaning |
+|---|---|
+| `Number` | A number without unit. |
+| `FramesPerSecond` | Frames per second (60 FPS). |
+| `Milliseconds` | Milliseconds (16.7 ms). |
+| `Percentage` | Percentage from 0 to 100 (0.5%). |
+| `PacketsPerSecond` | Packets per second (30 packets/s). |
+| `Bytes` | Bytes (120 B). |
+
+### EGameplayPerformanceStat
+
+Performance stats that can be shown to the player.
+
+| Value | Meaning |
+|---|---|
+| `FrameRate` | Frames drawn per second by this computer, in FPS. |
+| `ServerFrameRate` | Frames simulated per second by the server, in FPS. Needs a Gameplay Server Stats component in the game state. |
+| `IdleTime` | Time spent waiting for vertical sync or for the frame rate limit, in milliseconds. |
+| `FrameTime` | Time between two frames, in milliseconds. |
+| `GameThreadTime` | Time spent by the game thread, in milliseconds. |
+| `RenderThreadTime` | Time spent by the render thread, in milliseconds. |
+| `RHIThreadTime` | Time spent by the RHI thread, in milliseconds. Not available on platforms without that thread. |
+| `GPUTime` | Time spent by the GPU, in milliseconds. |
+| `Ping` | Round trip to the server, in milliseconds. |
+| `IncomingPacketLoss` | Packets from the server that were lost, in percent. |
+| `OutgoingPacketLoss` | Packets to the server that were lost, in percent. |
+| `IncomingPacketRate` | Packets received from the server, per second. |
+| `OutgoingPacketRate` | Packets sent to the server, per second. |
+| `IncomingPacketSize` | Average size of the packets received from the server, in bytes. |
+| `OutgoingPacketSize` | Average size of the packets sent to the server, in bytes. |
+| `TotalLatency` | Latency from the start of the simulation to the end of the drawing on the GPU, in milliseconds. |
+| `GameLatency` | Latency from the start of the simulation to the end of the work of the graphics driver, in milliseconds. |
+| `RenderLatency` | Latency from the render queue of the system to the end of the drawing on the GPU, in milliseconds. |
+| `Custom` | A stat of your project (Gameplay Performance Stat Source), found by its name. |
+
+### EGameplaySettingPageLayout
+
+How a settings screen shows the pages.
+
+| Value | Meaning |
+|---|---|
+| `Tabs` | One page at a time, chosen in Tabs_Pages. Without tabs it shows the first page, and Show Page changes it. |
+| `AllPages` | Every page in a single list. |
+| `PageList` | A list of the pages, or cards when there is a TileView_Pages; each one opens its page and Back returns to the list. |
+
+### EGameplaySettingReturnBehavior
 
 What a settings screen does with unapplied changes when the player leaves it.
 
 | Value | Meaning |
 |---|---|
-| `ApplyChanges` | Applies and saves the changes (1.x behaviour). |
-| `PromptIfDirty` | Asks whether to apply, discard or stay on the screen. |
+| `ApplyChanges` | Applies and saves the changes. |
+| `PromptIfDirty` | Asks whether to apply them, discard them or stay. |
 | `DiscardChanges` | Discards the changes. |
 
 ### EGameplayActivatableInputMode
@@ -475,15 +756,6 @@ Results representing the outcome of a confirmation dialog.
 | `Declined` | The "no" or negative button was pressed |
 | `Cancelled` | The "ignore" or "cancel" button was pressed |
 | `Killed` | The dialog was closed or killed without specific user input |
-
-### EGameplayPushWidgetAsyncState
-
-State representing the progress of an asynchronous widget push operation.
-
-| Value | Meaning |
-|---|---|
-| `BeforePush` | Load is starting, before the widget is actually pushed to the layer |
-| `AfterPush` | Load is complete and the widget has been pushed |
 
 ### EGameplayWidgetLayerAsyncState
 
@@ -511,7 +783,7 @@ How several local players (split-screen) share the UI.
 
 | Value | Meaning |
 |---|---|
-| `Simultaneous` | Every player's layout is active at the same time (1.x behavior). |
+| `Simultaneous` | Every player's layout is active at the same time. |
 | `PrimaryOnly` | Only the primary player's layout is active; the others stay dormant. |
 | `SingleToggle` | One layout is active at a time; SetActiveLocalPlayer hands control to another player. |
 

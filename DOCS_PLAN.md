@@ -7,7 +7,7 @@ The brief and the state of this site. The steps are explained in `AGENTS.md`, se
 | Question | Answer |
 | --- | --- |
 | Site | Spike Plugins: one manual per plugin sold on Fab |
-| Plugin documented | Gameplay Common UI 2.1 |
+| Plugin documented | Gameplay Common UI 3.0 |
 | Readers | UI designers and gameplay programmers, in Blueprint and C++ |
 | Engine versions and platforms | Unreal Engine 5.7, 5.8 and 5.9. Win64, Mac, Linux |
 | Language | English |
@@ -18,9 +18,9 @@ The brief and the state of this site. The steps are explained in `AGENTS.md`, se
 | Fact | Source |
 | --- | --- |
 | Class, node, struct and enum reference | Generated from the plugin's public headers |
-| List of settings | Generated from `GameplayExampleSettingRegistry.cpp` |
+| List of settings | Generated from the definition of the example catalog, `DA_ExampleSettingCatalog` |
 | Guides | The previous manual, with every name checked against the source |
-| Captures and videos | The plugin's own examples in Unreal Engine 5.8, on a demo level |
+| Captures and videos | The plugin's own examples, on a demo level |
 
 ## 3. Adding another plugin
 
@@ -59,23 +59,26 @@ The brief and the state of this site. The steps are explained in `AGENTS.md`, se
 | `async-nodes.mdx` | Async Blueprint nodes | widgets |
 | `blueprint-nodes.mdx` | Blueprint node library | widgets |
 | `settings-overview.mdx` | The settings module | settings |
+| `custom-settings.mdx` | Add your own settings | settings |
+| `settings-building-blocks.mdx` | Conditions, effects and sources | settings |
+| `settings-storage.mdx` | Where settings are saved | settings |
 | `settings-screen.mdx` | The settings screen | settings |
-| `settings-list.mdx` | Every setting | settings |
-| `customizing-entries.mdx` | Entries and named actions | settings |
-| `custom-settings.mdx` | Adding your own settings | settings |
+| `customizing-entries.mdx` | Entries and details | settings |
 | `input-settings.mdx` | Input settings and key rebinding | settings |
 | `audio-settings.mdx` | Audio settings | settings |
 | `accessibility.mdx` | Accessibility | settings |
-| `performance-stats.mdx` | Performance stats | settings |
+| `performance-stats.mdx` | Performance and latency | settings |
+| `settings-list.mdx` | Every setting | settings |
 | `project-settings.mdx` | Project settings | reference |
 | `class-reference-core.mdx` | Core classes | reference |
 | `class-reference-subsystems.mdx` | Subsystems | reference |
 | `class-reference-widgets.mdx` | Widget classes | reference |
 | `class-reference-settings.mdx` | Settings classes | reference |
+| `class-reference-settings-widgets.mdx` | Settings widgets | reference |
 | `class-reference-types.mdx` | Structs and enums | reference |
 | `gameplay-tags.mdx` | Gameplay tags | reference |
 | `example-content.mdx` | Example content | reference |
 | `engine-versions.mdx` | Engine versions | reference |
 | `debugging.mdx` | Debugging | help |
 | `troubleshooting.mdx` | Troubleshooting | help |
-| `upgrading.mdx` | Upgrading from 1.x | help |
+| `upgrading.mdx` | Upgrading | help |

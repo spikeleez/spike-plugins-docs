@@ -9,11 +9,11 @@ still: true
 updatedAt: 2026-12-23
 ---
 
-Every subsystem of the plugin: where it lives, what it owns and what it exposes to Blueprint. Names, types and defaults come from the 2.1 headers. Deprecated members are left out.
+Every subsystem of the plugin: where it lives, what it owns and what it exposes to Blueprint. Names, types and defaults come from the 3.0 headers.
 
 ## UGameplayCommonUISubsystem
 
-Core GameInstance subsystem for managing the global UI lifecycle. This subsystem acts as the central coordinator for the UI system. It initializes the configured UI policy, manages player connection/disconnection events, and provides global accessibility to the active UI policy.
+Core GameInstance subsystem for managing the global UI lifecycle. This subsystem acts as the central coordinator for the UI system. It initializes the configured UI policy, manages player connection/disconnection events, and provides global accessibility to the active UI policy. Shown in the editor as **Gameplay Common UI Subsystem**.
 
 ```cpp no-numbers
 #include "Subsystems/GameplayCommonUISubsystem.h"   // module GameplayCommonUI
@@ -34,7 +34,7 @@ class UGameplayCommonUISubsystem : public UGameInstanceSubsystem
 
 ## UGameplayCommonLocalPlayerSubsystem
 
-Subsystem managing UI-related state for a specific local player. This subsystem handles player-specific UI logic, such as showing confirmation or error dialogs, and tracking changes to the player's pawn and player state for UI updates.
+Subsystem managing UI-related state for a specific local player. This subsystem handles player-specific UI logic, such as showing confirmation or error dialogs, and tracking changes to the player's pawn and player state for UI updates. Shown in the editor as **Gameplay Common Local Player Subsystem**.
 
 ```cpp no-numbers
 #include "Subsystems/GameplayCommonLocalPlayerSubsystem.h"   // module GameplayCommonUI
@@ -45,6 +45,7 @@ class UGameplayCommonLocalPlayerSubsystem : public ULocalPlayerSubsystem
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
+| **Is Dialog Open** |  | `bool` | Returns true while a dialog shown through this subsystem waits for its answer or closes. |
 | **Is Controller Connected** |  | `bool` | Returns false while the player has no connected gamepad (always true where disconnection is not tracked). |
 | **Is Controller Disconnect Tracked** |  | `bool` | Returns true when gamepad disconnection is tracked on this platform (ControllerDisconnectPlatformTraits). |
 | **Add Game Pause Request** | `UObject* Requester` |  | Pauses a standalone game until every requester removed its request (menus, disconnected controller...). |
@@ -60,7 +61,7 @@ class UGameplayCommonLocalPlayerSubsystem : public ULocalPlayerSubsystem
 
 ## UGameplayCommonScreenSubsystem
 
-Per-player screen overlays that live above the primary layout and survive map travel: full-screen fades (to/from a color) and a reference-counted busy indicator.
+Per-player screen overlays that live above the primary layout and survive map travel: full-screen fades (to/from a color) and a reference-counted busy indicator. Shown in the editor as **Gameplay Common Screen Subsystem**.
 
 ```cpp no-numbers
 #include "Subsystems/GameplayCommonScreenSubsystem.h"   // module GameplayCommonUI
@@ -81,7 +82,7 @@ class UGameplayCommonScreenSubsystem : public ULocalPlayerSubsystem
 
 ## UGameplayCommonNotificationSubsystem
 
-Per-player notification (toast) queue: channels, priorities, dedupe, max visible per host, pause and history. Notifications are displayed by UGameplayNotificationHost widgets placed in the UI, which register themselves.
+Per-player notification (toast) queue: channels, priorities, dedupe, max visible per host, pause and history. Notifications are displayed by UGameplayNotificationHost widgets placed in the UI, which register themselves. Shown in the editor as **Gameplay Common Notification Subsystem**.
 
 ```cpp no-numbers
 #include "Subsystems/GameplayCommonNotificationSubsystem.h"   // module GameplayCommonUI
@@ -118,7 +119,7 @@ class UGameplayCommonNotificationSubsystem : public ULocalPlayerSubsystem
 
 ## UGameplayCommonThemeSubsystem
 
-Owns the active UI theme of the game (DefaultTheme at startup, HighContrastTheme while high contrast is on).
+Owns the active UI theme of the game (DefaultTheme at startup, HighContrastTheme while high contrast is on). Shown in the editor as **Gameplay Common Theme Subsystem**.
 
 ```cpp no-numbers
 #include "Subsystems/GameplayCommonThemeSubsystem.h"   // module GameplayCommonUI
@@ -143,7 +144,7 @@ class UGameplayCommonThemeSubsystem : public UGameInstanceSubsystem
 
 ## UGameplayCommonExtensionSubsystem
 
-Subsystem for managing dynamic UI extensions. This subsystem allows widgets or other systems to register "Extension Points" identified by Gameplay Tags. Other parts of the game can then "extend" these points by providing widgets or data. For example: A HUD might register an extension point "HUD.BottomLeft". A gameplay ability system might then register a "CooldownWidget" to that point without the HUD having to know anything about the ability system.
+Subsystem for managing dynamic UI extensions. This subsystem allows widgets or other systems to register "Extension Points" identified by Gameplay Tags. Other parts of the game can then "extend" these points by providing widgets or data. For example: A HUD might register an extension point "HUD.BottomLeft". A gameplay ability system might then register a "CooldownWidget" to that point without the HUD having to know anything about the ability system. Shown in the editor as **Gameplay Common Extension Subsystem**.
 
 ```cpp no-numbers
 #include "Subsystems/GameplayCommonExtensionSubsystem.h"   // module GameplayCommonUI
@@ -154,11 +155,11 @@ class UGameplayCommonExtensionSubsystem : public UWorldSubsystem
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
-| **Unregister Extension** | `const FGameplayUIExtensionHandle& ExtensionHandle` |  | Unregisters a previously registered extension |
 | **Unregister Extension Point** | `const FGameplayUIExtensionPointHandle& ExtensionPointHandle` |  | Unregisters a previously registered extension point |
-| **Register Extension Point** | `FGameplayTag ExtensionPointTag, EGameplayUIExtensionPointMatch ExtensionPointTagMatchType, const TArray<UClass*>& AllowedDataClasses, FGameplayExtendUIExtensionPointDynamicSignature ExtensionCallback` | `FGameplayUIExtensionPointHandle` | Blueprint: Registers a new extension point |
-| **Register Extension Point (For Context)** | `FGameplayTag ExtensionPointTag, UObject* ContextObject, EGameplayUIExtensionPointMatch ExtensionPointTagMatchType, const TArray<UClass*>& AllowedDataClasses, FGameplayExtendUIExtensionPointDynamicSignature ExtensionCallback` | `FGameplayUIExtensionPointHandle` | Blueprint: Registers an extension point that only receives extensions registered for the given context object. |
-| **Register Extension (Widget)** | `FGameplayTag ExtensionPointTag, TSubclassOf<UUserWidget> WidgetClass, int32 Priority` | `FGameplayUIExtensionHandle` | Blueprint: Registers a widget class as an extension to a point |
+| **Register Extension Point** | `FGameplayTag ExtensionPointTag, EGameplayUIExtensionPointMatch ExtensionPointTagMatchType, const TArray<UClass*>& AllowedDataClasses, FGameplayExtendUIExtensionPointDynamicSignature ExtensionCallback` | `FGameplayUIExtensionPointHandle` | Registers a new extension point |
+| **Register Extension Point (For Context)** | `FGameplayTag ExtensionPointTag, UObject* ContextObject, EGameplayUIExtensionPointMatch ExtensionPointTagMatchType, const TArray<UClass*>& AllowedDataClasses, FGameplayExtendUIExtensionPointDynamicSignature ExtensionCallback` | `FGameplayUIExtensionPointHandle` | Registers an extension point that only receives extensions registered for the given context object. |
+| **Unregister Extension** | `const FGameplayUIExtensionHandle& ExtensionHandle` |  | Unregisters a previously registered extension |
+| **Register Extension (Widget)** | `FGameplayTag ExtensionPointTag, TSubclassOf<UUserWidget> WidgetClass, int32 Priority` | `FGameplayUIExtensionHandle` | Registers a widget class as an extension to a point |
 | **Register Extension (Widget For Context)** | `FGameplayTag ExtensionPointTag, TSubclassOf<UUserWidget> WidgetClass, UObject* ContextObject, int32 Priority` | `FGameplayUIExtensionHandle` | Registers a widget class for a specific context (e.g. a local player), so only points registered for that context receive it. |
 | **Register Extension (Data)** | `FGameplayTag ExtensionPointTag, UObject* Data, int32 Priority` | `FGameplayUIExtensionHandle` | Registers the extension as data for any extension point that can make use of it. |
 | **Register Extension (Data For Context)** | `FGameplayTag ExtensionPointTag, UObject* ContextObject, UObject* Data, int32 Priority` | `FGameplayUIExtensionHandle` | Registers the extension as data for a specific context object. |
@@ -183,41 +184,71 @@ class UGameplayCommonExtensionLibrary : public UBlueprintFunctionLibrary
 
 ## UGameplaySubtitlesSubsystem
 
-Subsystem for managing global subtitle display settings. This subsystem maintains the current formatting and display preferences for subtitles (size, color, background, etc.) across the game instance. It broadcasts events when these settings change so that subtitle widgets can update accordingly.
+Subsystem for managing global subtitle display settings. This subsystem maintains the current formatting and display preferences for subtitles (size, color, background, etc.) across the game instance. It broadcasts events when these settings change so that subtitle widgets can update accordingly. Shown in the editor as **Gameplay Subtitles Subsystem**.
 
 ```cpp no-numbers
 #include "Subsystems/GameplaySubtitlesSubsystem.h"   // module GameplayCommonUI
 class UGameplaySubtitlesSubsystem : public UGameInstanceSubsystem
 ```
 
-## UGameplaySettingsLocalPlayerSubsystem
+## UGameplaySettingsSubsystem
 
-Per-player access point to the local (machine) and shared (save game) settings, and the audio device swapping they drive.
+Owns the settings of a local player: builds the registry when the player is created, loads and saves the values.
 
 ```cpp no-numbers
-#include "Subsystems/GameplaySettingsLocalPlayerSubsystem.h"   // module GameplayCommonSettings
-class UGameplaySettingsLocalPlayerSubsystem : public ULocalPlayerSubsystem
+#include "Subsystems/GameplaySettingsSubsystem.h"   // module GameplayCommonSettings
+class UGameplaySettingsSubsystem : public ULocalPlayerSubsystem
 ```
 
 **Blueprint functions**
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
-| **Get Shared Settings** |  | `UGameplaySettingsShared*` | Returns this player's shared settings, loading them synchronously if the async load has not finished yet. |
-| **Get Local Settings** |  | `UGameplaySettingsLocal*` | Returns the global local settings (UGameUserSettings) object. |
+| **Get Registry** |  | `UGameplaySettingRegistry*` | Returns the settings of the player. |
+| **Get Profile Settings** |  | `UGameplayProfileSettings*` | Returns the profile of the player (null while it is loading in the background). |
+| **Refresh Profile** | `bool bForceReload` |  | Loads the profile again when the account changed; call it after your own sign-in. |
+| **Get Profile Slot Name** |  | `FString` | Returns the name of the save slot in use. |
+| **Get Audio Settings Handler** |  | `UGameplayAudioSettingsHandler*` | Returns the object that sends the volumes to the audio of the project. |
 
-## UGameplayPerformanceStatSubsystem
+**Event dispatchers**
 
-Subsystem that provides access to performance stats for display purposes. UGameplayPerformanceStatSubsystem is a game instance subsystem that tracks and caches performance statistics such as FPS, frame time, and other metrics. This subsystem integrates with the engine's performance charting system and provides a Blueprint-accessible interface for querying performance data. Use this subsystem to display performance metrics in your UI, create performance graphs, or implement dynamic quality adjustments based on current performance.
+| Event | Parameters | Description |
+|---|---|---|
+| `OnProfileLoaded` | `UGameplayProfileSettings* Profile` | Fired after a profile was loaded and its values were applied. |
+
+## UGameplayPerformanceSubsystem
+
+Measures the performance stats and remembers how the player wants to see them. A stat is only sampled while somebody requests it (the widgets of the plugin do it by themselves), and it becomes unavailable when it can't be measured: network stats without a server, latency without a module that measures it... Every function works with the stats of the plugin and with the ones of your project: use Custom and the name of the source. Shown in the editor as **Gameplay Performance Subsystem**.
 
 ```cpp no-numbers
-#include "Subsystems/GameplayPerformanceStatSubsystem.h"   // module GameplayCommonSettings
-class UGameplayPerformanceStatSubsystem : public UGameInstanceSubsystem
+#include "Performance/GameplayPerformanceSubsystem.h"   // module GameplayCommonSettings
+class UGameplayPerformanceSubsystem : public UGameInstanceSubsystem
 ```
 
 **Blueprint functions**
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
-| **Get Cached Stat** | `EGameplayDisplayablePerformanceStat Stat` | `double` | Gets the most recent cached value for a performance stat |
+| **Set Stat Display Mode** | `EGameplayPerformanceStat Stat, EGameplayPerformanceStatDisplayMode DisplayMode, FName CustomStatName` |  | Changes how a stat is shown. The settings of the player call it; the containers of stat widgets follow it. |
+| **Get Stat Display Mode** | `EGameplayPerformanceStat Stat, FName CustomStatName` | `EGameplayPerformanceStatDisplayMode` | Returns how a stat is shown (Hidden until it is changed). |
+| **Get Stat Value** | `EGameplayPerformanceStat Stat, double& OutValue, FName CustomStatName` | `bool` | Returns the latest value of a stat, in its unit; false when it is not available. A stat nobody requested is measured now. |
+| **Get Stat Average** | `EGameplayPerformanceStat Stat, double& OutAverage, int32 NumNewestSamples, FName CustomStatName` | `bool` | Returns the average of the newest samples of a requested stat (0 uses the whole history); false when it is not available. |
+| **Get Stat Range** | `EGameplayPerformanceStat Stat, double& OutMin, double& OutMax, FName CustomStatName` | `bool` | Returns the lowest and the highest values in the history of a requested stat; false when it is not available. |
+| **Get Stat Samples** | `EGameplayPerformanceStat Stat, TArray<double>& OutSamples, FName CustomStatName` |  | Returns the history of a requested stat, from the oldest to the newest value; empty when it is not available. |
+| **Get Stat Value Text** | `EGameplayPerformanceStat Stat, FName CustomStatName` | `FText` | Returns the localized text of the latest value: "60 FPS", "16.7 ms", "0.5%", or "--" when it is not available. |
+| **Get Stat Display Name** | `EGameplayPerformanceStat Stat, FName CustomStatName` | `FText` | Returns the localized name of a stat. |
+| **Get Stat Unit** | `EGameplayPerformanceStat Stat, FName CustomStatName` | `EGameplayPerformanceStatUnit` | Returns the unit of the values of a stat. |
+| **Format Stat Value** | `double Value, EGameplayPerformanceStatUnit Unit` | `FText` | Writes a value with its unit: "60 FPS", "16.7 ms", "0.5%". |
+| **Get Unavailable Stat Text** |  | `FText` | Returns the text used when a stat is not available. |
+| **Request Stat** | `EGameplayPerformanceStat Stat, FName CustomStatName` |  | Samples a stat every frame until Release Stat is called as many times. The stat widgets of the plugin do it by themselves. |
+| **Release Stat** | `EGameplayPerformanceStat Stat, FName CustomStatName` |  | Undoes one Request Stat. The history is forgotten when nobody else needs the stat. |
+| **Register Stat Source** | `UGameplayPerformanceStatSource* Source` |  | Adds a stat of your project; it replaces the source with the same name. The source is kept alive until it is unregistered. |
+| **Unregister Stat Source** | `UGameplayPerformanceStatSource* Source` |  | Removes a stat of your project. Whoever shows it sees it as not available. |
+| **Find Stat Source** | `FName CustomStatName` | `UGameplayPerformanceStatSource*` | Returns the source of a custom stat (null when it is not registered). |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnStatDisplayModeChanged` | `EGameplayPerformanceStat Stat, EGameplayPerformanceStatDisplayMode DisplayMode, FName CustomStatName` | Fired when a stat is shown in another way. |
 

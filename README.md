@@ -6,7 +6,7 @@ Documentation of the Unreal Engine plugins published on Fab by Spike Plugins.
 
 | Plugin | Manual | Version | Engines |
 | --- | --- | --- | --- |
-| Gameplay Common UI | [Open](https://spikeleez.github.io/spike-plugins-docs/docs/gameplay-common-ui/overview) | 2.1 | 5.7, 5.8, 5.9 |
+| Gameplay Common UI | [Open](https://spikeleez.github.io/spike-plugins-docs/docs/gameplay-common-ui/overview) | 3.0 | 5.7, 5.8, 5.9 |
 
 Questions and bug reports: [Discord](https://discord.gg/uwDHqK89ew) or the issues of this repository.
 

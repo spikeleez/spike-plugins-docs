@@ -13,19 +13,20 @@ entirely yours.
 | Widget | What it does | Binds | Key settings |
 |---|---|---|---|
 | **Gameplay Menu Screen** | Base for menus: title, back button, blur, optional pause. | `Text_Title`, `Button_Back`, `BackgroundBlur` (all optional) | Title, Pause Game While Active, Show Back Button, Background Blur Strength |
-| **Gameplay Game Layout** | In-game root screen: opens the escape menu on `UI.Action.Escape`, presents the controller disconnected screen. | — | Escape Menu Class, Controller Disconnected Screen |
+| **Gameplay Game Layout** | In-game root screen: opens the escape menu on `UI.Action.Escape`. | — | Escape Menu Class |
 | **Gameplay Splash Screen** | Logo sequence with fades and skipping. | `Image_Logo`, `Panel_Content` | Entries (image or widget, hold/fade times, skippable), Auto Play, Input Skips Sequence, Close When Finished; event *On Sequence Finished* |
 | **Gameplay Credits Screen** | Data-driven auto-scrolling credits; hold any key to speed up. | `ScrollBox_Credits` (required) | Lines (Header, Entry, Image, Spacer), Line Widget Class, Scroll Speed, Fast Forward Multiplier, delays; event *On Credits Finished* |
 | Gameplay Credits Line Widget | One credits line. | `Text_Primary`, `Text_Secondary`, `Image_Line` | event *On Line Setup* |
 | **Gameplay Confirmation Dialog** / **Text Input Dialog** | See [Dialogs](/docs/gameplay-common-ui/dialogs). | see Dialogs | |
 | **Gameplay Controller Disconnected Screen** | See [Game Pause and Controller Disconnection](/docs/gameplay-common-ui/pause-and-controller). | | |
 | **Gameplay Video Player Widget** | Full-screen video with play/pause and scrubbing. | `VideoDisplay` (required), `VideoSlider`, `PlayPauseButton` | Auto Play, Looping; *Set Media Source* (safe right after pushing, before the widget is constructed), *Play/Pause Video*, *On Video Player Media Ended Event* |
-| **Gameplay Setting Screen** | The settings screen. See [The Settings Screen](/docs/gameplay-common-ui/settings-screen). | | |
+| **Gameplay Setting Screen** | The settings screen, with six layouts to start from. See [The settings screen](/docs/gameplay-common-ui/settings-screen). | | |
+| **Gameplay Setting Wizard Screen** | Settings one by one, for the first time the game starts. See [First run](/docs/gameplay-common-ui/settings-screen#first-run). | | |
 
 ## Tips
 
 * **Menu screens:** derive your pause/main menus from **Gameplay Menu Screen** to get the back button, the blur and the
   reference-counted pause for free.
-* **In-game root:** push a **Gameplay Game Layout** on `Layer.Game` to get the escape menu and controller
-  disconnection handling without extra code.
+* **In-game root:** push a **Gameplay Game Layout** on `Layer.Game` to get the escape menu without extra code. The controller
+  disconnected screen is chosen in the [project settings](/docs/gameplay-common-ui/pause-and-controller#automatic-screen).
 * **Credits:** headers, entries, images and spacers are all data — no layout work per line.

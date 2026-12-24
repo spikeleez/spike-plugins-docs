@@ -11,20 +11,26 @@ import Callout from '@components/docs/Callout.astro';
 import StepItem from '@components/docs/StepItem.astro';
 import Steps from '@components/docs/Steps.astro';
 
-The plugin works out of the box: with the default settings, every local player gets the example primary layout and
-you can push widgets to its layers immediately.
+With the default settings every local player gets the example primary layout, and you can push widgets to its layers immediately.
 
 <Steps>
+<StepItem title="Set up the project">
+
+The first time you open a project with the plugin, a window lists the project settings it needs. Press **Set up my project**, and
+**Restart now** if it asks for it. If the window is closed, open it in *Tools → Gameplay Common UI → **Project Setup***. See
+[what it changes](/docs/gameplay-common-ui/installation#what-it-changes).
+
+</StepItem>
 <StepItem title="Play">
 
-On startup, the UI subsystem creates the UI policy, and the policy creates `ExamplePrimaryLayout` for every local
-player. Nothing is visible yet because the layers are empty.
+On startup, the UI subsystem creates the UI policy, and the policy creates `WBP_PrimaryLayout` for every local player. Nothing is
+visible yet because the layers are empty.
 
 </StepItem>
 <StepItem title="Create a screen">
 
-Create a Widget Blueprint whose parent is **Gameplay Activatable Widget** (or one of the ready-made screens such as
-**Gameplay Menu Screen**).
+*Content Browser → Add → Gameplay Common UI → Widgets → **Activatable Widget***. For a menu with a title, a back button and a
+blurred background, create a Widget Blueprint from **Gameplay Menu Screen** instead.
 
 * In *Class Defaults*, set its **Input Mode** (Menu, Game or Game & Menu).
 * Override **Get Desired Focus Target** so gamepads have something to focus.
@@ -45,9 +51,9 @@ Call **Request Close** on the widget (or press Back): it plays its outro transit
 </StepItem>
 <StepItem title="Customize">
 
-* Duplicate `ExamplePrimaryLayout` or create your own — see [Primary Layout and Layers](/docs/gameplay-common-ui/primary-layout).
+* Duplicate `WBP_PrimaryLayout` or create your own — see [Primary Layout and Layers](/docs/gameplay-common-ui/primary-layout).
 * Create your own **UI Policy** Blueprint — see [The UI Policy](/docs/gameplay-common-ui/ui-policy).
-* Select it in *Project Settings → Game → Gameplay Common UI Settings → **Gameplay Gameplay Common UI Policy Class***.
+* Select it in *Project Settings → Game → Gameplay Common UI Settings → **Gameplay Common UI Policy Class***.
 
 </StepItem>
 </Steps>
@@ -83,6 +89,11 @@ void AMyPlayerController::OpenPauseMenu()
 ```
 
 See [Pushing, Popping and Querying Widgets](/docs/gameplay-common-ui/pushing-widgets) for every option.
+
+## Next: a settings menu
+
+The graph above already opens a complete one. [Add your own settings](/docs/gameplay-common-ui/custom-settings) to it, or
+[choose another layout](/docs/gameplay-common-ui/settings-screen).
 
 ## See everything running
 

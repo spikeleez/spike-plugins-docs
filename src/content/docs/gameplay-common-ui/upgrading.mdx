@@ -1,49 +1,167 @@
 ---
-title: 'Upgrading from 1.x'
-description: 'Moving a project from Gameplay Common UI 1.x to 2.x.'
+title: 'Upgrading'
+description: 'Moving a project from 2.x to 3.0: what has to be recreated, what changes its name and what works by itself. Older versions below.'
 manual: gameplay-common-ui
 section: help
 order: 3
 updatedAt: 2026-12-23
 ---
-2.0 is **source compatible** with 1.x except for one breaking change: **the audio pipeline was removed**. Deprecated
-APIs keep working and can be replaced when convenient.
+import Callout from '@components/docs/Callout.astro';
 
-## Steps
+## From 2.x to 3.0
 
-1. **Audio assets.** If you relied on the plugin's control buses, sound classes or submixes, copy what you need from
-   the 1.x plugin into your project **before updating**, then point your sounds at your copies.
-2. **Audio Modulation.** If your project uses control buses, bus mixes or parameter patches, enable **Audio
-   Modulation** in your `.uproject` (1.x enabled it for you).
-3. **Volumes.** To drive Music/SFX/Dialogue/Voice volumes:
-   * create a Blueprint (or C++) subclass of **Gameplay Audio Settings Handler** and implement **Apply Volume**;
-   * select it in *Gameplay Common Settings → Audio*.
-   * The Overall volume works without setup.
-4. **Remove `Get Global Sound For Tag`** from your widgets (the example `ExampleScalarSettingsEntry` used it).
-5. **Input settings.** Add the new input modifiers to your look/move input actions so sensitivity, dead zone and
-   inversion take effect — see [Input Settings and Key Rebinding](/docs/gameplay-common-ui/input-settings).
-6. **Optional pieces**, enabled in your own assets:
-   * *Confirm Risky Changes* and *Return Behavior* on your settings screen;
-   * *Named Action Widgets* on your settings panel;
-   * *Default/High Contrast Theme* and *Controller Disconnected Screen Class* in Project Settings.
+3.0 rebuilds the settings module, and that part is **breaking**. The rest of the plugin (layers, screens, transitions, dialogs,
+notifications, themes) keeps its nodes and classes; what was renamed is found through redirects.
 
-## C++ change to check
+<Callout variant="danger" title="Make a backup or a branch first">
 
-`UGameplaySettingValueKeyboard::ChangeBinding` and `GetKeyTextFromSlot` now take the setting's own slot (0 = primary,
-1 = secondary, counted **per device type**) instead of the raw Enhanced Input slot.
+Your settings have to be recreated, and the saved settings of your players start over. If your game is already released and players
+would miss their options, stay on 2.x until you can plan it.
 
-## Deprecated APIs
+</Callout>
 
-| Deprecated | Use instead |
+### What does not carry over
+
+| What | What to do |
 |---|---|
+| **Settings registries**, settings, data sources and edit conditions written in C++ | Recreate them in a [catalog](/docs/gameplay-common-ui/custom-settings), or in C++ with the builder. The 2.x classes are gone. |
+| **Saved settings of your players** | Nothing reads the old files. Everybody starts from the defaults, once. |
+| **Your subclass of Gameplay Settings Local or Shared** | Most of its values become settings of the catalog. For data that is not a setting, subclass [Gameplay Profile Settings](/docs/gameplay-common-ui/settings-storage#save-your-own-data-with-the-profile). |
+| **Your copy of the example settings screen** | Its graph uses nodes that no longer exist. Create a new one from a [layout](/docs/gameplay-common-ui/settings-screen#get-your-own) and move your style to it. |
+| The page **Gameplay Common Settings** of the project settings | Its class has another name, so what 2.x wrote there is not read. Choose your *Audio Settings Handler Class*, frame rate limits and platform settings again. |
+
+### Steps
+
+1. **Update the plugin and open the project.** Accept the [setup window](/docs/gameplay-common-ui/installation#2-set-up-the-project).
+   C++ projects have to compile first: see [C++ names](#c-names).
+2. **Recreate your settings.** Start from the example catalog and
+   [add yours](/docs/gameplay-common-ui/custom-settings#start-from-the-example-catalog).
+3. **Audio settings handler.** *Apply Volume* now receives the channel as a gameplay tag (`GameplayCommonSettings.Audio.Music`)
+   instead of an enum. *Apply HDR Audio Mode* is now *Apply HDR Audio*. Select your class again in the project settings.
+4. **Input modifiers.** Replace `MouseSensitivityX` and `MouseSensitivityY` with `MouseSensitivityYaw` and `MouseSensitivityPitch`.
+5. **Menu keys.** Remove `UserInterfaceMappingContext` (now `IMC_UserInterface`) from the default mapping contexts of Enhanced Input,
+   and from any graph that adds it. Open menus [turn their keys on](/docs/gameplay-common-ui/activatable-widgets#keys-in-menus) by
+   themselves.
+6. **Custom entries and detail widgets.** They keep their parent classes. Rename the widgets the compiler asks for: the names are in
+   [Entries and details](/docs/gameplay-common-ui/customizing-entries#make-your-own-entry).
+7. **Performance stats.** `ExamplePerfStatGraphPanel` is gone. Use the native **Performance Stat Graph** widget, named
+   `PerfStatGraph`.
+8. **Controller disconnected screen.** A Game Layout no longer has its own. Choose it in *Project Settings → Gameplay Common UI
+   Settings → **Controller Disconnected Screen Class***.
+9. **Split screen.** If your project has its own player input class, make it a child of `GameplayPlayerInput`, so each player keeps
+   their own keys.
+10. **Compile every Blueprint** and look for errors. Nodes that were removed are listed below.
+
+### What behaves differently
+
+* **Dialogs** are always shown one at a time, in the order they were asked for. In 2.x they could be stacked, unless *Queue
+  Confirmation Dialogs* was on. That option is gone.
+* **Dialog results.** A dialog destroyed by a map change answers *Killed*. Before, it gave no answer.
+* **Disable Arrow Keys Navigation** is off by default and only affects the keyboard. Before, it was on and also turned the directional
+  pad off.
+* **Back in menus** works even if your game uses the same gamepad button: the menu keys win while a menu is open.
+* **Push Activatable Widget** has an *On Failed* output.
+* **The settings screen** has no *Registry Class* or *Confirm Risky Changes* anymore. The registry comes from the project settings, the
+  tabs from the pages, and the confirmation is always on.
+
+### Blueprint nodes that changed
+
+| 2.x | 3.0 |
+|---|---|
+| Get Local Settings, Get Settings Shared and their getters | **Get Setting Bool / Float / Integer / String**. For the frame rate limits and the display, **Get Gameplay Machine Settings** |
+| Navigate To Setting | **Show Page**, or **Select Setting** to focus one |
+| Has Any Setting Dirty, *Handle Setting Dirty State Changed* | **Has Unapplied Changes**, *On Unapplied Changes* |
+| Reset Visible To Default, Reset All To Default | **Reset Page To Defaults**, **Reset All To Defaults** |
+| Named Action Widgets (settings panel) | **Widget To Open**, in the button setting |
+| Set Perf Stat Display State, Get Cached Stat | **Set Stat Display Mode**, **Get Stat Value** (Gameplay Performance Subsystem) |
+| Has Platform Trait | **Is Platform Capability Supported** |
+
+Renamed events and functions of the widgets are redirected.
+
+### C++ names
+
+Redirects don't help C++ code. The most common names:
+
+| 2.x | 3.0 |
+|---|---|
+| `UGameplaySettingsLocal`, `UGameplaySettingsShared` | `UGameplayMachineSettings`, `UGameplayProfileSettings` |
+| `UGameplaySettingsLocalPlayerSubsystem` | `UGameplaySettingsSubsystem` |
+| `UGameplayCommonSettingsLibrary`, `UGameplayCommonSettingsGeneral` | `UGameplaySettingsLibrary`, `UGameplaySettingsDeveloperSettings` |
+| `UGameplayExampleSettingRegistry` | `DA_ExampleSettingCatalog` (an asset). The class with that name is now a C++ example in the Extras module |
+| `UGameplaySettingCollection`, `...CollectionPage` | `UGameplaySettingGroup`, `UGameplaySettingPage` |
+| `UGameplaySettingValueScalarDynamic` | `UGameplaySettingSlider` |
+| `UGameplaySettingValueDiscreteDynamic_Bool` / the other `..._Number`, `_Enum`, `_Color`, `_Vector2D` | `UGameplaySettingToggle` / `UGameplaySettingChoice` |
+| `UGameplaySettingValueKeyboard` | `UGameplaySettingKeyBinding` |
+| `BIND_SHARED_SETTING_FUNCTION` and the other macros | *Storage*, or `UGameplaySettingBinding_Property` |
+| `AddEditCondition`, `FGameplaySettingWhen...` | `Condition(...)` or `When(...)` in the builder |
+| `SetDevName`, `GetDevName` | `SetSettingName`, `GetSettingName` |
+| `UGameplaySettingListEntryBase`, `..._SettingDiscrete`, `..._SettingScalar`, `..._SettingAction`, `..._SettingNavigation`, `..._KeyboardInput` | `UGameplaySettingListEntry`, `..._Choice`, `..._Slider`, `..._Action`, `..._Page`, `..._KeyBinding` |
+| `UGameplayPerformanceStatSubsystem`, `UGameplayPerfStatWidgetBase`, `UGameplayPerfStatContainerBase` | `UGameplayPerformanceSubsystem`, `UGameplayPerformanceStatWidget`, `UGameplayPerformanceStatContainer` |
+| `UGameplayCommonUIPolicy::GetPrimaryLayoutClass` | `ResolvePrimaryLayoutClass` |
+| `UGameplayCommonUIPolicy::NotifyPawnChanged` | `OnLocalPlayerPawnSet` of `UGameplayCommonLocalPlayerSubsystem` |
 | `UGameplayPrimaryLayout::GetWidgetStackLayer` | `GetLayerStackContainer` |
-| `UGameplayVideoPlayerWidget::StopVideo` (it always paused) | `PauseVideo` |
-| `UGameplayCommonUISettings::RegisteredActivatableWidgets_Legacy` | `RegisteredActivatableWidgets` / `FindRegisteredWidget` (the legacy map is still read) |
-| `UGameplayCommonUISettings::bDisableTabNaviation` | `bDisableTabNavigation` (migrated automatically) |
-| Button functions/properties renamed in 1.x builds (`SetButtonDisplayText`, `ButtonTitle`, ...) | Redirected to `SetButtonText`, `ButtonText`, `ButtonTooltipText` (no action needed) |
+| `UGameplayVideoPlayerWidget::StopVideo` | `PauseVideo` |
+| `BP_On...` events of the widgets | `K2_On...` |
+
+The headers moved to folders by subject: `Core`, `Conditions`, `Options`, `Effects`, `Bindings`, `Native`, `Storage`,
+`Performance`, `Input`, `Audio`, `Utilities` and `Widgets`. The [class reference](/docs/gameplay-common-ui/class-reference-settings) has
+the include of each class.
+
+### Example assets with a new name
+
+Every example asset has a prefix now: `ExampleButton` is `WBP_Button`, `ExampleSettingsScreen` is `WBP_SettingsScreen_TopTabs`,
+`BackAction` is `IA_UI_Back`. Your Blueprints and config files keep finding them. Only paths written as **text** in your own code
+need a change.
+
+| Before | Now |
+|---|---|
+| `/GameplayCommonUI/ExamplePrimaryLayout` | `Layouts/WBP_PrimaryLayout` |
+| `Components/Buttons/ExampleButton`, `...BoundAction`, `...Tab`, `...WithIcon` | `Components/Buttons/WBP_Button`, `..._BoundAction`, `..._Tab`, `..._Icon` |
+| `Components/Dialogs/ExampleDialogDefaultScreen`, `...ErrorScreen`, `...TextInputScreen` | `Components/Dialogs/WBP_Dialog_Confirmation`, `..._Error`, `..._TextInput` |
+| `Components/Navigation/ExampleBoundActionBar`, `ExampleTabHorizontal` | `Components/Navigation/WBP_BoundActionBar`, `WBP_TabList_Horizontal` |
+| `Components/Settings`, `Components/Panels/Settings`, settings screens in `Screens` | `Settings/` |
+| `Components/Settings/ExampleRegistrySettingsVisual` | `Settings/DA_SettingVisuals` |
+| `Components/Panels/Performance` | `Performance/` |
+| `Art/Platform/ExampleCommonInputData` | `Input/BP_CommonInputData` |
+| `Input/UserInterfaceMappingContext` | `Input/IMC_UserInterface` |
+| Rich text tables `ExampleCommonRichTextData`, `ExampleRichTextIconData`, `ExampleRichTextSettingDescription` | `Styles/RichText/DT_RichText_...` |
+
+If you copied an asset into your project, your copy doesn't change.
+
+### Removed APIs of 1.x
+
+3.0 has no deprecated API left. If your project still used something marked as deprecated in 2.x, change it before you update:
+*Registered Activatable Widgets (Legacy)* in the project settings has to be copied to **Registered Activatable Widgets**, because 3.0
+doesn't read it.
 
 ## From 2.0 to 2.1
 
 2.1 has no breaking API changes. One example asset was removed: the **DIN** font (`Art/Fonts/Din`). If one of your
 widgets or text styles uses `Font_Din`, point it to `Font_Poppins` or to a font you have a license for before you
 update.
+
+## From 1.x to 2.0
+
+Coming from 1.x, do these steps as well as the ones for 3.0 above.
+
+2.0 is **source compatible** with 1.x except for one breaking change: **the audio pipeline was removed**.
+
+1. **Audio assets.** If you relied on the plugin's control buses, sound classes or submixes, copy what you need from
+   the 1.x plugin into your project **before updating**, then point your sounds at your copies.
+2. **Audio Modulation.** If your project uses control buses, bus mixes or parameter patches, enable **Audio
+   Modulation** in your `.uproject` (1.x enabled it for you).
+3. **Volumes.** To drive Music/SFX/Dialogue/Voice volumes, create a subclass of **Gameplay Audio Settings Handler**, implement
+   **Apply Volume** and select it in *Gameplay Common Settings → Audio*. The Overall volume works without setup.
+4. **Remove `Get Global Sound For Tag`** from your widgets (the example `ExampleScalarSettingsEntry` used it).
+5. **Input settings.** Add the input modifiers to your look/move input actions so sensitivity, dead zone and
+   inversion take effect. See [Input settings and key rebinding](/docs/gameplay-common-ui/input-settings).
+
+These names were deprecated in 2.0 and removed in 3.0:
+
+| 1.x | Use instead |
+|---|---|
+| `UGameplayPrimaryLayout::GetWidgetStackLayer` | `GetLayerStackContainer` |
+| `UGameplayVideoPlayerWidget::StopVideo` (it always paused) | `PauseVideo` |
+| `UGameplayCommonUISettings::RegisteredActivatableWidgets_Legacy` | `RegisteredActivatableWidgets` / `FindRegisteredWidget` |
+| `UGameplayCommonUISettings::bDisableTabNaviation` | `bDisableTabNavigation` |
+| Button functions and properties (`SetButtonDisplayText`, `ButtonTitle`, ...) | `SetButtonText`, `ButtonText`, `ButtonTooltipText` (Blueprints are redirected) |

@@ -3,45 +3,73 @@ title: 'Input settings and key rebinding'
 description: 'Make sensitivity, dead zones and inversion work, and let players rebind keys.'
 manual: gameplay-common-ui
 section: settings
-order: 6
+order: 7
 updatedAt: 2026-12-23
 ---
 import Callout from '@components/docs/Callout.astro';
-import MediaGallery from '@components/media/MediaGallery';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
 
-## Input modifiers
+## Sensitivity, dead zones and inversion
 
-Sensitivity, dead zones and inversion only take effect if your Input Actions use the plugin's modifiers. Add them in
-your Input Mapping Context (or on the Input Action) for your **look/move** actions:
+These options only work if your Input Actions use the modifiers of the plugin. Add them in your Input Mapping Context, on the
+mappings of your **look** and **move** actions:
 
-| Modifier | Settings |
+| Modifier | Settings it reads |
 |---|---|
-| **Setting Based Scalar (Gameplay Common Settings)** | X/Y/Z Axis Scalar Setting Name — the name of a float/double property of the shared settings, e.g. `MouseSensitivityX`, `MouseSensitivityY`, `GamepadLookSensitivity`; min/max clamp. |
-| **Settings Driven Dead Zone (Gameplay Common Settings)** | Dead Zone Stick (Move or Look stick), Type (axial/radial), Upper Threshold. |
-| **Settings Driven Aim Inversion (Gameplay Common Settings)** | Applies *Invert Vertical/Horizontal Axis*. |
+| **Setting Based Scalar (Gameplay Common Settings)** | One setting per axis. By default `MouseSensitivityYaw` for X and `MouseSensitivityPitch` for Y. For the gamepad, use `GamepadLookSensitivity` in both. |
+| **Settings Driven Dead Zone (Gameplay Common Settings)** | `MoveStickDeadZone` or `LookStickDeadZone`, chosen with *Dead Zone Stick*. Use it instead of the Dead Zone modifier of the engine. |
+| **Settings Driven Aim Inversion (Gameplay Common Settings)** | `InvertHorizontalAxis` for X and `InvertVerticalAxis` for Y. For the gamepad, use `GamepadInvertHorizontalAxis` and `GamepadInvertVerticalAxis`. |
+
+Every name is a drop-down with the settings of your catalogs, so a modifier can read any setting you create. An empty name leaves
+the axis as it is.
 
 <Callout variant="warning">
 
-If the sensitivity/inversion/dead zone options "do nothing", these modifiers are missing from your input actions.
+If the sensitivity, inversion or dead zone options "do nothing", these modifiers are missing from your input actions.
 
 </Callout>
 
 ## Key rebinding
 
-1. Mark the keys in your Input Mapping Contexts as **player mappable** (Enhanced Input user settings).
-2. The **Keyboard & Mouse** page and the **Gamepad > Controls** page list them automatically.
+1. Turn on **Enable User Settings** in *Project Settings → Engine → Enhanced Input*, with **Gameplay Input User Settings** as the
+   *User Settings Class*. The [project setup](/docs/gameplay-common-ui/installation#2-set-up-the-project) does it.
+2. Mark the keys as **player mappable**: *Player Mappable Key Settings* in the Input Action, with a unique *Name*, a *Display Name*
+   and a *Display Category*.
+3. **Register** your Input Mapping Contexts with the user settings of Enhanced Input (*Register Input Mapping Context*), for example
+   when the player controller begins play. The default mapping contexts of the project settings have a *Register with User
+   Settings* box for it.
+4. Add a **Key Bindings** group to your catalog and choose its *Device*. The example catalog has one for the keyboard and mouse and
+   one for the gamepad.
 
-* The *press any key* screen (`ExamplePressAnyKeyScreen`) accepts gamepad buttons on the gamepad page (Start cancels).
-* `ExampleKeyAlreadyBoundScreen` handles conflicts.
-* Each action has a **primary and a secondary slot per device type**, so editing a keyboard key never overwrites the
-  gamepad key.
+The group creates a row per action, in sections by display category. Actions registered later appear by themselves. *Include Actions
+Without Keys* also lists the ones that have no key of that device yet. For a single action anywhere, use a **Key Binding** setting.
 
-<MediaGallery
-  client:visible
-  columns={3}
-  items={[
-    { src: '/media/gameplay-common-ui/settings-keyboard.jpg', alt: 'Keyboard and mouse page with key bindings', caption: 'Keyboard & Mouse page' },
-    { src: '/media/gameplay-common-ui/press-any-key.jpg', alt: 'Screen waiting for a key', caption: 'Press any key' },
-    { src: '/media/gameplay-common-ui/key-already-bound.jpg', alt: 'Warning about a key that is already in use', caption: 'Key already bound' },
-  ]}
-/>
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/settings-key-bindings.jpg" alt="Keyboard and mouse page with a primary and a secondary key for each action" windowTitle="Keyboard & Mouse page" caption="Each action has a primary and a secondary key, and a button that brings the default ones back." />
+
+What the player gets:
+
+* A **primary and a secondary slot per device**, so changing a keyboard key never touches the gamepad button.
+* `WBP_PressAnyKey` waits for the new key. Escape cancels, and so does Start on the gamepad page.
+* `WBP_KeyConflict` warns when other actions already use the key, and names them. Pressing it again uses it anyway.
+* The new key works at once, and is saved when the player applies the changes. Cancelling brings the old one back.
+
+Both screens are chosen in the key binding entry (*Press Any Key Panel Class* and *Key Already Bound Warning Panel Class*). Yours
+derive from **Gameplay Press Any Key Screen** and **Gameplay Key Conflict Screen**.
+
+<Callout variant="note" title="Why another user settings class?">
+
+Enhanced Input counts the keys of an action without looking at the device. An action with the keyboard in one mapping context and
+the gamepad in another would end up with a single key. **Gameplay Input User Settings** tells it the device of each key.
+
+</Callout>
+
+## Split screen
+
+Enhanced Input saves the keys of every local player in the same file on computers. **Gameplay Player Input** gives each player its
+own: it is the *Default Player Input Class* the project setup chooses. If your project has its own class, make it a child of
+`GameplayPlayerInput`.
+
+## Menu keys
+
+The keys of the menus (confirm, back, apply, tabs) are not in these lists, and don't collide with the ones of your game. See
+[Keys in menus](/docs/gameplay-common-ui/activatable-widgets#keys-in-menus).

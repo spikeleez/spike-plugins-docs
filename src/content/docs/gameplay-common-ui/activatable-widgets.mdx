@@ -18,12 +18,13 @@ activatable widget with input modes, transitions, layer suppression and simplifi
 |---|---|---|
 | Input | **Input Mode** | *Default* (CommonUI behavior / your *Get Desired Input Config* override), *Menu*, *Game*, *Game & Menu*. |
 | Input | Mouse Capture Mode / Hides Cursor During Viewport Capture | Mouse behavior in Game modes. |
+| Input | **Use Menu Input Mapping** | Turns the menu keys on while the widget is active (on by default). See [Keys in menus](#keys-in-menus). |
 | Transitions | **Intro Transition** / **Outro Transition** | Played on activation / on *Request Close*. Empty = the policy's default for the layer. |
 | Transitions | Play Intro On Reactivation | Replays the intro when the widget becomes active again after being covered. |
 | Transitions | Block Input During Intro | Suspends the player's input during the intro (input is always suspended during the outro). |
 | Layers | **Suppressed Layers While Active** / **Suppression While Active** | While this widget is the displayed widget of its layer, fade/disable these other layers (see [Layer Suppression](/docs/gameplay-common-ui/layer-suppression)). |
 
-<ScreenshotFrame client:visible src="/media/gameplay-common-ui/activatable-defaults.png" alt="Input, layers and transitions of an activatable widget" windowTitle="Activatable widget · Class Defaults" />
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/activatable-defaults.png" alt="Layers and transitions of an activatable widget" windowTitle="Activatable widget · Class Defaults" />
 
 ## Functions and events
 
@@ -51,3 +52,16 @@ Close screens with **Request Close**, not *Deactivate Widget*: deactivation is i
 transition.
 
 </Callout>
+
+## Keys in menus
+
+The keys that confirm, go back, apply and change tab come from one Input Mapping Context, **Menu Input Mapping** in the project
+settings (`IMC_UserInterface` by default). Every open menu turns it on, with a priority above the keys of your game, and the last one
+that closes turns it off. So your game can use the same gamepad button for something else, like B to crouch, and Back still works.
+
+* It applies to widgets with *Input Mode* **Menu** or with a back action. A HUD leaves the keys to the game.
+* **Don't add that context yourself**, to the default mapping contexts or in a graph.
+* If a context of your game has a priority of 100 or more, raise **Menu Input Mapping Priority**.
+* Turn **Use Menu Input Mapping** off in a widget that must leave the keys alone.
+
+To change a key, duplicate `IMC_UserInterface` into your project, edit it and select it in **Menu Input Mapping**.

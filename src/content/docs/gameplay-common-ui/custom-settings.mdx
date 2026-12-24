@@ -1,93 +1,277 @@
 ---
-title: 'Adding your own settings'
-description: 'Store a value, build a registry, and pick the right setting type and edit conditions.'
+title: 'Add your own settings'
+description: 'Add a setting to a catalog, in Blueprint or in C++, and read it from your game.'
 manual: gameplay-common-ui
 section: settings
-order: 5
+order: 2
 updatedAt: 2026-12-23
 ---
+import BlueprintNode from '@components/docs/BlueprintNode.astro';
 import Callout from '@components/docs/Callout.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
 
-## 1. Store the value
+There are three ways to add a setting. They create the same objects, with the same features, and can be mixed.
 
-Add a property with a getter/setter to a subclass of:
+| Way | Use it for |
+|---|---|
+| **[A catalog](#in-a-catalog)** (data asset) | Almost everything. No code. |
+| **[Blueprint](#in-blueprint)** (registry class) | Settings that depend on something your game knows only when it runs. |
+| **[C++](#in-c)** (registry class) | The same, and projects that keep their settings in code. |
 
-* `UGameplaySettingsShared` — per player (save game). Select it in *Gameplay Common Settings → **Shared Settings Class***.
-* `UGameplaySettingsLocal` — per machine. Select it in `GameUserSettingsClassName` (`DefaultEngine.ini`).
+The example on this page is a slider, **Crosshair Size**, from 50% to 200%, saved on the computer. Every screen shows it as
+soon as it exists: there is no page, tab or widget to create.
 
-## 2. Create a registry
+## In a catalog
 
-Subclass `UGameplaySettingRegistry` — or `UGameplayExampleSettingRegistry` to keep the example pages — and build your
-settings in `OnInitialize()`:
+<Steps>
+<StepItem title="Create the catalog">
 
-```cpp
-void UMySettingRegistry::OnInitialize()
-{
-    Super::OnInitialize(); // keep the example pages (only when subclassing the example registry)
+*Content Browser → Add → Gameplay Common UI → **Gameplay Setting Catalog***. The new asset already has a page, a group and a
+toggle to learn from.
 
-    UGameplaySettingCollection* Page = NewObject<UGameplaySettingCollection>();
-    Page->SetDevName(TEXT("MyGameCollection"));
-    Page->SetDisplayName(LOCTEXT("MyGame", "My Game"));
-    Page->Initialize(OwningLocalPlayer);
+</StepItem>
+<StepItem title="Add the setting">
 
-    UGameplaySettingValueScalarDynamic* Fov = NewObject<UGameplaySettingValueScalarDynamic>();
-    Fov->SetDevName(TEXT("FieldOfView"));
-    Fov->SetDisplayName(LOCTEXT("Fov", "Field of View"));
-    Fov->SetDescriptionRichText(LOCTEXT("FovDesc", "Camera field of view."));
-    Fov->SetDynamicGetter(BIND_SHARED_SETTING_FUNCTION(UMySettingsShared, GetFieldOfView));
-    Fov->SetDynamicSetter(BIND_SHARED_SETTING_FUNCTION(UMySettingsShared, SetFieldOfView));
-    Fov->SetDefaultValue(90.0);
-    Fov->SetSourceRangeAndStep(TRange<double>(70.0, 110.0), 1.0);
-    Fov->SetDisplayFormat(UGameplaySettingValueScalarDynamic::SourceAsInteger);
-    Page->AddSetting(Fov);
+In **Pages**, open a page and a group, press **+** in *Settings* and choose **Slider**:
 
-    RegisterSetting(Page);
-}
+| Property | Value |
+|---|---|
+| Display Name | `Crosshair Size` |
+| Setting Name | `CrosshairSize`. It is suggested when you type the display name. |
+| Description | The text of the detail panel. |
+| Storage | **This Machine** |
+| Default Value / Min Value / Max Value / Step | `1` / `0.5` / `2` / `0.1` |
+| Format | **Percent** |
+
+</StepItem>
+<StepItem title="Use the catalog">
+
+Press **Set as project catalog** at the top of the asset. It adds the catalog to *Project Settings → Gameplay Common
+Settings → **Catalogs***, and takes the example one out of the list.
+
+</StepItem>
+<StepItem title="Check and play">
+
+Press **Validate**: it looks for repeated names, unknown settings and empty fields, and lists them in the Message Log. Then
+play and open any settings screen. If you edit the catalog while playing, the settings are rebuilt right away.
+
+</StepItem>
+</Steps>
+
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/setting-catalog.png" alt="A catalog open in the editor, with a page and a slider" windowTitle="Gameplay Setting Catalog" caption="Another slider, Field of View, in the Gameplay page of a catalog." />
+
+<Callout variant="warning" title="The name is forever">
+
+**Setting Name** is how the value is saved and how your game finds it. It must be unique in the whole project. To rename a
+setting after a release, write the old name in **Former Names** (advanced): the saved values are kept.
+
+</Callout>
+
+### Start from the example catalog
+
+To keep the [example settings](/docs/gameplay-common-ui/settings-list) and add yours, use these fields of your catalog:
+
+| Field | What it does |
+|---|---|
+| **Included Catalogs** | Catalogs this one starts from. Add `DA_ExampleSettingCatalog`. |
+| **Pages** | A page with the name of an included one (`Video`, `Gameplay`...) is merged into it. So are the groups inside. |
+| **Extensions** | Adds settings to the end of any page or group of an included catalog. *Target Name* is its name. |
+| **Excluded Settings** | Settings, groups or pages of the included catalogs that you don't want. |
+
+You never edit the asset of the plugin, so updates bring new settings without overwriting yours.
+
+### Add a catalog while the game runs
+
+A Game Feature, a DLC or a mod can bring its own catalog: **Get Setting Registry → Add Catalog**, and **Remove Catalog** to
+take it out. The screens that are open refresh by themselves.
+
+## In Blueprint
+
+The range, the options and the default of a setting are properties of its class. So you make a class for the setting, and a
+registry that adds it.
+
+<Steps>
+<StepItem title="Create the setting">
+
+*Add → Blueprint Class*, search for `GameplaySettingSlider` as the parent and name it `BP_Setting_CrosshairSize`. In *Class
+Defaults* set the same values as in the catalog: Storage, Default Value, Min Value, Max Value, Step and Format.
+
+</StepItem>
+<StepItem title="Create the registry">
+
+*Add → Gameplay Common UI → Settings Logic (Blueprint) → **Setting Registry***. Name it `BP_SettingRegistry`.
+
+</StepItem>
+<StepItem title="Add the setting">
+
+Implement the event **On Build Settings**. It runs after the catalogs were read. Connect these two nodes: the page returned
+by the first one is the *Group* of the second one.
+
+<BlueprintNode
+  title="Add Page"
+  subtitle="Returns the page that already has this name, if there is one"
+  inputs={[{ name: 'Exec', type: 'exec' }, { name: 'Page Name', type: 'name', defaultValue: 'Gameplay' }, { name: 'Display Name', type: 'string', defaultValue: 'Gameplay' }]}
+  outputs={[{ name: 'Then', type: 'exec' }, { name: 'Return Value', type: 'object' }]}
+/>
+
+<BlueprintNode
+  title="Add Setting To Group"
+  inputs={[{ name: 'Exec', type: 'exec' }, { name: 'Group', type: 'object' }, { name: 'Setting Class', type: 'object', defaultValue: 'BP_Setting_CrosshairSize' }, { name: 'Setting Name', type: 'name', defaultValue: 'CrosshairSize' }, { name: 'Display Name', type: 'string', defaultValue: 'Crosshair Size' }]}
+  outputs={[{ name: 'Then', type: 'exec' }, { name: 'Return Value', type: 'object' }]}
+/>
+
+</StepItem>
+<StepItem title="Use the registry">
+
+Select it in *Project Settings → Gameplay Common Settings → **Registry Class***. The catalogs of the project keep working.
+
+</StepItem>
+</Steps>
+
+To add a titled section, call **Add Setting To Group** with the class `GameplaySettingGroup`, and use what it returns as the
+*Group* of the next settings.
+
+<Callout variant="tip">
+
+A Blueprint setting class also appears in the list of a **catalog**, next to Slider and Toggle. Make one when your setting
+needs its own logic: *Get Default Value As Text*, *Format Value*, *On Value Changed* and *On Applied* can be overridden.
+
+</Callout>
+
+## In C++
+
+Add the module to your `*.Build.cs`, create a registry class and select it in *Project Settings → Gameplay Common Settings →
+**Registry Class***.
+
+```csharp title="Source/MyGame/MyGame.Build.cs"
+PublicDependencyModuleNames.AddRange(new string[] { "GameplayCommonUI", "GameplayCommonSettings" });
 ```
 
-## 3. Use it
+```cpp title="Source/MyGame/MySettingRegistry.h"
+#pragma once
 
-Set your registry as the settings screen's **Registry Class**.
+#include "Core/GameplaySettingRegistry.h"
+#include "MySettingRegistry.generated.h"
 
-## Binding macros
+/** Settings of my game that are written in code. */
+UCLASS()
+class UMySettingRegistry : public UGameplaySettingRegistry
+{
+    GENERATED_BODY()
 
-| Macro | Binds to |
+    //~Begin UGameplaySettingRegistry interface
+protected:
+    virtual void NativeBuildSettings() override;
+    //~End of UGameplaySettingRegistry interface
+};
+```
+
+```cpp title="Source/MyGame/MySettingRegistry.cpp"
+#include "MySettingRegistry.h"
+
+#define LOCTEXT_NAMESPACE "MySettingRegistry"
+
+void UMySettingRegistry::NativeBuildSettings()
+{
+    Super::NativeBuildSettings();
+
+    // Continues the page when a catalog already has one named Gameplay.
+    const FGameplaySettingGroupBuilder Page = AddPage("Gameplay", LOCTEXT("Gameplay", "Gameplay"));
+    const FGameplaySettingGroupBuilder Crosshair = Page.AddGroup("CrosshairGroup", LOCTEXT("CrosshairGroup", "Crosshair"));
+
+    Crosshair.AddSlider("CrosshairSize", LOCTEXT("CrosshairSize", "Crosshair Size"))
+        .Description(LOCTEXT("CrosshairSizeDescription", "How big the crosshair is."))
+        .Range(0.5, 2.0, 0.1)
+        .Default(1.0)
+        .Format(EGameplaySettingNumberFormat::Percent)
+        .StoreIn(EGameplaySettingStorage::Machine);
+}
+
+#undef LOCTEXT_NAMESPACE
+```
+
+### The builder
+
+| On a page or group | Adds |
 |---|---|
-| `BIND_SHARED_SETTING_FUNCTION(Class, Function)` | A getter/setter of the shared settings. |
-| `BIND_SHARED_SETTING_PROPERTY(Class, Property)` | A property of the shared settings. |
-| `BIND_LOCAL_SETTING_FUNCTION(Class, Function)` | A getter/setter of the local settings. |
-| `BIND_LOCAL_SETTING_PROPERTY(Class, Property)` | A property of the local settings. |
+| `AddGroup(Name, Text)` | A titled section. |
+| `AddPage(Name, Text, NavigationText)` | A page opened from a row of this one. |
+| `AddToggle` / `AddSlider` / `AddChoice` / `AddAction` `(Name, Text)` | A toggle, a slider, a choice or a button. |
+| `Add<SettingType>(Name, Text)` | Any other class, such as `UGameplaySettingTextField` or your own. |
 
-The class argument must be the class that **declares** the member (checked at compile time).
-
-## Setting types
-
-| Class | Use |
+| On a setting | What it sets |
 |---|---|
-| `UGameplaySettingCollection` / `...CollectionPage` | Groups (headers) and sub-pages. |
-| `UGameplaySettingValueScalarDynamic` | Sliders (range, step, display format: `ZeroToOnePercent`, `SourceAsInteger`, `RawOneDecimal`…). |
-| `UGameplaySettingValueDiscreteDynamic_Bool / _Number / _Enum / _Color / _Vector2D` | Option rotators (`AddOption`, `SetDefaultValue`). |
-| `UGameplaySettingValueDiscreteDynamic_AudioOutputDevice` | Audio output device picker. |
-| `UGameplaySettingValueKeyboard` | Key binding (Enhanced Input player-mappable keys; primary/secondary slot per device type). |
-| `UGameplaySettingAction` | A button running a named action (`SetNamedAction`, `SetActionText`). |
+| `Description`, `Warning`, `Tag` | Texts of the detail panel, and a tag for your own logic. |
+| `StoreIn`, `Bind` | Where the value is saved, or the [binding](/docs/gameplay-common-ui/settings-building-blocks#bindings) that reads and writes it. |
+| `Default` | Default of a toggle or slider. |
+| `Range(Min, Max, Step)`, `Format(Format, Decimals, Pattern)` | Sliders. |
+| `Option(Value, Text)`, `Options(Source)`, `DefaultOption(Value)` | Choices. |
+| `ActionText(Text)`, `OnExecuted(Lambda)` | Buttons. |
+| `Condition(Object)`, `When(Lambda)`, `DependsOn(Name)` | When it is shown and enabled. |
+| `Effect(Object)` | What it does. |
+| `RequireConfirmation`, `FormerName(Name)`, `DynamicDetails(Lambda)` | Confirmation after applying, an old name, extra text computed when it is shown. |
 
-## Edit conditions
+`Get()` and `->` give you the setting itself. `ExtendGroup(Name)` of the registry continues a page or group of a catalog. The
+module *GameplayCommonUIExtras* has a longer example: `GameplayExampleSettingRegistry.cpp`.
 
-Add them with `AddEditCondition`:
+## Read the setting in your game
 
-| Condition | Effect |
+A setting does nothing by itself: an [effect](/docs/gameplay-common-ui/settings-building-blocks#effects) applies it, or your game
+reads it.
+
+| Node | When to use it |
 |---|---|
-| `FGameplaySettingWhenPlayingAsPrimaryPlayer::Get()` | Only the primary player can edit. |
-| `FGameplaySettingWhenPlatformHasTrait::KillIfMissing / DisableIfMissing / KillIfPresent / DisableIfPresent` | Hide or disable by platform trait. |
-| `FGameplaySettingWhenCondition` | Your own lambda. |
+| **Get Setting Bool / Float / Integer / String** | You need the value now. |
+| **Listen For Setting Change** | You need the value now and every time it changes: the size of a crosshair, the field of view of a camera. |
+| **Set Setting Bool / Float / String** | The game changes the setting. *Apply And Save* is on by default; off, the change waits like in a menu. |
 
-* `AddEditDependency(OtherSetting)` re-evaluates a setting when another one changes.
-* Tag a setting with `GameplayCommonSettingsTags::Setting_RequiresConfirmation` to include it in the "Keep these
-  settings?" flow.
+The names of your catalogs are in the drop-down of the node. For a setting added in Blueprint or C++, connect a *Name* to the
+pin instead. Leave *Player Controller* empty for the first local player.
 
-<Callout variant="danger">
+<BlueprintNode
+  title="Listen For Setting Change"
+  subtitle="On Value runs at once with the current value, then on every change"
+  kind="latent"
+  inputs={[{ name: 'Exec', type: 'exec' }, { name: 'Setting Name', type: 'name', defaultValue: 'CrosshairSize' }, { name: 'Player Controller', type: 'object' }, { name: 'Run Immediately', type: 'bool', defaultValue: 'true' }]}
+  outputs={[{ name: 'Then', type: 'exec' }, { name: 'On Value', type: 'exec' }, { name: 'Text', type: 'string' }, { name: 'Number', type: 'float' }, { name: 'Is On', type: 'bool' }, { name: 'Reason', type: 'enum' }]}
+/>
 
-Custom discrete value classes **must** call `Super::StoreInitial()` — otherwise changes are never detected, applied
-or saved.
+It stops when you call **Cancel** on it, or when the object that started it is destroyed.
+
+```cpp title="Reading a setting in C++"
+#include "Utilities/GameplaySettingsLibrary.h"
+
+const double CrosshairSize = UGameplaySettingsLibrary::GetSettingFloat(this, "CrosshairSize", PlayerController);
+```
+
+## Kinds of settings
+
+| Kind | Saved text | Use it for |
+|---|---|---|
+| **Toggle** | `true`, `false` | On and off. |
+| **Slider** | `0.5` | A number in a range. |
+| **Choice** | The *Value* of the option | One option of a list. |
+| **Text Field** | The text | A text the player types. |
+| **Preset** | Nothing: the other settings hold the values | Changes several settings at once, and shows *Custom* when they match no preset. |
+| **Button** |  | Opens a widget (*Widget To Open*), sends a tag to your game (*Action Tag*) or runs code. |
+| **Group**, **Page** |  | A titled section. A tab, or a page opened from a row when it is inside another page. |
+
+Some kinds already know what they do. Add them and they work:
+
+| Kind | What it does |
+|---|---|
+| **Window Mode**, **Resolution**, **Monitor** | The window of the game, with confirmation. |
+| **Overall Quality**, **Detect Quality Button** | Every quality group at once, and the benchmark of the hardware. |
+| **Audio Output Device** | The device that plays the sound. It follows devices that are plugged and unplugged. |
+| **Language** | Every culture your game is localized to, and the one of the system. |
+| **Key Bindings**, **Key Binding** | Every rebindable key of a device, or a single action. See [Input settings](/docs/gameplay-common-ui/input-settings). |
+| **Performance Stat** | How one stat is shown. See [Performance and latency](/docs/gameplay-common-ui/performance-stats). |
+
+<Callout variant="note" title="Text fields need an entry widget">
+
+The example visual data has no widget for text fields. Before you use one, create a Widget Blueprint from *Gameplay Setting
+List Entry (Text Field)* and [assign it](/docs/gameplay-common-ui/customizing-entries).
 
 </Callout>

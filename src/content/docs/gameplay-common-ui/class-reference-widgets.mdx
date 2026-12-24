@@ -1,6 +1,6 @@
 ---
 title: 'Widget classes'
-description: 'Properties, functions and events of every widget base in the runtime module.'
+description: 'Properties, functions and events of every widget base in the GameplayCommonUI module.'
 manual: gameplay-common-ui
 section: reference
 order: 4
@@ -9,7 +9,7 @@ still: true
 updatedAt: 2026-12-23
 ---
 
-Properties, functions and events of every widget base in the runtime module. Names, types and defaults come from the 2.1 headers. Deprecated members are left out.
+Properties, functions and events of every widget base in the GameplayCommonUI module. Names, types and defaults come from the 3.0 headers.
 
 ## UGameplayButtonBase
 
@@ -43,13 +43,13 @@ class UGameplayButtonBase : public UCommonButtonBase
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
-| **Get Hold Progress** |  | `float` | Returns the hold progress (0..1) of a button that requires holding. |
 | **Set Button Text** | `const FText& NewText` |  | Sets and refreshes the main localized text shown on the button |
 | **Get Button Text** |  | `FText` | Returns the currently set main localized text for the button |
+| **Get Button Tooltip Text** |  | `FText` | Returns the text shown by description panels while the button is hovered or focused. |
+| **Set Button Tooltip Text** | `const FText& NewTooltipText` |  | Sets the tooltip text broadcast to description panels (updates the shown description while hovered). |
+| **Get Hold Progress** |  | `float` | Returns the hold progress (0..1) of a button that requires holding. |
 | **Set Displayed Input Action** | `UInputAction* InInputAction` |  | Shows an Enhanced Input action's key in the Input Action Widget (its icon for the current keyboard or gamepad) without binding it: whoever owns the button answers the action (a notification's action keys). The button's own Triggering Input Action, when set, wins. Null hides it. |
 | **Get Displayed Input Action** |  | `UInputAction*` | The action shown by Set Displayed Input Action, if any. |
-| **Get Button Tooltip Text** |  | `FText` | Returns the currently set main localized text for the button |
-| **Set Button Tooltip Text** | `const FText& NewTooltipText` |  | Sets the tooltip text broadcast to description panels (updates the shown description while hovered). |
 | **Get Hovered State** |  | `const FGameplayButtonAnimationState&` | Returns the hovered animation state. |
 | **Get Pressed State** |  | `const FGameplayButtonAnimationState&` | Returns the pressed animation state. |
 | **Get Disabled State** |  | `const FGameplayButtonAnimationState&` | Returns the disabled animation state. |
@@ -60,7 +60,7 @@ class UGameplayButtonBase : public UCommonButtonBase
 
 | Event | Inputs | Returns | Description |
 |---|---|---|---|
-| **On Button Text Changed** | `const FText& InText` |  | Blueprint event to handle custom text update logic |
+| **On Button Text Changed** | `const FText& InText` |  | Called when the text of the button changes; a button without Text_Button shows it here. |
 | **On Button Style Changed** |  |  | Called when the button style changed (refresh colors or materials here). |
 | **On Animation State Updated** | `float HoveredAlpha, float PressedAlpha, float DisabledAlpha, float ClickedAlpha, float SelectedAlpha` |  | Fired each frame a state is animating, with the eased 0..1 alpha of every state. Drive colors, render opacity, transforms or material params from these in Blueprint. |
 
@@ -109,8 +109,8 @@ class UGameplayTabListWidgetBase : public UCommonTabListWidgetBase
 | **Get Tab Descriptor** | `const FName TabNameId, FGameplayTabDescriptor& OutTabInfo` | `bool` | Retrieves a currently active tab descriptor by ID |
 | **Set Tab Hidden State** | `FName TabNameId, bool bHidden` |  | Changes whether a tab is hidden from the UI (must be called before switcher link) |
 | **Register Dynamic Tab** | `const FGameplayTabDescriptor& TabDescriptor` | `bool` | Adds a new tab at runtime |
-| **Is First Tab Active** |  | `bool` | Returns true if the first available tab is currently active |
-| **Is Last Tab Active** |  | `bool` | Returns true if the last available tab is currently active |
+| **Is First Tab Active** |  | `bool` | Returns true if the first visible tab is the active one. |
+| **Is Last Tab Active** |  | `bool` | Returns true if the last visible tab is the active one. |
 | **Is Tab Visible** | `FName TabId` | `bool` | Checks if a specific tab is currently visible in the list |
 | **Get Visible Tab Count** |  | `int32` | Returns the total number of non-hidden tabs |
 
@@ -208,7 +208,7 @@ class UGameplayMenuScreen : public UGameplayActivatableWidget
 
 ## UGameplayGameLayout
 
-Root widget for managing the primary gameplay UI layout. This widget is responsible for coordinating the standard HUD, handling the "Escape" action to open menus, and managing the "Controller Disconnected" logic for the local player.
+Base of the gameplay HUD layout: opens a menu when the player presses Escape. The screen of a disconnected controller is in the project settings.
 
 ```cpp no-numbers
 #include "Widgets/GameplayGameLayout.h"   // module GameplayCommonUI
@@ -219,16 +219,7 @@ class UGameplayGameLayout : public UGameplayActivatableWidget
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `EscapeMenuClass` | `TSoftClassPtr<UCommonActivatableWidget>` |  | The widget class to spawn when the Escape/Pause action is triggered |
-| `ControllerDisconnectedScreen` | `TSubclassOf<UGameplayControllerDisconnectedScreen>` |  | The specialized widget class for the controller disconnected state |
-| `PlatformRequiresControllerDisconnectScreen` | `FGameplayTagContainer` |  | Platform tags required to enable controller disconnect screen logic. If missing or not matching the platform, the logic remains inactive. |
-
-**Events you can override**
-
-| Event | Inputs | Returns | Description |
-|---|---|---|---|
-| **Display Controller Disconnected Menu** |  |  | Blueprint-native event to display the disconnect menu Pushes the ControllerDisconnectedScreen class to the default menu layer. |
-| **Hide Controller Disconnected Menu** |  |  | Blueprint-native event to remove the disconnect menu |
+| `EscapeMenuClass` | `TSoftClassPtr<UCommonActivatableWidget>` |  | Menu pushed onto the menu layer by the escape action (UI.Action.Escape). |
 
 ## UGameplayConfirmationDialog
 
@@ -261,7 +252,7 @@ class UGameplayConfirmationDialog : public UGameplayActivatableWidget
 
 | Event | Inputs | Returns | Description |
 |---|---|---|---|
-| **On Confirmation Dialog Button Clicked** | `EGameplayConfirmationResult Result` |  | Blueprint hook for reacting to button clicks |
+| **On Confirmation Dialog Button Clicked** | `EGameplayConfirmationResult Result` |  | Called when the player answered; the default closes the dialog (call the parent to keep it). |
 | **On Timeout Tick** | `float RemainingSeconds` |  | Called every second while a timeout counts down (and once when it starts). |
 
 ## UGameplayConfirmationDescriptor
@@ -362,10 +353,10 @@ class UGameplayNotificationHost : public UCommonUserWidget
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `Channels` | `FGameplayTagContainer` |  | Channels displayed by this host (empty = GameplayCommonUI.Notification.Channel.Default). |
 | `NotificationWidgetClass` | `TSubclassOf<UGameplayNotificationWidget>` |  | Widget used for notifications without a WidgetClassOverride. |
 | `MaxVisible` | `int32` | `3` | Maximum notifications on screen at once; the rest wait in the queue. |
 | `bNewestFirst` | `bool` | `true` | Adds new notifications at the start of the panel (top of a vertical box) instead of the end. |
+| `Channels` | `FGameplayTagContainer` |  | Channels displayed by this host (empty = GameplayCommonUI.Notification.Channel.Default). |
 | `PauseWhileLayersActive` | `FGameplayTagContainer` |  | Pauses the host while any of these layers displays a widget (e.g. Menu, Modal). |
 | `bPauseWhenOwningLayerSuppressed` | `bool` | `true` | Pauses the host while the layer containing it is suppressed with Pause Notifications. |
 | `bHideWhilePaused` | `bool` | `true` | Collapses the panel while paused (otherwise notifications stay visible with frozen timers). |
@@ -380,16 +371,16 @@ class UGameplayNotificationHost : public UCommonUserWidget
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
-| **Is Notification Paused** |  | `bool` | Returns true while the host is paused (layers active/suppressed); paused hosts show nothing new and freeze timers. |
 | **Get Num Notification Widgets** |  | `int32` | Returns how many notification widgets are on the host (including ones animating out). |
+| **Is Notification Paused** |  | `bool` | Returns true while the host is paused (layers active/suppressed); paused hosts show nothing new and freeze timers. |
 | **Refresh Pause State** |  |  | Re-evaluates the pause state from the layers of the primary layout. |
 
 **Events you can override**
 
 | Event | Inputs | Returns | Description |
 |---|---|---|---|
-| **On Paused Changed** | `bool bPaused` |  | Called when the host pauses or resumes. |
 | **On Notification Added** | `UGameplayNotificationWidget* Widget` |  | Called after a notification widget was added to the panel. |
+| **On Paused Changed** | `bool bPaused` |  | Called when the host pauses or resumes. |
 
 ## UGameplayNotificationWidget
 
@@ -404,12 +395,12 @@ class UGameplayNotificationWidget : public UCommonUserWidget
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `IntroTransition` | `UGameplayWidgetTransition*` |  | Transition played when the notification appears (empty = short slide + fade). |
-| `OutroTransition` | `UGameplayWidgetTransition*` |  | Transition played when the notification leaves (empty = short fade). |
 | `bPauseTimerOnHover` | `bool` | `true` | Pauses the expiration timer while the mouse is over the notification. |
 | `ActionButtonClass` | `TSubclassOf<UCommonButtonBase>` |  | Button created in Panel_Actions for every action (a UGameplayButtonBase gets the action text). |
 | `bBindActionInputs` | `bool` | `true` | Registers the actions' input actions as persistent bindings, so they work without focusing the notification. |
 | `ActionKeyFormat` | `FText` | `NSLOCTEXT("GameplayNotificationWidget", "ActionKeyFormat", "{Action} [{Key}]")` | Label of an action button whose input action has a key: &#123;Action&#125; is the action text, &#123;Key&#125; the key ("Accept [F5]"). Empty: the action text alone (a button with an Input Action Widget already shows the key's icon). |
+| `IntroTransition` | `UGameplayWidgetTransition*` |  | Transition played when the notification appears (empty = short slide + fade). |
+| `OutroTransition` | `UGameplayWidgetTransition*` |  | Transition played when the notification leaves (empty = short fade). |
 
 **Bind names**
 
@@ -428,9 +419,9 @@ class UGameplayNotificationWidget : public UCommonUserWidget
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
 | **Dismiss** |  |  | Removes the notification (plays the outro). |
-| **Trigger Action** | `FGameplayTag ActionTag` |  | Triggers one of the notification's actions. |
 | **Get Notification Handle** |  | `FGameplayNotificationHandle` | Returns the handle of the displayed notification. |
 | **Get Descriptor** |  | `const FGameplayNotificationDescriptor&` | Returns the descriptor of the displayed notification. |
+| **Trigger Action** | `FGameplayTag ActionTag` |  | Triggers one of the notification's actions. |
 
 **Events you can override**
 
@@ -438,8 +429,8 @@ class UGameplayNotificationWidget : public UCommonUserWidget
 |---|---|---|---|
 | **On Notification Setup** | `const FGameplayNotificationDescriptor& InDescriptor` |  | Called after the widget was filled for a new notification (style it from the severity here). |
 | **On Notification Updated** | `const FGameplayNotificationDescriptor& InDescriptor` |  | Called after the notification was updated (text, progress or actions). |
-| **On Dismiss Started** |  |  | Called when the notification starts leaving the screen. |
 | **On Action Button Created** | `UCommonButtonBase* Button, const FGameplayNotificationAction& Action` |  | Called for every action button created (e.g. to show the input glyph). |
+| **On Dismiss Started** |  |  | Called when the notification starts leaving the screen. |
 
 ## UGameplayAnimatedProgressBar
 
@@ -454,13 +445,13 @@ class UGameplayAnimatedProgressBar : public UCommonUserWidget
 
 | Property | Type | Default | Description |
 |---|---|---|---|
+| `PreviewPercent` | `float` | `0.7f` | Value shown in the designer. |
 | `FillDuration` | `float` | `0.25f` | Seconds the fill takes to reach a new value. |
 | `FillEasing` | `TEnumAsByte<EEasingFunc::Type>` | `EEasingFunc::EaseOut` | Easing of the fill animation. |
 | `GhostDelay` | `float` | `0.4f` | Seconds the ghost bar waits before following a decrease. |
 | `GhostDuration` | `float` | `0.35f` | Seconds the ghost bar takes to catch up. |
 | `NumSegments` | `int32` | `0` | Number of segments drawn over the bar (needs HBox_Segments and SegmentWidgetClass; 0 or 1 = none). |
 | `SegmentWidgetClass` | `TSubclassOf<UUserWidget>` |  | Widget created for every segment (typically a transparent frame with a divider on one side). |
-| `PreviewPercent` | `float` | `0.7f` | Value shown in the designer. |
 
 **Bind names**
 
@@ -485,8 +476,8 @@ class UGameplayAnimatedProgressBar : public UCommonUserWidget
 | Event | Inputs | Returns | Description |
 |---|---|---|---|
 | **On Percent Changed** | `float OldPercent, float NewPercent` |  | Called when SetPercent changes the value. |
-| **On Animation Finished** |  |  | Called when the fill and ghost bars reached the value. |
 | **Format Value Text** | `float Percent` | `FText` | Formats Text_Value (default: whole percent, e.g. "70%"). |
+| **On Animation Finished** |  |  | Called when the fill and ghost bars reached the value. |
 
 ## UGameplayCarousel
 
@@ -501,9 +492,9 @@ class UGameplayCarousel : public UCommonUserWidget
 
 | Property | Type | Default | Description |
 |---|---|---|---|
+| `bWrap` | `bool` | `true` | Going past the last page shows the first one (and the other way around). |
 | `AutoAdvanceInterval` | `float` | `6.0f` | Seconds between automatic page changes (0 disables auto-advance). |
 | `bPauseOnHover` | `bool` | `true` | Pauses auto-advance while the mouse is over the carousel. |
-| `bWrap` | `bool` | `true` | Going past the last page shows the first one (and the other way around). |
 | `IndicatorClass` | `TSubclassOf<UCommonButtonBase>` |  | Button created in Panel_Indicators for every page (selected = current page; clicking it shows that page). |
 | `PreviousPageInputAction` | `UInputAction*` |  | Input action that shows the previous page (e.g. left bumper). |
 | `NextPageInputAction` | `UInputAction*` |  | Input action that shows the next page (e.g. right bumper). |
@@ -513,9 +504,9 @@ class UGameplayCarousel : public UCommonUserWidget
 | Name in the designer | Type | Required |
 |---|---|---|
 | `Carousel_Pages` | `UCommonWidgetCarousel` | yes |
-| `Panel_Indicators` | `UPanelWidget` | no |
 | `Button_Previous` | `UCommonButtonBase` | no |
 | `Button_Next` | `UCommonButtonBase` | no |
+| `Panel_Indicators` | `UPanelWidget` | no |
 
 **Blueprint functions**
 
@@ -612,7 +603,7 @@ class UGameplayRadialMenuItemWidget : public UCommonUserWidget
 
 ## UGameplayCountdownText
 
-Text that counts down (match timers, "resend code in 0:30", vote timers...).
+Text that counts down (match timers, "resend code in 0:30", vote timers...). Shown in the editor as **Countdown Text**.
 
 ```cpp no-numbers
 #include "Widgets/GameplayCountdownText.h"   // module GameplayCommonUI
@@ -681,9 +672,9 @@ class UGameplaySplashScreen : public UGameplayActivatableWidget
 |---|---|---|---|
 | `Entries` | `TArray<FGameplaySplashEntry>` |  | Logos shown in order. |
 | `bAutoPlay` | `bool` | `true` | Starts the sequence when the screen activates. |
+| `bCloseWhenFinished` | `bool` | `true` | Closes the screen (RequestClose) when the sequence ends. |
 | `bInputSkipsSequence` | `bool` | `false` | Input skips the whole sequence instead of only the current entry. |
 | `MinimumTimeBeforeSkip` | `float` | `0.3f` | Seconds after an entry starts before input can skip it (avoids skipping with a key held from the previous screen). |
-| `bCloseWhenFinished` | `bool` | `true` | Closes the screen (RequestClose) when the sequence ends. |
 
 **Bind names**
 
@@ -697,9 +688,9 @@ class UGameplaySplashScreen : public UGameplayActivatableWidget
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
 | **Play Sequence** |  |  | Plays the sequence from the first entry. |
+| **Get Current Entry Index** |  | `int32` | Returns the index of the entry on screen (INDEX_NONE when not playing). |
 | **Skip Entry** |  |  | Fades the current entry out early (if it is skippable). |
 | **Skip Sequence** |  |  | Ends the sequence now, skipping the remaining skippable entries. |
-| **Get Current Entry Index** |  | `int32` | Returns the index of the entry on screen (INDEX_NONE when not playing). |
 
 **Events you can override**
 
@@ -780,7 +771,7 @@ class UGameplayCreditsLineWidget : public UCommonUserWidget
 
 ## UGameplayVideoCardWidget
 
-Self-contained video card component for CommonUI screens.
+Button that previews a video while it is hovered or focused, and asks for a full preview when clicked.
 
 ```cpp no-numbers
 #include "Widgets/GameplayVideoCardWidget.h"   // module GameplayCommonUI
@@ -791,8 +782,8 @@ class UGameplayVideoCardWidget : public UCommonButtonBase
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `DefaultMediaSource` | `TSoftObjectPtr<UMediaSource>` |  | Media source streamed in and opened when the card is constructed. |
 | `bPushPreviewOnClick` | `bool` | `true` | When true, click broadcasts OnPreviewRequested instead of calling ExpandCard. |
+| `DefaultMediaSource` | `TSoftObjectPtr<UMediaSource>` |  | Media source streamed in and opened when the card is constructed. |
 | `bPlayOnHover` | `bool` | `true` | Start playback when hovered or gamepad-focused. |
 | `bPauseOnUnhover` | `bool` | `true` | Pause playback when the card loses hover while not Expanded. |
 | `bLooping` | `bool` | `true` | Loop the media indefinitely. |
@@ -807,10 +798,10 @@ class UGameplayVideoCardWidget : public UCommonButtonBase
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
-| **Set Media Source** | `UMediaSource* NewMediaSource` |  | Assigns a media source at runtime. |
 | **Expand Card** |  |  | Expands the card (state Expanded) and starts playback if the media is ready. |
 | **Collapse Card** |  |  | Collapses the card back to Idle; pauses video if bPauseOnUnhover is true. |
 | **Get Card State** |  | `EGameplayVideoCardState` | Returns the current card state. |
+| **Set Media Source** | `UMediaSource* NewMediaSource` |  | Assigns a media source at runtime. |
 | **Get Media Player** |  | `UMediaPlayer*` | Returns the transient media player driving this card. |
 | **Get Active Media Source** |  | `UMediaSource*` | Returns the last media source assigned to this card. |
 
@@ -851,8 +842,8 @@ class UGameplayVideoPlayerWidget : public UGameplayActivatableWidget
 | Name in the designer | Type | Required |
 |---|---|---|
 | `VideoDisplay` | `UImage` | yes |
-| `VideoSlider` | `USlider` | no |
 | `PlayPauseButton` | `UCommonButtonBase` | no |
+| `VideoSlider` | `USlider` | no |
 
 **Blueprint functions**
 
@@ -912,8 +903,8 @@ class UGameplayControllerDisconnectedScreen : public UGameplayActivatableWidget
 
 | Event | Inputs | Returns | Description |
 |---|---|---|---|
-| **On Change User Completed** | `bool bSuccess, FPlatformUserId SelectedUser` |  | Called when the platform user selector closes (bSuccess is false when it was cancelled or failed). |
 | **Format Disconnected Time** | `float Seconds` | `FText` | Formats the elapsed time shown by Text_DisconnectedTime (default m:ss). |
+| **On Change User Completed** | `bool bSuccess, FPlatformUserId SelectedUser` |  | Called when the platform user selector closes (bSuccess is false when it was cancelled or failed). |
 
 ## UGameplayExtensionPoint
 
@@ -938,7 +929,7 @@ class UGameplayExtensionPoint : public UDynamicEntryBoxBase
 
 ## UGameplayThemedBorder
 
-Border whose brush and colors come from the active UI theme (empty tokens keep the designer values).
+Border whose brush and colors come from the active UI theme (empty tokens keep the designer values). Shown in the editor as **Themed Border**.
 
 ```cpp no-numbers
 #include "Widgets/GameplayThemedBorder.h"   // module GameplayCommonUI
@@ -964,7 +955,7 @@ class UGameplayThemedBorder : public UBorder
 
 ## UGameplayThemedImage
 
-Image whose brush and tint come from the active UI theme (empty tokens keep the designer values).
+Image whose brush and tint come from the active UI theme (empty tokens keep the designer values). Shown in the editor as **Themed Image**.
 
 ```cpp no-numbers
 #include "Widgets/GameplayThemedImage.h"   // module GameplayCommonUI
@@ -988,7 +979,7 @@ class UGameplayThemedImage : public UImage
 
 ## UGameplayThemedTextBlock
 
-Common text block whose text style and color come from the active UI theme (empty tokens keep the designer values).
+Common text block whose text style and color come from the active UI theme (empty tokens keep the designer values). Shown in the editor as **Themed Text**.
 
 ```cpp no-numbers
 #include "Widgets/GameplayThemedTextBlock.h"   // module GameplayCommonUI
@@ -1010,6 +1001,27 @@ class UGameplayThemedTextBlock : public UCommonTextBlock
 | **Set Color Token** | `FGameplayTag NewToken` |  | Sets the color token and re-applies the theme. |
 | **Apply Theme** |  |  | Applies the tokens of the current theme. |
 
+## UGameplayResponsivePanel
+
+Panel that shows its children side by side and stacks them on physically small screens (phones). Shown in the editor as **Gameplay Responsive Panel**.
+
+```cpp no-numbers
+#include "Widgets/GameplayResponsivePanel.h"   // module GameplayCommonUI
+class UGameplayResponsivePanel : public UPanelWidget
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `bCanStackVertically` | `bool` | `true` | Stacks the children when the screen is too small to show them side by side. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Add Child To Responsive Panel** | `UWidget* Content` | `UGameplayResponsivePanelSlot*` | Adds a child to the end of the panel. |
+
 ## UGameplaySubtitleDisplay
 
 UWidget wrapper for displaying subtitles in UMG Synchronizes with the GameplaySubtitlesSubsystem to automatically display subtitle text. Supports dynamic styling via FGameplaySubtitleFormat and UGameplaySubtitleDisplayOptions.
@@ -1025,8 +1037,8 @@ class UGameplaySubtitleDisplay : public UWidget
 |---|---|---|---|
 | `SubtitleFormat` | `FGameplaySubtitleFormat` |  | Specific formatting settings (size, color, border) for this display |
 | `SubtitleOptions` | `UGameplaySubtitleDisplayOptions*` |  | Data asset containing the mapping of format enums to actual visual parameters |
-| `SubtitleWrapTextAt` | `float` |  | Maximum width before the text wraps to the next line |
-| `bSubtitlePreviewMode` | `uint8` |  | If true, displays the SubtitlePreviewText in the editor even when no subtitles are active |
+| `SubtitleWrapTextAt` | `float` | `0.0f` | Maximum width before the text wraps to the next line |
+| `bSubtitlePreviewMode` | `bool` | `false` | If true, displays the SubtitlePreviewText in the editor even when no subtitles are active |
 | `SubtitlePreviewText` | `FText` |  | Text to show in the editor for layout purposes when preview mode is on |
 
 **Blueprint functions**
@@ -1037,7 +1049,7 @@ class UGameplaySubtitleDisplay : public UWidget
 
 ## UGameplayScreenFadeWidget
 
-Full-screen overlay used by Fade Screen. Works without a Blueprint (a plain color border is created natively); subclass it to design a branded transition screen and react to BP_OnFadeUpdated.
+Full-screen overlay used by Fade Screen. Works without a Blueprint (a plain color border is created natively); subclass it to design a branded transition screen and react to On Fade Updated.
 
 ```cpp no-numbers
 #include "Widgets/GameplayScreenFadeWidget.h"   // module GameplayCommonUI
@@ -1065,7 +1077,7 @@ class UGameplayScreenFadeWidget : public UCommonUserWidget
 
 ## UGameplayBusyOverlayWidget
 
-Overlay shown by Push Busy ("Connecting...", "Saving..."). Works without a Blueprint (a dimmed backdrop, a throbber and a message are created natively); subclass it to restyle and react to BP_OnBusyChanged.
+Overlay shown by Push Busy ("Connecting...", "Saving..."). Works without a Blueprint (a dimmed backdrop, a throbber and a message are created natively); subclass it to restyle and react to On Busy Changed.
 
 ```cpp no-numbers
 #include "Widgets/GameplayBusyOverlayWidget.h"   // module GameplayCommonUI

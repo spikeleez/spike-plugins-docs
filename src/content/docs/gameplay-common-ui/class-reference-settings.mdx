@@ -1,6 +1,6 @@
 ---
 title: 'Settings classes'
-description: 'The registry, value, screen and storage classes of the GameplayCommonSettings module.'
+description: 'The catalog, registry, setting, condition, effect, option source, binding and storage classes of the GameplayCommonSettings module.'
 manual: gameplay-common-ui
 section: reference
 order: 5
@@ -9,719 +9,1031 @@ still: true
 updatedAt: 2026-12-23
 ---
 
-The registry, value, screen and storage classes of the GameplayCommonSettings module. Names, types and defaults come from the 2.1 headers. Deprecated members are left out.
+The catalog, registry, setting, condition, effect, option source, binding and storage classes of the GameplayCommonSettings module. Names, types and defaults come from the 3.0 headers.
 
-## UGameplaySettingsLocal
+## Catalog and registry
 
-Manages local, non-replicated game settings for the user. This class extends UGameUserSettings to add project-specific settings like: - Complex frame rate limiting (Menu, Background, Battery) - Display gamma - Performance stat HUD visibility - Latency tracking (Reflex) - Input controller branding.
+### UGameplaySettingCatalog
+
+Settings of a game, written as data: pages, groups and settings, with their default values, conditions and effects. List it in Project Settings > Gameplay Common Settings (or in a registry class) and every settings screen shows it.
 
 ```cpp no-numbers
-#include "Framework/GameplaySettingsLocal.h"   // module GameplayCommonSettings
-class UGameplaySettingsLocal : public UGameUserSettings
+#include "Core/GameplaySettingCatalog.h"   // module GameplayCommonSettings
+class UGameplaySettingCatalog : public UDataAsset
 ```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `IncludedCatalogs` | `TArray<UGameplaySettingCatalog*>` |  | Catalogs this one starts from. |
+| `Pages` | `TArray<UGameplaySettingPage*>` |  | Pages, in the order the tabs are shown. A page with the name of an included one is merged into it. |
+| `Extensions` | `TArray<FGameplaySettingCatalogExtension>` |  | Settings added to pages and groups of the included catalogs. |
+| `ExcludedSettings` | `TArray<FName>` |  | Settings, groups or pages of the included catalogs that are left out. |
 
 **Blueprint functions**
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
-| **Set Display Gamma** | `float InValue` |  | Sets the display gamma (brightness) |
-| **Get Display Gamma** |  | `float` | Gets the current display gamma |
-| **Can Run Auto Benchmark** |  | `bool` | Returns true if this platform allows running the auto benchmark |
-| **Should Run Auto Benchmark At Startup** |  | `bool` | Returns true if we should run the auto benchmark (e.g. first launch) |
-| **Run Auto Benchmark** | `bool bSaveImmediately` |  | Runs the auto benchmark to detect hardware capabilities |
-| **Get Frame Rate Limit On Battery** |  | `float` | Gets the frame rate limit when on battery |
-| **Set Frame Rate Limit On Battery** | `float NewLimitFPS` |  | Sets the frame rate limit when on battery |
-| **Get Frame Rate Limit In Menu** |  | `float` | Gets the frame rate limit when in menus |
-| **Set Frame Rate Limit In Menu** | `float NewLimitFPS` |  | Sets the frame rate limit when in menus |
-| **Get Frame Rate Limit When Backgrounded** |  | `float` | Gets the frame rate limit when the app is in the background |
-| **Set Frame Rate Limit When Backgrounded** | `float NewLimitFPS` |  | Sets the frame rate limit when the app is in the background |
-| **Get Frame Rate Limit Always** |  | `float` | Gets the global frame rate limit. |
-| **Set Frame Rate Limit Always** | `float NewLimitFPS` |  | Sets the global frame rate limit. |
-| **Set Enable Latency Flash Indicators** | `const bool bNewVal` |  | Enables or disables the latency flash indicators. |
-| **Get Enable Latency Flash Indicators** |  | `bool` | Returns true if latency flash indicators are enabled. |
-| **Set Enable Latency Tracking Stats** | `const bool bNewVal` |  | Enables or disables latency tracking stats. |
-| **Get Enable Latency Tracking Stats** |  | `bool` | Returns true if latency tracking stats are enabled. |
-| **Set Controller Platform** | `const FName InControllerPlatform` |  | Sets the controller platform (e.g. XBox, PS5) for UI icons/layouts. |
-| **Get Controller Platform** |  | `FName` | Gets the current controller platform name |
-| **Get Landscape Quality Level** |  | `int32` | Returns the landscape quality level (0-4; works on every supported engine). |
-| **Set Landscape Quality Level** | `int32 Value` |  | Sets the landscape quality level (0-4), applied with the other scalability settings. |
-| **Get Safe Zone** |  | `float` | Returns the safe zone scale (negative = platform default). |
-| **Set Safe Zone** | `float Value` |  | Sets and applies the safe zone scale (negative = platform default). |
-| **Is HDR Output Supported** |  | `bool` | Returns true when the display supports HDR output. |
-| **Get HDR Output Enabled** |  | `bool` | Returns true while HDR output is enabled. |
-| **Set HDR Output Enabled** | `bool bEnabled` |  | Enables or disables HDR output (keeps the current nits). |
-| **Get HDR Paper White** |  | `float` | Returns the HDR paper white brightness in nits (5.8+, 200 otherwise). |
-| **Set HDR Paper White** | `float Nits` |  | Sets the HDR paper white brightness in nits (5.8+, ignored otherwise). |
-| **Get Monitor Index** |  | `int32` | Returns the index of the monitor the game window uses (5.8+, 0 otherwise). |
-| **Set Monitor Index** | `int32 MonitorIndex` |  | Selects the monitor used by the game window, applied with the resolution (5.8+, ignored otherwise). |
-| **Get HDR Audio Mode** |  | `bool` | Returns if we're using High Dynamic Range Audio mode (HDR Audio) * |
-| **Set HDR Audio Mode** | `bool bEnabled` |  | Enables or disables High Dynamic Range Audio mode (HDR Audio) |
-| **Is Headphone Mode Enabled** |  | `bool` | Returns if we're using headphone mode (HRTF) * |
-| **Get Desired Headphone Mode** |  | `bool` | Returns the headphone mode chosen in the settings (applied with the other settings). |
-| **Set Desired Headphone Mode** | `bool bEnabled` |  | Sets the headphone mode to apply with the other settings. |
-| **Set Headphone Mode Enabled** | `bool bEnabled` |  | Enables or disables headphone mode (HRTF) - NOTE this setting will be overruled if au.DisableBinauralSpatialization is set |
-| **Can Modify Headphone Mode Enabled** |  | `bool` | Returns if we can enable/disable headphone mode (i.e., if it's not forced on or off by the platform) |
-| **Get Overall Volume** |  | `float` | Returns the overall volume (0..1). |
-| **Set Overall Volume** | `float NewVolume` |  | Sets the overall volume (0..1) and forwards it to the audio settings handler. |
-| **Get Music Volume** |  | `float` | Returns the music volume (0..1). |
-| **Set Music Volume** | `float NewVolume` |  | Sets the music volume (0..1) and forwards it to the audio settings handler. |
-| **Get Sound Effects Volume** |  | `float` | Returns the sound effects volume (0..1). |
-| **Set Sound Effects Volume** | `float NewVolume` |  | Sets the sound effects volume (0..1) and forwards it to the audio settings handler. |
-| **Get Dialogue Volume** |  | `float` | Returns the dialogue volume (0..1). |
-| **Set Dialogue Volume** | `float NewVolume` |  | Sets the dialogue volume (0..1) and forwards it to the audio settings handler. |
-| **Get Voice Chat Volume** |  | `float` | Returns the voice chat volume (0..1). |
-| **Set Voice Chat Volume** | `float NewVolume` |  | Sets the voice chat volume (0..1) and forwards it to the audio settings handler. |
-| **Get Audio Output Device Id** |  | `FString` | Returns the selected audio output device id (empty = system default). |
-| **Set Audio Output Device Id** | `const FString& NewAudioOutputDeviceId` |  | Sets the audio output device id (empty = system default); the device is swapped right away. |
-| **Get Volume** | `EGameplayAudioVolumeChannel Channel` | `float` | Returns the stored volume (0..1) of a channel. |
-| **Set Volume** | `EGameplayAudioVolumeChannel Channel, float NewVolume` |  | Stores a volume (0..1) and forwards it to the audio settings handler. |
-| **Get Audio Settings Handler** |  | `UGameplayAudioSettingsHandler*` | Returns the handler applying the audio settings to the project's pipeline (created from Audio Settings Handler Class). |
+| **Get Setting Names** |  | `TArray<FName>` | Returns the names of every setting of this catalog and the included ones. |
 
-## UGameplaySettingsShared
+### UGameplaySettingRegistry
 
-Represents settings that are shared across different platforms or machines for a single user. Unlike UGameplaySettingsLocal which stores machine-specific performance settings, UGameplaySettingsShared is intended for gameplay-affecting preferences that would ideally travel with the user's account (via SaveGame). Examples: - Subtitle preferences (Enabled, Text Size, Color, Opacity) - Language/Culture preferences - Accessibility settings.
+Every setting of one local player, built from catalogs, Blueprint and C++. The settings subsystem owns it for as long as the player exists, so the menus and the game share the same values. Subclass it (Blueprint or C++) only to add settings that can't be written in a catalog.
 
 ```cpp no-numbers
-#include "Framework/GameplaySettingsShared.h"   // module GameplayCommonSettings
-class UGameplaySettingsShared : public ULocalPlayerSaveGame
-```
-
-**Blueprint functions**
-
-| Node | Inputs | Returns | Description |
-|---|---|---|---|
-| **Get Subtitles Enabled** |  | `bool` | Gets whether subtitles are enabled |
-| **Set Subtitles Enabled** | `bool Value` |  | Sets whether subtitles are enabled |
-| **Get Subtitles Text Size** |  | `EGameplaySubtitleDisplayTextSize` | Gets the preferred text size for subtitles |
-| **Set Subtitles Text Size** | `EGameplaySubtitleDisplayTextSize Value` |  | Sets the preferred text size for subtitles |
-| **Get Subtitles Text Color** |  | `EGameplaySubtitleDisplayTextColor` | Gets the preferred text color for subtitles |
-| **Set Subtitles Text Color** | `EGameplaySubtitleDisplayTextColor Value` |  | Sets the preferred text color for subtitles |
-| **Get Subtitles Text Border** |  | `EGameplaySubtitleDisplayTextBorder` | Gets the preferred text border style for subtitles |
-| **Set Subtitles Text Border** | `EGameplaySubtitleDisplayTextBorder Value` |  | Sets the preferred text border style for subtitles |
-| **Get Subtitles Background Opacity** |  | `EGameplaySubtitleDisplayBackgroundOpacity` | Gets the preferred background opacity for subtitles |
-| **Set Subtitles Background Opacity** | `EGameplaySubtitleDisplayBackgroundOpacity Value` |  | Sets the preferred background opacity for subtitles |
-| **Get Color Blind Mode** |  | `EGameplayColorBlindMode` | Returns the color vision deficiency simulation/correction mode. |
-| **Set Color Blind Mode** | `EGameplayColorBlindMode NewColorBlindMode` |  | Sets and applies the color vision deficiency mode. |
-| **Get Color Blind Strength** |  | `int32` | Returns the color blind correction strength (0-10). |
-| **Set Color Blind Strength** | `int32 NewColorBlindStrength` |  | Sets and applies the color blind correction strength (clamped to 0-10). |
-| **Get Allow Audio In Background** |  | `EGameplayAllowBackgroundAudio` | Returns the background audio preference. |
-| **Set Allow Audio In Background** | `EGameplayAllowBackgroundAudio NewValue` |  | Sets and applies the background audio preference. |
-| **Get Mouse Sensitivity X** |  | `double` | Returns the mouse horizontal sensitivity multiplier. |
-| **Set Mouse Sensitivity X** | `double NewValue` |  | Sets the mouse horizontal sensitivity multiplier. |
-| **Get Mouse Sensitivity Y** |  | `double` | Returns the mouse vertical sensitivity multiplier. |
-| **Set Mouse Sensitivity Y** | `double NewValue` |  | Sets the mouse vertical sensitivity multiplier. |
-| **Get Invert Vertical Axis** |  | `bool` | Returns true when the vertical look axis is inverted. |
-| **Set Invert Vertical Axis** | `bool NewValue` |  | Sets whether the vertical look axis is inverted. |
-| **Get Gamepad Look Sensitivity** |  | `double` | Returns the gamepad look sensitivity multiplier (read by UGameplayInputModifier_SettingBasedScalar). |
-| **Set Gamepad Look Sensitivity** | `double NewValue` |  | Sets the gamepad look sensitivity multiplier. |
-| **Get Invert Horizontal Axis** |  | `bool` | Returns true when the horizontal look axis is inverted. |
-| **Set Invert Horizontal Axis** | `bool NewValue` |  | Sets whether the horizontal look axis is inverted. |
-| **Get Gamepad Move Stick Dead Zone** |  | `float` | Getter for gamepad move stick dead zone value. |
-| **Set Gamepad Move Stick Dead Zone** | `const float NewValue` |  | Setter for gamepad move stick dead zone value. |
-| **Get Gamepad Look Stick Dead Zone** |  | `float` | Getter for gamepad look stick dead zone value. |
-| **Set Gamepad Look Stick Dead Zone** | `const float NewValue` |  | Setter for gamepad look stick dead zone value. |
-| **Get Trigger Haptics Enabled** |  | `bool` | Returns true when trigger haptics are enabled. |
-| **Set Trigger Haptics Enabled** | `const bool NewValue` |  | Sets whether trigger haptics are enabled. |
-| **Get Trigger Pull Uses Haptic Threshold** |  | `bool` | Returns true when trigger pulls use the haptic threshold. |
-| **Set Trigger Pull Uses Haptic Threshold** | `const bool NewValue` |  | Sets whether trigger pulls use the haptic threshold. |
-| **Get Trigger Haptic Strength** |  | `uint8` | Returns the trigger haptic strength. |
-| **Set Trigger Haptic Strength** | `const uint8 NewValue` |  | Sets the trigger haptic strength. |
-| **Get Trigger Haptic Start Position** |  | `uint8` | Returns the trigger haptic start position. |
-| **Set Trigger Haptic Start Position** | `const uint8 NewValue` |  | Sets the trigger haptic start position. |
-| **Get Force Feedback Enabled** |  | `bool` | Returns true when controller vibration is enabled. |
-| **Set Force Feedback Enabled** | `const bool NewValue` |  | Sets whether controller vibration is enabled. |
-| **Get UI Scale** |  | `float` | Returns the UI scale multiplier (1 = designed size). |
-| **Set UI Scale** | `float NewValue` |  | Sets and applies the UI scale multiplier (clamped to 0.5-2; primary player only, it scales every viewport). |
-| **Get Reduce Motion** |  | `bool` | Returns true when widget transitions are skipped (reduce motion). |
-| **Set Reduce Motion** | `bool bNewValue` |  | Sets and applies reduce motion (Gameplay Common UI transitions complete instantly). |
-| **Get High Contrast** |  | `bool` | Returns true when the high contrast theme is requested. |
-| **Set High Contrast** | `bool bNewValue` |  | Sets and applies high contrast (switches to the project's HighContrastTheme). |
-
-## UGameplaySettingRegistry
-
-Manages the registry of gameplay settings for a local player. This abstract class serves as the foundation for gameplay settings registries. It maintains a collection of settings, provides functionality for initialization, querying, and filtering settings, and handles setting-related events. The registry keeps track of both top-level settings and all registered settings, allowing for hierarchical organization of settings. It also manages the relationship between settings and the owning local player.
-
-```cpp no-numbers
-#include "Framework/GameplaySettingRegistry.h"   // module GameplayCommonSettings
+#include "Core/GameplaySettingRegistry.h"   // module GameplayCommonSettings
 class UGameplaySettingRegistry : public UObject
 ```
 
-## UGameplaySetting
+**Properties**
 
-Base class for all gameplay settings. UGameplaySetting represents a single configurable setting in the game. Settings can be organized hierarchically, have edit conditions that control their visibility and editability, and can depend on other settings. Settings support: - Localized display names and descriptions - Dynamic visibility and editability based on conditions - Analytics reporting - Tagging for categorization and filtering - Parent-child relationships for hierarchical organization.
-
-```cpp no-numbers
-#include "Framework/GameplaySetting.h"   // module GameplayCommonSettings
-class UGameplaySetting : public UObject
-```
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `DefaultCatalogs` | `TArray<TSoftObjectPtr<UGameplaySettingCatalog>>` |  | Catalogs always used by this registry class, before the ones of the project settings. |
 
 **Blueprint functions**
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
-| **Get Dev Name** |  | `FName` | Gets the non-localized developer name for this setting The developer name is a unique identifier for this setting within its registry. It should remain constant and is used for lookup and serialization purposes. |
-| **Get Display Name** |  | `FText` | Gets the localized display name for the UI |
-| **Get Display Name Visibility** |  | `ESlateVisibility` | Gets whether the display name should be visible in the UI |
-| **Get Description Rich Text** |  | `FText` | Gets the rich text description for tooltips/detail panels |
-| **Get Tags** |  | `const FGameplayTagContainer&` | Gets the tags associated with this setting for filtering/logic |
-| **Get Dynamic Details** |  | `FText` | Gets the dynamic details about this setting This may be information like current FPS, account numbers, or real-time hardware stats that shouldn't be searched but should be displayed. |
-| **Get Warning Rich Text** |  | `FText` | Gets any warning text (e.g., "Requires Restart") associated with this setting |
-
-## UGameplaySettingCollection
-
-Represents a collection of related gameplay settings. UGameplaySettingCollection is a container that groups multiple settings together. It provides hierarchical organization by allowing settings to be nested within collections, making it easier to organize and manage related settings. Collections can contain both individual settings and other collections, enabling complex setting hierarchies.
-
-```cpp no-numbers
-#include "Framework/GameplaySettingCollection.h"   // module GameplayCommonSettings
-class UGameplaySettingCollection : public UGameplaySetting
-```
-
-## UGameplaySettingCollectionPage
-
-A collection that represents a navigable page of settings. UGameplaySettingCollectionPage extends UGameplaySettingCollection to represent a navigable page in the settings UI. Unlike regular collections, pages are selectable and can trigger navigation events. Pages are typically used as top-level categories in settings menus, such as "Graphics", "Audio", "Gameplay", etc.
-
-```cpp no-numbers
-#include "Framework/GameplaySettingCollection.h"   // module GameplayCommonSettings
-class UGameplaySettingCollectionPage : public UGameplaySettingCollection
-```
-
-## UGameplaySettingValueScalarDynamic
-
-Represents a scalar setting that fetches and stores its value dynamically. UGameplaySettingValueScalarDynamic interfaces with external data (like C++ properties or CVars) using data sources. It provides extensive support for formatting numeric values into text and supports restricting the user-interactive range within the actual source data range.
-
-```cpp no-numbers
-#include "Framework/GameplaySettingValueScalarDynamic.h"   // module GameplayCommonSettings
-class UGameplaySettingValueScalarDynamic : public UGameplaySettingValueScalar
-```
-
-## UGameplaySettingValueDiscreteDynamic
-
-Represents a discrete setting that fetches and stores its options dynamically. UGameplaySettingValueDiscreteDynamic uses data sources (Getter/Setter) to interface with external data (like C++ properties or CVars). Options are added as string/text pairs, allowing for flexible mapping between internal values and user-facing text.
-
-```cpp no-numbers
-#include "Framework/GameplaySettingValueDiscreteDynamic.h"   // module GameplayCommonSettings
-class UGameplaySettingValueDiscreteDynamic : public UGameplaySettingValueDiscrete
-```
-
-## UGameplaySettingValueKeyboard
-
-Setting that edits the key bindings of one Enhanced Input player-mappable action (keyboard/mouse or gamepad).
-
-```cpp no-numbers
-#include "Framework/GameplaySettingValueKeyboard.h"   // module GameplayCommonSettings
-class UGameplaySettingValueKeyboard : public UGameplaySettingValue
-```
-
-## UGameplaySettingAction
-
-Represents a setting that performs an action when activated. UGameplaySettingAction is a special type of setting that doesn't store a value but instead triggers an action when the user interacts with it. Actions can be: - **Named Actions**: Using GameplayTags to identify specific actions (e.g., "Settings.ShowCredits") - **Custom Actions**: Binding custom functions for specialized behavior Common uses include: - Opening supplementary screens (Credits, EULA, Privacy Policy) - Triggering game-specific commands (Screenshot, Reset Controls) - Executing confirmation dialogs By default, actions don't mark settings as changed (dirty), but this can be configured for actions that modify persistent state.
-
-```cpp no-numbers
-#include "Framework/GameplaySettingAction.h"   // module GameplayCommonSettings
-class UGameplaySettingAction : public UGameplaySetting
-```
-
-## UGameplaySettingVisualData
-
-Data asset that maps settings to their visual representations in the UI UGameplaySettingVisualData is used to decide: 1. Which UUserWidget (ListEntry) to use for a particular setting in a list. 2. Which additional widgets (DetailExtensions) to show for a setting in the detail pane. Mapping can be done by either the setting's C++ class or its unique FName identifier.
-
-```cpp no-numbers
-#include "Framework/GameplaySettingVisualData.h"   // module GameplayCommonSettings
-class UGameplaySettingVisualData : public UDataAsset
-```
-
-**Properties**
-
-| Property | Type | Default | Description |
-|---|---|---|---|
-| `EntryWidgetForClass` | `TMap<TSubclassOf<UGameplaySetting>, TSubclassOf<UGameplaySettingListEntryBase>>` |  | Maps setting classes to their list entry widget types |
-| `EntryWidgetForName` | `TMap<FName, TSubclassOf<UGameplaySettingListEntryBase>>` |  | Maps specific setting names to their list entry widget types (overrides class mapping) |
-| `ExtensionsForClasses` | `TMap<TSubclassOf<UGameplaySetting>, FGameplaySettingClassExtensions>` |  | Maps setting classes to their default set of detail extensions |
-| `ExtensionsForName` | `TMap<FName, FGameplaySettingNameExtensions>` |  | Maps specific setting names to additional detail extensions |
-
-## UGameplaySettingScreen
-
-Top-level activatable widget for a full settings menu screen. UGameplaySettingScreen provides the high-level orchestration for a settings menu, including: - Creating and managing the UGameplaySettingRegistry - Tracking change state (dirty/applied) via FGameplaySettingRegistryChangeTracker - Handling global actions like Apply, Cancel, and Reset - Input action mapping for standard settings operations - Managing the underlying UGameplaySettingPanel.
-
-```cpp no-numbers
-#include "Widgets/GameplaySettingScreen.h"   // module GameplayCommonSettings
-class UGameplaySettingScreen : public UGameplayActivatableWidget
-```
-
-**Properties**
-
-| Property | Type | Default | Description |
-|---|---|---|---|
-| `RegistryClass` | `TSubclassOf<UGameplaySettingRegistry>` |  | The class of registry to instantiate for this screen |
-| `ReturnBehavior` | `EGameplaySettingsReturnBehavior` | `EGameplaySettingsReturnBehavior::ApplyChanges` | What happens to unapplied changes when the player leaves the screen. |
-| `bConfirmRiskyChanges` | `bool` | `false` | After applying settings tagged GameplayCommonSettings.Setting.RequiresConfirmation, asks the player to keep them and reverts them on timeout. |
-| `ConfirmationTimeout` | `float` | `15.0f` | Seconds before unconfirmed settings revert. |
-| `ApplyAction` | `UInputAction*` |  | Input action for Applying changes |
-| `CancelAction` | `UInputAction*` |  | Input action for Canceling changes |
-| `ReturnAction` | `UInputAction*` |  | Input action for Returning to previous page/screen |
-
-**Bind names**
-
-| Name in the designer | Type | Required |
-|---|---|---|
-| `Settings_Panel` | `UGameplaySettingPanel` | yes |
-
-**Blueprint functions**
-
-| Node | Inputs | Returns | Description |
-|---|---|---|---|
-| **Navigate To Setting** | `FName SettingDevName` |  | Navigates the settings list to focus a specific setting |
-| **Navigate To Settings** | `const TArray<FName>& SettingDevNames` |  | Navigates to a filtered view of multiple settings |
-| **Attempt To Pop Navigation** |  | `bool` | Attempts to pop the sub-page navigation stack |
-| **Get Setting Collection** | `FName SettingDevName, bool& HasAnySettings` | `UGameplaySettingCollection*` | Retrieves a setting collection by name |
-| **Has Any Setting Dirty** |  | `bool` | Returns true if any setting has a pending modification. |
-| **Reset All To Default** |  |  | Resets every resettable, enabled setting of the registry to its default value (apply to keep it). |
-| **Reset Visible To Default** |  |  | Resets the resettable settings of the page currently shown to their default values (apply to keep it). |
-| **Is Awaiting Confirmation** |  | `bool` | Returns true while the "keep these settings?" countdown is running. |
-| **Cancel Changes** |  |  | Reverts all unapplied changes in the registry and tracker |
-| **Apply Changes** |  |  | Saves all pending changes in the registry to disk/application |
-| **Have Settings Been Changed** |  | `bool` | Returns true if any setting has a pending modification |
+| **Rebuild Settings** |  |  | Discards every setting and builds them again, keeping the values. |
+| **Add Catalog** | `UGameplaySettingCatalog* Catalog` |  | Adds a catalog and rebuilds (Game Features, DLC, mods). |
+| **Remove Catalog** | `UGameplaySettingCatalog* Catalog` |  | Removes a catalog and rebuilds. |
+| **Get Local Player** |  | `ULocalPlayer*` | Returns the player the settings belong to. |
+| **Is Built** |  | `bool` | Returns true once every setting exists and has its value. |
+| **Add Page** | `FName PageName, FText DisplayName` | `UGameplaySettingPage*` | Adds a page, or returns the page that already has this name. |
+| **Add Setting To Group** | `UGameplaySettingGroup* Group, TSubclassOf<UGameplaySetting> SettingClass, FName SettingName, FText DisplayName` | `UGameplaySetting*` | Creates a setting inside a page or group. The class carries the range, the options and the default: use a Blueprint child of a setting class. |
+| **Find Setting** | `FName SettingName` | `UGameplaySetting*` | Finds a setting by name. |
+| **Get Pages** | `bool bOnlyWithVisibleSettings` | `TArray<UGameplaySettingPage*>` | Returns the top level pages in order, optionally without the ones that have nothing to show. |
+| **Get Settings** | `const FGameplaySettingFilter& Filter` | `TArray<UGameplaySetting*>` | Returns the settings that pass a filter, in the order they are shown. |
+| **Has Unapplied Changes** |  | `bool` | Returns true when the player changed something and hasn't applied it. |
+| **Apply Changes** |  |  | Applies and saves every change. Settings that need confirmation wait for Confirm Changes and are not saved until then. |
+| **Revert Changes** |  |  | Discards every unapplied change. |
+| **Is Awaiting Confirmation** |  | `bool` | Returns true while applied settings wait for the player to keep them. |
+| **Confirm Changes** |  |  | Keeps and saves the settings waiting for confirmation. |
+| **Revert Unconfirmed Changes** |  |  | Puts back the values the settings waiting for confirmation had before. |
+| **Reset To Defaults** | `const FGameplaySettingFilter& Filter` |  | Resets the enabled, resettable settings that pass a filter (an empty filter is everything); the player still has to apply it. |
+| **Refresh Changed Settings** |  |  | Checks every setting for changes made outside the registry (a benchmark, a console command). |
 
 **Events you can override**
 
 | Event | Inputs | Returns | Description |
 |---|---|---|---|
-| **Handle Setting Dirty State Changed** | `bool bSettingsDirty` |  | Called when the dirty state of the settings registry changes |
-| **Handle Apply Action** |  |  | Action handler for the Apply input |
-| **Handle Cancel Action** |  |  | Action handler for the Cancel input |
-| **Handle Return Action** |  |  | Action handler for the Return/Back input |
-| **On Confirmation Resolved** | `bool bKept` |  | Called after the player kept (or let revert) settings that required confirmation. |
-| **Handle Setting Changed** | `UGameplaySetting* Setting, EGameplaySettingChangeReason Reason` |  | Internal callback for registry change notifications |
-
-## UGameplaySettingPanel
-
-Core widget for displaying a list of settings and their details. UGameplaySettingPanel connects a UGameplaySettingRegistry to a ListView and a DetailView. It manages: - Filtering and search logic via FGameplaySettingFilterState - Navigation between nested settings pages (sub-pages) - Displaying detail information for the hovered/selected setting - Gamepad focus orchestration.
-
-```cpp no-numbers
-#include "Widgets/GameplaySettingPanel.h"   // module GameplayCommonSettings
-class UGameplaySettingPanel : public UCommonUserWidget
-```
-
-**Properties**
-
-| Property | Type | Default | Description |
-|---|---|---|---|
-| `NamedActionWidgets` | `TMap<FGameplayTag, TSoftClassPtr<UCommonActivatableWidget>>` |  | Widgets pushed onto the modal layer when a setting runs a named action (Safe Zone, Brightness...); they receive the setting through IGameplaySettingActionInterface. |
-
-**Bind names**
-
-| Name in the designer | Type | Required |
-|---|---|---|
-| `ListView_Settings` | `UGameplaySettingListView` | yes |
-| `Details_Settings` | `UGameplaySettingDetailView` | yes |
-
-**Blueprint functions**
-
-| Node | Inputs | Returns | Description |
-|---|---|---|---|
-| **Get Visible Settings** |  | `TArray<UGameplaySetting*>` | Gets the list of settings currently passing the filter |
-| **Get Setting List View** |  | `UGameplaySettingListView*` | Returns the list view showing the settings. |
-| **Get All Settings Widgets** |  | `TArray<UGameplaySettingListEntryBase*>` | Returns every entry widget of the list. |
-| **Get Setting Entry For Setting** | `UGameplaySetting* Setting` | `UGameplaySettingListEntryBase*` | Returns the entry widget showing the setting (null if not generated). |
-
-**Events you can override**
-
-| Event | Inputs | Returns | Description |
-|---|---|---|---|
-| **On Setting Selected** | `const FName& SettingDevName` |  | Selects a specific setting in the list by its developer name |
-| **On Item Hovered Changed** | `UObject* Item, bool bHoreved` |  | Handler for entry hover events from the list view |
-| **On Item Selection Changed** | `UObject* Item` |  | Handler for selection changes in the list view |
-| **On Fill Setting Details** | `UGameplaySetting* InSetting` |  | Internal helper to update the detail view with a specific setting's info |
-| **On Setting Named Action** | `UGameplaySetting* InSetting, FGameplayTag GameSettingsActionTag` |  | Handler for triggering actions (like Reset, Gamma test) from settings |
-| **On Setting Navigation** | `UGameplaySetting* InSetting` |  | Handler for entering sub-page collections |
-| **On Setting Edit Condition Changed** | `UGameplaySetting* InSetting` |  | Callback when a setting's edit state (visible/editable/disabled) changes |
+| **On Build Settings** |  |  | Adds settings in Blueprint, after the catalogs, with Add Page and Add Setting To Group. |
 
 **Event dispatchers**
 
 | Event | Parameters | Description |
 |---|---|---|
-| `OnExecuteNamedActionBlueprint` | `UGameplaySetting* Setting, FGameplayTag ActionTag` | Blueprint-exposed event for setting actions |
+| `OnSettingChanged` | `UGameplaySetting* Setting, EGameplaySettingChangeReason Reason` | Fired when the value of any setting changes. |
+| `OnUnappliedChanges` | `bool bHasUnappliedChanges` | Fired when unapplied changes appear or are gone. |
+| `OnActionExecuted` | `UGameplaySettingAction* Action, FGameplayTag ActionTag` | Fired when a button setting is pressed. |
+| `OnSettingsBuilt` |  | Fired after the settings were built or rebuilt; widgets must drop the old objects. |
 
-## UGameplaySettingListView
+### UGameplaySettingsLibrary
 
-A specialized ListView for displaying and interacting with game settings. This widget automates the creation of setting entries. It uses UGameplaySettingVisualData to determine which entry class (slider, rotator, etc.) to instantiate based on the type of setting object being displayed. Every entry widget managed by this list must inherit from UGameplaySettingListEntryBase.
-
-```cpp no-numbers
-#include "Widgets/GameplaySettingListView.h"   // module GameplayCommonSettings
-class UGameplaySettingListView : public UListView
-```
-
-**Properties**
-
-| Property | Type | Default | Description |
-|---|---|---|---|
-| `VisualData` | `UGameplaySettingVisualData*` |  | Data Asset mapping setting classes to their respective entry widget classes |
-
-**Blueprint functions**
-
-| Node | Inputs | Returns | Description |
-|---|---|---|---|
-| **Get All Settings Entries** |  | `TArray<UGameplaySettingListEntryBase*>` | Returns every entry widget currently generated by the list. |
-| **Get Setting Entry For Setting** | `UGameplaySetting* Setting` | `UGameplaySettingListEntryBase*` | Returns the entry widget showing the setting (null if not generated). |
-| **Get Setting Visual Data** |  | `UGameplaySettingVisualData*` | Returns the visual data mapping setting classes to entry widget classes. |
-
-## UGameplaySettingListEntryBase
-
-Abstract base class for all entries in a Gameplay Setting List. Provides core functionality for binding to a UGameplaySetting, handling edit condition changes, and managing focus for gamepad navigation.
+Reads and changes settings from gameplay. Every node uses the first local player when Player Controller is empty.
 
 ```cpp no-numbers
-#include "Widgets/GameplaySettingListEntry.h"   // module GameplayCommonSettings
-class UGameplaySettingListEntryBase : public UCommonUserWidget
-```
-
-**Properties**
-
-| Property | Type | Default | Description |
-|---|---|---|---|
-| `bIsHovered` | `bool` |  | True while the entry is hovered. |
-
-**Bind names**
-
-| Name in the designer | Type | Required |
-|---|---|---|
-| `Background` | `UUserWidget` | no |
-
-**Blueprint functions**
-
-| Node | Inputs | Returns | Description |
-|---|---|---|---|
-| **Update Hovered State** | `bool bNewHoveredState` |  | Updates the hovered state and notifies Blueprint. |
-
-**Events you can override**
-
-| Event | Inputs | Returns | Description |
-|---|---|---|---|
-| **On Hovered State Changed** | `bool bHoveredState` |  | Called when the hovered state changes. |
-| **Get Primary Gamepad Focus Widget** |  | `UWidget*` | Blueprint event to determine which sub-widget should receive focus when using a gamepad |
-
-## UGameplaySettingListEntry_SettingDiscrete
-
-Entry for discrete settings, using a rotator and increment/decrement buttons.
-
-```cpp no-numbers
-#include "Widgets/GameplaySettingListEntry.h"   // module GameplayCommonSettings
-class UGameplaySettingListEntry_SettingDiscrete : public UGameplaySettingListEntry_Setting
-```
-
-**Bind names**
-
-| Name in the designer | Type | Required |
-|---|---|---|
-| `Panel_Value` | `UPanelWidget` | yes |
-| `Rotator_SettingValue` | `UGameplaySettingRotator` | yes |
-| `Button_Decrease` | `UCommonButtonBase` | yes |
-| `Button_Increase` | `UCommonButtonBase` | yes |
-
-## UGameplaySettingListEntry_SettingScalar
-
-Entry for scalar settings (sliders) used for numeric ranges.
-
-```cpp no-numbers
-#include "Widgets/GameplaySettingListEntry.h"   // module GameplayCommonSettings
-class UGameplaySettingListEntry_SettingScalar : public UGameplaySettingListEntry_Setting
-```
-
-**Bind names**
-
-| Name in the designer | Type | Required |
-|---|---|---|
-| `Panel_Value` | `UPanelWidget` | yes |
-| `Slider_SettingValue` | `UAnalogSlider` | yes |
-| `Text_SettingValue` | `UCommonTextBlock` | yes |
-
-**Events you can override**
-
-| Event | Inputs | Returns | Description |
-|---|---|---|---|
-| **On Value Changed** | `float Value` |  | Blueprint event fired when value changes |
-| **On Default Value Changed** | `float DefaultValue` |  | Blueprint event fired when the default value of the setting changes |
-
-## UGameplaySettingListEntry_SettingAction
-
-Entry for action-based settings, displaying a single button.
-
-```cpp no-numbers
-#include "Widgets/GameplaySettingListEntry.h"   // module GameplayCommonSettings
-class UGameplaySettingListEntry_SettingAction : public UGameplaySettingListEntry_Setting
-```
-
-**Bind names**
-
-| Name in the designer | Type | Required |
-|---|---|---|
-| `Button_Action` | `UCommonButtonBase` | yes |
-
-**Events you can override**
-
-| Event | Inputs | Returns | Description |
-|---|---|---|---|
-| **On Setting Assigned** | `const FText& ActionText` |  | Blueprint callback when setting is first assigned |
-
-## UGameplaySettingListEntry_SettingNavigation
-
-Entry for settings that navigate to another collection or sub-page.
-
-```cpp no-numbers
-#include "Widgets/GameplaySettingListEntry.h"   // module GameplayCommonSettings
-class UGameplaySettingListEntry_SettingNavigation : public UGameplaySettingListEntry_Setting
-```
-
-**Bind names**
-
-| Name in the designer | Type | Required |
-|---|---|---|
-| `Button_Navigate` | `UCommonButtonBase` | yes |
-
-**Events you can override**
-
-| Event | Inputs | Returns | Description |
-|---|---|---|---|
-| **On Setting Assigned** | `const FText& ActionText` |  | Blueprint callback when setting is first assigned |
-
-## UGameplaySettingListEntry_KeyboardInput
-
-List entry that edits the primary and secondary key bindings of one input action.
-
-```cpp no-numbers
-#include "Widgets/GameplaySettingListEntry.h"   // module GameplayCommonSettings
-class UGameplaySettingListEntry_KeyboardInput : public UGameplaySettingListEntry_Setting
-```
-
-**Properties**
-
-| Property | Type | Default | Description |
-|---|---|---|---|
-| `PressAnyKeyPanelClass` | `TSubclassOf<UGameplaySettingPressAnyKey>` |  | Modal panel that captures the next key press. |
-| `KeyAlreadyBoundWarningPanelClass` | `TSubclassOf<UGameplaySettingKeyAlreadyBound>` |  | Modal panel that warns when the chosen key is already used by another action. |
-
-**Bind names**
-
-| Name in the designer | Type | Required |
-|---|---|---|
-| `Button_PrimaryKey` | `UGameplayButtonBase` | yes |
-| `Button_SecondaryKey` | `UGameplayButtonBase` | yes |
-| `Button_Clear` | `UGameplayButtonBase` | yes |
-| `Button_ResetToDefault` | `UGameplayButtonBase` | yes |
-
-## UGameplaySettingDetailView
-
-Widget that displays detailed information and extended controls for a setting. The detail view typically appears when a setting is hovered or selected. It shows: - Setting Name - Description (Rich Text) - Dynamic details (e.g. current value vs base value) - Warnings or error messages - Disabled reasons - Any registered Detail Extensions (specialized sub-widgets) It uses a widget pool to efficiently manage extension widgets.
-
-```cpp no-numbers
-#include "Widgets/GameplaySettingDetailView.h"   // module GameplayCommonSettings
-class UGameplaySettingDetailView : public UCommonUserWidget
-```
-
-**Properties**
-
-| Property | Type | Default | Description |
-|---|---|---|---|
-| `VisualData` | `UGameplaySettingVisualData*` |  | Data Asset mapping settings to their extension widgets |
-
-**Bind names**
-
-| Name in the designer | Type | Required |
-|---|---|---|
-| `Text_SettingName` | `UCommonTextBlock` | no |
-| `RichText_Description` | `UCommonRichTextBlock` | no |
-| `RichText_DynamicDetails` | `UCommonRichTextBlock` | no |
-| `RichText_WarningDetails` | `UCommonRichTextBlock` | no |
-| `RichText_DisabledDetails` | `UCommonRichTextBlock` | no |
-| `Box_DetailsExtension` | `UVerticalBox` | no |
-
-## UGameplaySettingDetailExtension
-
-Base class for widgets that extend the functionality of a setting's detail view. Extensions are auxiliary widgets that provide additional UI elements or information for a specific setting (e.g., a "Restore Default" button, a descriptive image, or a specialized control).
-
-```cpp no-numbers
-#include "Widgets/GameplaySettingDetailExtension.h"   // module GameplayCommonSettings
-class UGameplaySettingDetailExtension : public UCommonUserWidget
-```
-
-**Events you can override**
-
-| Event | Inputs | Returns | Description |
-|---|---|---|---|
-| **On Setting Assigned** | `UGameplaySetting* InSetting` |  | Blueprint event fired when a setting is assigned |
-| **On Setting Value Changed** | `UGameplaySetting* InSetting` |  | Blueprint event fired when the assigned setting's value changes |
-
-## UGameplaySettingPressAnyKey
-
-An overlay widget that waits for the user to press any key or button. Commonly used for keybinding screens where the user needs to select a new input for an action. It uses an input pre-processor to catch any input before it reaches other widgets.
-
-```cpp no-numbers
-#include "Widgets/GameplaySettingPressAnyKey.h"   // module GameplayCommonSettings
-class UGameplaySettingPressAnyKey : public UCommonActivatableWidget
+#include "Utilities/GameplaySettingsLibrary.h"   // module GameplayCommonSettings
+class UGameplaySettingsLibrary : public UBlueprintFunctionLibrary
 ```
 
 **Blueprint functions**
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
-| **Set Accepted Keys** | `bool bInAcceptKeyboardAndMouse, bool bInAcceptGamepad` |  | Sets which keys can be selected (default: keyboard and mouse only, a gamepad key cancels); Escape always cancels, Start too when gamepad keys are accepted. |
-| **Accepts Gamepad Keys** |  | `bool` | Returns true when gamepad keys can be selected. |
+| **Get Setting Bool** | `FName SettingName, const APlayerController* PlayerController` | `bool` | Returns the value of a toggle. |
+| **Get Setting Float** | `FName SettingName, const APlayerController* PlayerController` | `double` | Returns the value of a slider or a numeric choice. |
+| **Get Setting Integer** | `FName SettingName, const APlayerController* PlayerController` | `int32` | Returns the value of a slider or a numeric choice, rounded. |
+| **Get Setting String** | `FName SettingName, const APlayerController* PlayerController` | `FString` | Returns the saved text of any setting; for a choice, the value of the selected option. |
+| **Set Setting Bool** | `FName SettingName, bool bValue, bool bApplyAndSave, const APlayerController* PlayerController` | `bool` | Changes a toggle. With Apply And Save off the change waits for Apply Changes, like in a menu. |
+| **Set Setting Float** | `FName SettingName, double Value, bool bApplyAndSave, const APlayerController* PlayerController` | `bool` | Changes a slider or a numeric choice. With Apply And Save off the change waits for Apply Changes, like in a menu. |
+| **Set Setting String** | `FName SettingName, const FString& Value, bool bApplyAndSave, const APlayerController* PlayerController` | `bool` | Changes any setting from its saved text. With Apply And Save off the change waits for Apply Changes, like in a menu. |
+| **Find Setting** | `FName SettingName, const APlayerController* PlayerController` | `UGameplaySetting*` | Finds a setting by name. |
+| **Get Setting Registry** | `const APlayerController* PlayerController` | `UGameplaySettingRegistry*` | Returns every setting of a player. |
+| **Get Profile Settings** | `const APlayerController* PlayerController` | `UGameplayProfileSettings*` | Returns the profile (save game) of a player. |
+| **Is Platform Capability Supported** | `EGameplayPlatformCapability Capability` | `bool` | Returns true when the platform or the hardware can do something. |
 
-## UGameplaySettingKeyAlreadyBound
+## Settings
 
-Feedback widget shown when a user tries to bind a key that's already in use. This widget extends the "Press Any Key" flow to include specific feedback about binding conflicts, allowing the user to see what they are about to overwrite.
+### UGameplaySetting
 
-```cpp no-numbers
-#include "Widgets/GameplaySettingKeyAlreadyBound.h"   // module GameplayCommonSettings
-class UGameplaySettingKeyAlreadyBound : public UGameplaySettingPressAnyKey
-```
-
-**Bind names**
-
-| Name in the designer | Type | Required |
-|---|---|---|
-| `Text_Warning` | `UCommonTextBlock` | yes |
-| `Text_Cancel` | `UCommonTextBlock` | yes |
-
-## UGameplaySafeZoneEditor
-
-Full-screen editor for the safe zone (TV overscan): stick, arrows or mouse wheel resize it live; Done keeps it, back reverts. Opened by the "UI.Action.EditSafeZone" named action (see the settings panel's Named Action Widgets).
+Base of everything shown in a settings screen: values, groups, pages and buttons. The same class is used everywhere. In a Gameplay Setting Catalog the object is a template edited in the details panel; the registry duplicates it for each local player. In C++ or in a Blueprint registry it is created directly.
 
 ```cpp no-numbers
-#include "Widgets/GameplaySafeZoneEditor.h"   // module GameplayCommonSettings
-class UGameplaySafeZoneEditor : public UGameplayActivatableWidget
+#include "Core/GameplaySetting.h"   // module GameplayCommonSettings
+class UGameplaySetting : public UObject
 ```
 
 **Properties**
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `MinScale` | `float` | `0.0f` | Smallest scale (0 = no safe zone padding). |
-| `MaxScale` | `float` | `1.0f` | Largest scale (1 = the platform's title-safe padding). |
-| `Step` | `float` | `0.01f` | Change per arrow press or wheel notch. |
-
-**Bind names**
-
-| Name in the designer | Type | Required |
-|---|---|---|
-| `Button_Done` | `UCommonButtonBase` | no |
-| `Button_Back` | `UCommonButtonBase` | no |
-| `Text_Value` | `UCommonTextBlock` | no |
+| `SettingName` | `FName` |  | Unique name of the setting. Saved values, conditions and the Get Setting nodes use it. |
+| `DisplayName` | `FText` |  | Text shown to the player. |
+| `Description` | `FText` |  | Rich text shown in the detail panel. |
+| `Warning` | `FText` |  | Warning shown in the detail panel (e.g. "Requires a restart"). |
+| `SettingTags` | `FGameplayTagContainer` |  | Tags for your own filters and logic. |
+| `EntryWidgetOverride` | `TSoftClassPtr<UGameplaySettingListEntry>` |  | Entry widget used for this setting only; empty uses the visual data of the list. |
+| `Conditions` | `TArray<UGameplaySettingCondition*>` |  | Every condition must be met for the setting to be shown and enabled. |
 
 **Blueprint functions**
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
-| **Confirm Safe Zone** |  |  | Keeps the current safe zone, saves it and closes. |
-| **Revert Safe Zone** |  |  | Reverts to the safe zone the editor opened with and closes. |
-| **Adjust Safe Zone** | `float Delta` |  | Changes the safe zone scale by Delta (clamped to MinScale..MaxScale). |
-| **Get Safe Zone Scale** |  | `float` | Returns the safe zone scale being edited. |
+| **Get Setting Name** |  | `FName` | Returns the unique name of the setting (saved values, conditions and gameplay code use it). |
+| **Get Display Name** |  | `FText` | Returns the text shown to the player. |
+| **Set Display Name** | `const FText& InDisplayName` |  | Changes the text shown to the player. |
+| **Get Description** |  | `FText` | Returns the rich text shown in the detail panel. |
+| **Set Description** | `const FText& InDescription` |  | Changes the rich text shown in the detail panel. |
+| **Get Warning** |  | `FText` | Returns the warning shown in the detail panel (e.g. "Requires a restart"). |
+| **Set Warning** | `const FText& InWarning` |  | Changes the warning shown in the detail panel. |
+| **Get Setting Tags** |  | `const FGameplayTagContainer&` | Returns the tags of the setting. |
+| **Get Registry** |  | `UGameplaySettingRegistry*` | Returns the registry the setting belongs to (null while it is a template). |
+| **Get Parent Group** |  | `UGameplaySettingGroup*` | Returns the group or page that contains the setting. |
+| **Get Local Player** |  | `ULocalPlayer*` | Returns the player the setting belongs to. |
+| **Get Edit State** |  | `const FGameplaySettingEditState&` | Returns whether the setting is visible, enabled and resettable, and why not. |
+| **Is Visible** |  | `bool` | Returns true when the setting is shown. |
+| **Is Enabled** |  | `bool` | Returns true when the setting can be changed. |
+| **Refresh Edit State** |  |  | Evaluates the conditions again; call it when something outside the settings changed. |
 
 **Events you can override**
 
 | Event | Inputs | Returns | Description |
 |---|---|---|---|
-| **On Safe Zone Changed** | `float Scale` |  | Called whenever the scale changes (update visuals here). |
+| **On Initialized** |  |  | Called once, after the whole tree exists: other settings can be found by name. |
+| **On Dependency Changed** | `UGameplaySetting* Dependency` |  | Called when a setting this one depends on changed. |
+| **Get Dynamic Details** |  | `FText` | Returns extra text for the detail panel, computed when it is shown. |
 
-## UGameplayBrightnessEditor
+**Event dispatchers**
 
-Brightness calibration screen ("adjust until the logo is barely visible"): the slider, arrows or stick change the display gamma live; Done keeps it, back reverts. Opened by the "UI.Action.EditBrightness" named action.
+| Event | Parameters | Description |
+|---|---|---|
+| `OnSettingChanged` | `UGameplaySetting* Setting, EGameplaySettingChangeReason Reason` | Fired when the value changes. |
+| `OnSettingStateChanged` | `UGameplaySetting* Setting` | Fired when the setting is shown, hidden, enabled, disabled, or its options or texts change. |
+
+### UGameplaySettingValue
+
+A setting that has a value: toggle, slider, choice, key binding... Every value travels as text (GetValueAsText / SetValueFromText). That one path stores it, compares it, reverts it and resets it, so a new kind of value only has to say how to read, clean and show its text.
 
 ```cpp no-numbers
-#include "Widgets/GameplayBrightnessEditor.h"   // module GameplayCommonSettings
-class UGameplayBrightnessEditor : public UGameplayActivatableWidget
+#include "Core/GameplaySettingValue.h"   // module GameplayCommonSettings
+class UGameplaySettingValue : public UGameplaySetting
 ```
 
 **Properties**
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `MinGamma` | `float` | `1.7f` | Gamma at brightness 0. |
-| `MaxGamma` | `float` | `2.7f` | Gamma at brightness 1. |
-| `Step` | `float` | `0.02f` | Change per arrow press (normalized). |
-
-**Bind names**
-
-| Name in the designer | Type | Required |
-|---|---|---|
-| `Slider_Brightness` | `USlider` | no |
-| `Button_Done` | `UCommonButtonBase` | no |
-| `Button_Back` | `UCommonButtonBase` | no |
-| `Text_Value` | `UCommonTextBlock` | no |
+| `bRequiresConfirmation` | `bool` | `false` | After applying, the player must confirm the change or it reverts by itself (resolution, window mode...). |
+| `Storage` | `EGameplaySettingStorage` | `EGameplaySettingStorage::Profile` | Where the value lives. |
+| `Binding` | `UGameplaySettingBinding*` |  | Reads and writes the value (engine settings, your own properties or a Blueprint class). |
+| `FormerNames` | `TArray<FName>` |  | Names this setting had in older versions of your game; their saved values are kept. |
+| `Effects` | `TArray<UGameplaySettingEffect*>` |  | What the value does: console variables, volumes, your own Blueprint effects... They also run when the game starts. |
 
 **Blueprint functions**
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
-| **Confirm Brightness** |  |  | Keeps the current brightness, saves it and closes. |
-| **Revert Brightness** |  |  | Reverts to the brightness the editor opened with and closes. |
-| **Set Brightness** | `float NormalizedValue` |  | Sets the brightness as a 0..1 value (mapped to MinGamma..MaxGamma). |
-| **Get Brightness** |  | `float` | Returns the brightness as a 0..1 value. |
+| **Get Value As Text** |  | `FString` | Returns the current value as saved text. |
+| **Set Value From Text** | `const FString& NewValue` | `bool` | Changes the value; the player still has to apply it. Returns false when nothing changed. |
+| **Is Default Value** |  | `bool` | Returns true when the current value is the default one. |
+| **Has Unapplied Change** |  | `bool` | Returns true when the value differs from the last applied one. |
+| **Reset To Default** |  |  | Goes back to the default value; the player still has to apply it. |
+| **Revert Value** |  |  | Discards the unapplied change of this setting. |
+| **Requires Confirmation** |  | `bool` | Returns true when the player must confirm the change after applying it, or it reverts by itself. |
+| **Get Storage** |  | `EGameplaySettingStorage` | Returns where the value lives. |
 
 **Events you can override**
 
 | Event | Inputs | Returns | Description |
 |---|---|---|---|
-| **On Brightness Changed** | `float NormalizedValue, float Gamma` |  | Called whenever the brightness changes. |
+| **Get Default Value As Text** |  | `FString` | Returns the default value as saved text. |
+| **Get Value Display Text** |  | `FText` | Returns the value the way the player reads it ("80%", "High"). |
+| **On Value Changed** | `EGameplaySettingChangeReason Reason` |  | Called after the value changed for any reason. |
+| **On Applied** |  |  | Called when the player applies the value, before it is saved. |
 
-## UGameplayPerfStatContainerBase
+### UGameplaySettingToggle
 
-Widget container that manages multiple performance statistic widgets. This panel is responsible for aggregating various performance stat widgets (like FPS, Ping, etc.) and controlling their visibility globally based on the user's performance settings.
+An on/off value. Shown in the editor as **Toggle**.
 
 ```cpp no-numbers
-#include "Widgets/GameplayPerfStatContainerBase.h"   // module GameplayCommonSettings
-class UGameplayPerfStatContainerBase : public UCommonUserWidget
+#include "Core/GameplaySettingToggle.h"   // module GameplayCommonSettings
+class UGameplaySettingToggle : public UGameplaySettingChoice
 ```
 
 **Properties**
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `StatDisplayModeFilter` | `EGameplayPerformanceStatDisplayMode` | `EGameplayPerformanceStatDisplayMode::TextAndGraph` | Filter for which display modes this container handles For example, one container might only display Text stats, while another displays Graph stats. |
+| `bDefaultValue` | `bool` | `false` | Default value. |
+| `OffText` | `FText` |  | Text of the "off" option. |
+| `OnText` | `FText` |  | Text of the "on" option. |
 
 **Blueprint functions**
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
-| **Update Visibility Of Children** |  |  | Refreshes the visibility of all child stat widgets Iterates through children and hides/shows them based on the current user preferences for performance stat display. |
+| **Is On** |  | `bool` | Returns true when the toggle is on. |
+| **Set Is On** | `bool bInIsOn` |  | Turns the toggle on or off. |
 
-## UGameplayPerfStatWidgetBase
+### UGameplaySettingChoice
 
-Base class for widgets displaying a single performance statistic. UGameplayPerfStatWidgetBase handles common functionality for displaying performance metrics like FPS, Ping, or Packet Loss. It supports showing a live graph if a UGameplayPerfStatGraph is provided in the widget hierarchy.
+A value picked from a list of options. Shown in the editor as **Choice**.
 
 ```cpp no-numbers
-#include "Widgets/GameplayPerfStatWidgetBase.h"   // module GameplayCommonSettings
-class UGameplayPerfStatWidgetBase : public UCommonUserWidget
+#include "Core/GameplaySettingChoice.h"   // module GameplayCommonSettings
+class UGameplaySettingChoice : public UGameplaySettingValue
 ```
 
 **Properties**
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `GraphLineColor` | `FColor` | `FColor(255, 255, 255, 255)` | Defined line color for the graph if present |
-| `GraphBackgroundColor` | `FColor` | `FColor(0, 0, 0, 128)` | Defined background color for the graph if present |
-| `GraphMaxYValue` | `double` | `33.0` | The max value of the Y axis to clamp the graph to. |
-| `StatToDisplay` | `EGameplayDisplayablePerformanceStat` |  | The performance statistic this widget is intended to track |
-
-**Bind names**
-
-| Name in the designer | Type | Required |
-|---|---|---|
-| `PerfStatGraph` | `UGameplayPerfStatGraph` | yes |
+| `Options` | `TArray<FGameplaySettingOption>` |  | Options typed by hand; ignored when there is an option source. |
+| `OptionSource` | `UGameplaySettingOptionSource*` |  | Fills the options from an enum, a range, a data table or your own class. |
+| `bKeepUnknownValue` | `bool` | `false` | Keeps a saved value even while it is not in the list (a device that is unplugged now). |
+| `DefaultOption` | `FString` |  | Value of the default option; empty uses the first one. |
 
 **Blueprint functions**
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
-| **Get Stat To Display** |  | `EGameplayDisplayablePerformanceStat` | Gets the performance stat type this widget is configured to display |
-| **Fetch Stat Value** |  | `double` | Polls the latest value for the associated stat |
-| **Update Graph Data** | `const float ScaleFactor` |  | Updates the associated graph with new data |
+| **Get Available Options** |  | `TArray<FGameplaySettingOption>` | Returns the options the player can select now. |
+| **Refresh Options** |  |  | Rebuilds the options; call it when the source has new ones (a device was plugged in...). |
+| **Find Option** | `const FString& OptionValue, FGameplaySettingOption& OutOption` | `bool` | Returns the text of an option from its value. |
+| **Get Selected Index** |  | `int32` | Returns the index of the current value in the available options, or -1. |
+| **Get Default Index** |  | `int32` | Returns the index of the default value in the available options, or -1. |
+| **Select Index** | `int32 Index` |  | Selects an available option by index. |
+| **Select Next** | `int32 Direction, bool bWrap` |  | Selects the next (1) or previous (-1) available option. |
 
-## UGameplayAudioSettingsHandler
+### UGameplaySettingSlider
 
-Applies the stored audio settings to the project's own audio pipeline (Control Buses, Sound Classes, MetaSounds, Wwise, FMOD...). The plugin never routes audio: subclass this in Blueprint or C++ and select it in Gameplay Common Settings > Audio. The base class only drives Overall, through the output volume of the engine's main submix (Project Settings > Audio).
+A number inside a range. Shown in the editor as **Slider**.
 
 ```cpp no-numbers
-#include "Framework/GameplayAudioSettingsHandler.h"   // module GameplayCommonSettings
+#include "Core/GameplaySettingSlider.h"   // module GameplayCommonSettings
+class UGameplaySettingSlider : public UGameplaySettingValue
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `DefaultValue` | `double` | `1.0` | Default value. |
+| `MinValue` | `double` | `0.0` | Smallest value. |
+| `MaxValue` | `double` | `1.0` | Largest value. |
+| `Step` | `double` | `0.05` | Distance between two values, counted from the smallest one. |
+| `Format` | `EGameplaySettingNumberFormat` | `EGameplaySettingNumberFormat::Percent` | How the value is written for the player. |
+| `Decimals` | `int32` | `0` | Number of decimal places. |
+| `DisplayPattern` | `FText` |  | Text around the number, e.g. "&#123;0&#125; FPS"; empty shows the number alone (percent formats add the sign). |
+| `DisplayMin` | `double` | `0.0` | Number shown at the start of the range. |
+| `DisplayMax` | `double` | `100.0` | Number shown at the end of the range. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Value** |  | `double` | Returns the current number. |
+| **Set Value** | `double NewValue` |  | Changes the number; it is clamped to the range and rounded to the step. |
+| **Get Normalized Value** |  | `double` | Returns the position of the value in the range, from 0 to 1. |
+| **Set Normalized Value** | `double NormalizedValue` |  | Changes the value from a position in the range, from 0 to 1. |
+| **Get Normalized Default Value** |  | `double` | Returns the position of the default value in the range, from 0 to 1. |
+| **Get Normalized Step** |  | `double` | Returns the size of one step, from 0 to 1. |
+| **Get Min Value** |  | `double` | Returns the smallest value. |
+| **Get Max Value** |  | `double` | Returns the largest value. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **Format Value** | `double Value, double NormalizedValue` | `FText` | Returns the value the way the player reads it. |
+
+### UGameplaySettingTextField
+
+A text the player types (name shown in the lobby, server address...). Shown in the editor as **Text Field**.
+
+```cpp no-numbers
+#include "Core/GameplaySettingTextField.h"   // module GameplayCommonSettings
+class UGameplaySettingTextField : public UGameplaySettingValue
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `DefaultText` | `FString` |  | Default text. |
+| `HintText` | `FText` |  | Text shown while the field is empty. |
+| `MaxLength` | `int32` | `32` | Largest number of characters; 0 is unlimited. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Max Length** |  | `int32` | Returns the largest number of characters (0 is unlimited). |
+| **Get Hint Text** |  | `FText` | Returns the text shown while the field is empty. |
+
+### UGameplaySettingPreset
+
+A choice that changes several settings at once and shows "Custom" when they match no preset. Nothing is stored: the other settings hold the values. Shown in the editor as **Preset**.
+
+```cpp no-numbers
+#include "Core/GameplaySettingPreset.h"   // module GameplayCommonSettings
+class UGameplaySettingPreset : public UGameplaySettingChoice
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Presets` | `TArray<FGameplaySettingPresetValues>` |  | Presets, in the order they are shown. |
+| `CustomText` | `FText` |  | Text shown when the settings match no preset. |
+
+### UGameplaySettingAction
+
+A button: opens a widget, tells listeners its tag was run, or runs your own code. Shown in the editor as **Button**.
+
+```cpp no-numbers
+#include "Core/GameplaySettingAction.h"   // module GameplayCommonSettings
+class UGameplaySettingAction : public UGameplaySetting
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `ActionText` | `FText` |  | Text of the button. |
+| `ActionTag` | `FGameplayTag` |  | Tag sent to the listeners of the registry (On Action Executed). |
+| `WidgetToOpen` | `TSoftClassPtr<UCommonActivatableWidget>` |  | Widget pushed when the action runs; it receives the setting through the Gameplay Setting Action interface. |
+| `WidgetLayer` | `FGameplayTag` |  | Layer that receives the widget. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Execute Action** |  |  | Runs the action. |
+| **Get Action Text** |  | `FText` | Returns the text of the button. |
+| **Get Action Tag** |  | `FGameplayTag` | Returns the tag sent to listeners. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Executed** |  |  | Called when the player presses the button. |
+
+### UGameplaySettingGroup
+
+A titled section that contains other settings. Shown in the editor as **Group**.
+
+```cpp no-numbers
+#include "Core/GameplaySettingGroup.h"   // module GameplayCommonSettings
+class UGameplaySettingGroup : public UGameplaySetting
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Settings` | `TArray<UGameplaySetting*>` |  | Settings of the group, in the order they are shown. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Settings** |  | `TArray<UGameplaySetting*>` | Returns the settings directly inside the group. |
+| **Has Visible Settings** |  | `bool` | Returns true when at least one setting below the group is visible. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Build Settings** |  |  | Lets a group class create its children in Blueprint (Add Setting); called while the registry is being built. |
+
+### UGameplaySettingPage
+
+A page of settings. Pages of a catalog become the tabs of the screen; a page inside another one is opened from a list entry. Shown in the editor as **Page**.
+
+```cpp no-numbers
+#include "Core/GameplaySettingGroup.h"   // module GameplayCommonSettings
+class UGameplaySettingPage : public UGameplaySettingGroup
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `PageIcon` | `TSoftObjectPtr<UTexture2D>` |  | Icon of the page (tabs and page lists). |
+| `NavigationText` | `FText` |  | Text of the button that opens the page when it is inside another page; empty uses the display name. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Navigation Text** |  | `FText` | Returns the text of the button that opens the page (the display name when empty). |
+| **Get Page Icon** |  | `UTexture2D*` | Returns the icon of the page (tabs and page lists). |
+| **Is Top Level Page** |  | `bool` | Returns true when the page is a top level page of the registry (a tab). |
+
+## Ready-made settings
+
+### UGameplaySettingWindowMode
+
+Window mode of the game: Fullscreen, WindowedFullscreen or Windowed. Hidden on platforms without windows. Shown in the editor as **Window Mode**.
+
+```cpp no-numbers
+#include "Native/GameplaySettingWindowMode.h"   // module GameplayCommonSettings
+class UGameplaySettingWindowMode : public UGameplaySettingVideoMode
+```
+
+### UGameplaySettingResolution
+
+Size of the picture, saved as "1920x1080". The options depend on the window mode and the monitor. In windowed fullscreen it always has the size of the monitor, so it is disabled. The refresh rate is not part of the value: the engine has no way to choose it (the system uses the best one), so two options that differ only in the rate would do the same. Shown in the editor as **Resolution**.
+
+```cpp no-numbers
+#include "Native/GameplaySettingResolution.h"   // module GameplayCommonSettings
+class UGameplaySettingResolution : public UGameplaySettingVideoMode
+```
+
+### UGameplaySettingMonitor
+
+Monitor that shows the game, saved as its index. Shown on Unreal 5.8 and newer, with more than one monitor. Shown in the editor as **Monitor**.
+
+```cpp no-numbers
+#include "Native/GameplaySettingMonitor.h"   // module GameplayCommonSettings
+class UGameplaySettingMonitor : public UGameplaySettingVideoMode
+```
+
+### UGameplaySettingOverallQuality
+
+Changes every quality group of the engine at once: Low, Medium, High or Epic, and "Custom" when the groups differ. The custom value lists the level of every group ("Custom:100,3,2..."), so reverting brings a custom setup back exactly; that is why it is applied and saved like any other value instead of being a derived one. The settings with a Quality Group binding are found by themselves: changing one refreshes this one and the other way around. When there are any, they are the ones that reset to defaults. Shown in the editor as **Overall Quality**.
+
+```cpp no-numbers
+#include "Native/GameplaySettingOverallQuality.h"   // module GameplayCommonSettings
+class UGameplaySettingOverallQuality : public UGameplaySettingChoice
+```
+
+### UGameplaySettingDetectQualityAction
+
+Button that measures the hardware and chooses the quality. The player sees the new values and still has to apply them. Shown in the editor as **Detect Quality Button**.
+
+```cpp no-numbers
+#include "Native/GameplaySettingDetectQualityAction.h"   // module GameplayCommonSettings
+class UGameplaySettingDetectQualityAction : public UGameplaySettingAction
+```
+
+### UGameplaySettingAudioOutputDevice
+
+Device that plays the audio of the game: the default one of the system (an empty value) or one of the connected devices. The list arrives later and follows the devices that are plugged and unplugged. While the chosen device is missing the default one plays, and the choice is kept for when it comes back. Shown in the editor as **Audio Output Device**.
+
+```cpp no-numbers
+#include "Native/GameplaySettingAudioOutputDevice.h"   // module GameplayCommonSettings
+class UGameplaySettingAudioOutputDevice : public UGameplaySettingChoice
+```
+
+### UGameplaySettingLanguage
+
+Language of the game: the one of the system (an empty value) or any culture the game is localized to ("pt-BR"). It changes when the player applies it and is saved where the engine reads it before the first text is shown ([Internationalization] Culture of GameUserSettings.ini). While playing in the editor only the texts of the game change, never the editor. Shown in the editor as **Language**.
+
+```cpp no-numbers
+#include "Native/GameplaySettingLanguage.h"   // module GameplayCommonSettings
+class UGameplaySettingLanguage : public UGameplaySettingChoice
+```
+
+### UGameplaySettingKeyBinding
+
+Keys of one player mappable action of Enhanced Input, for the keyboard and mouse or for the gamepad. It needs Enable User Settings in Project Settings > Enhanced Input. The keys live in the active key profile and work as soon as they change. The value lists every slot of the device ("0=SpaceBar,2=None"), so reverting also removes a slot the player added. A Key Bindings group creates one of these for each action. Shown in the editor as **Key Binding**.
+
+```cpp no-numbers
+#include "Native/GameplaySettingKeyBinding.h"   // module GameplayCommonSettings
+class UGameplaySettingKeyBinding : public UGameplaySettingValue
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `MappingName` | `FName` |  | Name of the player mappable action (Player Mappable Key Settings of the Input Action). |
+| `bIsGamepad` | `bool` | `false` | Edits the gamepad buttons instead of the keyboard and mouse. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Mapping Name** |  | `FName` | Returns the name of the player mappable action. |
+| **Is Gamepad Binding** |  | `bool` | Returns true when it edits the gamepad buttons, and false for the keyboard and mouse. |
+| **Get Key** | `int32 SlotIndex` | `FKey` | Returns the key of a slot; the slots of this device are counted from 0 (0 is the primary key). |
+| **Get Key Display Text** | `int32 SlotIndex` | `FText` | Returns the name of the key of a slot, or a localized "Unbound". |
+| **Bind Key** | `int32 SlotIndex, const FKey& NewKey` | `bool` | Changes the key of a slot; an invalid key clears it. Returns false for a key of another device, or when the action has no slot left. |
+| **Clear Keys** |  |  | Clears every slot of this device. |
+| **Is Customized** |  | `bool` | Returns true when any key differs from the default one. |
+| **Get Actions Using Key** | `const FKey& Key, TArray<FText>& OutActionNames` |  | Returns the names of the other actions that already use a key, to warn the player. |
+
+### UGameplaySettingKeyBindingGroup
+
+Creates one key binding for each player mappable action of Enhanced Input, in groups by display category. It needs Enable User Settings in Project Settings > Enhanced Input, and the Input Mapping Contexts registered with those settings (Register Input Mapping Context). Actions that are registered later are added by themselves. Shown in the editor as **Key Bindings**.
+
+```cpp no-numbers
+#include "Native/GameplaySettingKeyBindingGroup.h"   // module GameplayCommonSettings
+class UGameplaySettingKeyBindingGroup : public UGameplaySettingGroup
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Device` | `EGameplayKeyBindingDevice` | `EGameplayKeyBindingDevice::KeyboardAndMouse` | Device whose keys are edited. Changing it fills the name of the group. |
+| `bGroupByCategory` | `bool` | `true` | Creates a group for each display category of the actions. |
+| `bIncludeActionsWithoutKeys` | `bool` | `false` | Also lists the actions that have no key of this device, so the player can add one. |
+
+### UGameplaySettingPerformanceStat
+
+How one performance stat is shown: Hidden, Text, Graph or TextAndGraph. It tells the performance subsystem, and the stat widgets follow it. Shown in the editor as **Performance Stat**.
+
+```cpp no-numbers
+#include "Native/GameplaySettingPerformanceStat.h"   // module GameplayCommonSettings
+class UGameplaySettingPerformanceStat : public UGameplaySettingChoice
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Stat` | `EGameplayPerformanceStat` | `EGameplayPerformanceStat::FrameRate` | Stat to show. Changing it fills the name and the texts of the setting. |
+| `CustomStatName` | `FName` |  | Name of a stat of your project. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Stat** |  | `EGameplayPerformanceStat` | Returns the stat. |
+
+## Conditions
+
+### UGameplaySettingCondition
+
+Decides whether a setting is shown and enabled. Subclass it in Blueprint or C++ (Is Met).
+
+```cpp no-numbers
+#include "Conditions/GameplaySettingCondition.h"   // module GameplayCommonSettings
+class UGameplaySettingCondition : public UObject
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `ResultWhenNotMet` | `EGameplaySettingConditionResult` | `EGameplaySettingConditionResult::Hide` | What happens to the setting while the condition is not met. |
+| `DisabledReason` | `FText` |  | Rich text shown to the player while the setting is disabled. |
+| `bInvert` | `bool` | `false` | Uses the opposite of the condition. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Refresh Condition** |  |  | Evaluates the condition of the owning setting again; call it when what the condition looks at changed. |
+| **Get Owning Setting** |  | `UGameplaySetting*` | Returns the setting that owns the condition. |
+| **Get Registry** |  | `UGameplaySettingRegistry*` | Returns the registry that owns the condition. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **Is Met** | `const ULocalPlayer* LocalPlayer` | `bool` | Returns true when the setting can be used. LocalPlayer may be null in tools. |
+| **On Initialized** |  |  | Called when the settings are built; bind to events here and call Refresh Condition from them. |
+
+### UGameplaySettingCondition_SettingValue
+
+Met when another setting has a value. Shown in the editor as **Setting Value**.
+
+```cpp no-numbers
+#include "Conditions/GameplaySettingConditions.h"   // module GameplayCommonSettings
+class UGameplaySettingCondition_SettingValue : public UGameplaySettingCondition
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `OtherSettingName` | `FName` |  | Name of the setting to look at. |
+| `Comparison` | `EGameplaySettingComparison` | `EGameplaySettingComparison::Equal` | How the value is compared. |
+| `Value` | `FString` | `TEXT("true")` | Saved value to compare with ("true", "0.5", "Fullscreen"...). |
+| `Values` | `TArray<FString>` |  | Saved values to compare with. |
+
+### UGameplaySettingCondition_Capability
+
+Met when the platform or the hardware can do something; detected, nothing to configure. Shown in the editor as **Platform Capability**.
+
+```cpp no-numbers
+#include "Conditions/GameplaySettingConditions.h"   // module GameplayCommonSettings
+class UGameplaySettingCondition_Capability : public UGameplaySettingCondition
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Capability` | `EGameplayPlatformCapability` | `EGameplayPlatformCapability::WindowedMode` | What the platform must be able to do. |
+
+### UGameplaySettingCondition_PlatformTrait
+
+Met when the platform has a CommonUI platform trait of your project. Shown in the editor as **Platform Trait**.
+
+```cpp no-numbers
+#include "Conditions/GameplaySettingConditions.h"   // module GameplayCommonSettings
+class UGameplaySettingCondition_PlatformTrait : public UGameplaySettingCondition
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `PlatformTrait` | `FGameplayTag` |  | Trait from Project Settings > Common UI. |
+
+### UGameplaySettingCondition_PrimaryPlayer
+
+Met for the first local player only (options that affect the whole screen or computer). Shown in the editor as **Primary Player**.
+
+```cpp no-numbers
+#include "Conditions/GameplaySettingConditions.h"   // module GameplayCommonSettings
+class UGameplaySettingCondition_PrimaryPlayer : public UGameplaySettingCondition
+```
+
+### UGameplaySettingCondition_InputMethod
+
+Met while the player uses an input method; re-evaluated when it changes. Shown in the editor as **Input Method**.
+
+```cpp no-numbers
+#include "Conditions/GameplaySettingConditions.h"   // module GameplayCommonSettings
+class UGameplaySettingCondition_InputMethod : public UGameplaySettingCondition
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `InputType` | `ECommonInputType` | `ECommonInputType::Gamepad` | Input method in use. |
+
+### UGameplaySettingCondition_Group
+
+Combines other conditions: all of them, or any of them. Shown in the editor as **All / Any Of**.
+
+```cpp no-numbers
+#include "Conditions/GameplaySettingConditions.h"   // module GameplayCommonSettings
+class UGameplaySettingCondition_Group : public UGameplaySettingCondition
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `bRequireAll` | `bool` | `false` | Requires every condition; off requires a single one. |
+| `Conditions` | `TArray<UGameplaySettingCondition*>` |  | Conditions to combine; only their Invert option is used, not their result. |
+
+## Effects
+
+### UGameplaySettingEffect
+
+What a value does in the game. Runs when the game starts, when the player changes the value and when the change is reverted. Subclass it in Blueprint or C++ (Apply Effect).
+
+```cpp no-numbers
+#include "Effects/GameplaySettingEffect.h"   // module GameplayCommonSettings
+class UGameplaySettingEffect : public UObject
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Timing` | `EGameplaySettingEffectTiming` | `EGameplaySettingEffectTiming::Immediately` | When the effect runs. |
+| `bPrimaryPlayerOnly` | `bool` | `true` | Ignores the other local players; turn it off for effects that belong to each player. |
+| `bRunForNewControllers` | `bool` | `false` | Runs again when the player gets a new player controller (a level was loaded); for effects that change the controller, the camera or the pawn. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Registry** |  | `UGameplaySettingRegistry*` | Returns the registry, to read other settings (effects that combine several values). |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **Apply Effect** | `const ULocalPlayer* LocalPlayer, const UGameplaySettingValue* Setting, const FString& SavedValue` |  | Uses the value. SavedValue is the text that is saved ("true", "0.5", "High"). |
+
+### UGameplaySettingEffect_ConsoleVariable
+
+Sets a console variable. Shown in the editor as **Set Console Variable**.
+
+```cpp no-numbers
+#include "Effects/GameplaySettingEffects.h"   // module GameplayCommonSettings
+class UGameplaySettingEffect_ConsoleVariable : public UGameplaySettingEffect
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `VariableName` | `FString` |  | Name of the console variable (r.MotionBlurQuality). |
+| `ValueMap` | `TMap<FString, FString>` |  | Text sent for each saved value ("true" -> "4"); values that are not listed are sent as they are, toggles as 0 and 1. |
+
+### UGameplaySettingEffect_ConsoleCommand
+
+Runs a console command. Shown in the editor as **Run Console Command**.
+
+```cpp no-numbers
+#include "Effects/GameplaySettingEffects.h"   // module GameplayCommonSettings
+class UGameplaySettingEffect_ConsoleCommand : public UGameplaySettingEffect
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Command` | `FString` |  | Command to run; &#123;0&#125; becomes the saved value. |
+
+### UGameplaySettingEffect_AudioVolume
+
+Sends the value to the audio settings handler of the project as the volume of a channel. Shown in the editor as **Set Audio Volume**.
+
+```cpp no-numbers
+#include "Effects/GameplaySettingEffects.h"   // module GameplayCommonSettings
+class UGameplaySettingEffect_AudioVolume : public UGameplaySettingEffect
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Channel` | `FGameplayTag` |  | Channel that receives the volume; add your own tags for more channels. |
+
+### UGameplaySettingEffect_Feature
+
+Controls a feature of the engine or of the plugin. Shown in the editor as **Control Feature**.
+
+```cpp no-numbers
+#include "Effects/GameplaySettingEffects.h"   // module GameplayCommonSettings
+class UGameplaySettingEffect_Feature : public UGameplaySettingEffect
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Feature` | `EGameplaySettingFeature` | `EGameplaySettingFeature::InterfaceScale` | Feature that receives the value. |
+
+### UGameplaySettingEffect_ColorVision
+
+Corrects the colors for color vision deficiency from two settings: the type and the strength. Add it to both. Shown in the editor as **Color Vision Correction**.
+
+```cpp no-numbers
+#include "Effects/GameplaySettingEffects.h"   // module GameplayCommonSettings
+class UGameplaySettingEffect_ColorVision : public UGameplaySettingEffect
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `TypeSetting` | `FName` | `TEXT("ColorBlindMode")` | Choice with the values Off, Deuteranope, Protanope and Tritanope. |
+| `StrengthSetting` | `FName` | `TEXT("ColorBlindStrength")` | Number from 0 to 10. |
+
+### UGameplaySettingEffect_SubtitleStyle
+
+Sends the look of the subtitles to the subtitles subsystem from four settings. Add it to each of them. Shown in the editor as **Subtitle Style**.
+
+```cpp no-numbers
+#include "Effects/GameplaySettingEffects.h"   // module GameplayCommonSettings
+class UGameplaySettingEffect_SubtitleStyle : public UGameplaySettingEffect
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `TextSizeSetting` | `FName` | `TEXT("SubtitlesTextSize")` | Choice with the names of the text size enum. |
+| `TextColorSetting` | `FName` | `TEXT("SubtitlesTextColor")` | Choice with the names of the text color enum. |
+| `TextBorderSetting` | `FName` | `TEXT("SubtitlesTextBorder")` | Choice with the names of the text border enum. |
+| `BackgroundOpacitySetting` | `FName` | `TEXT("SubtitlesBackgroundOpacity")` | Choice with the names of the background opacity enum. |
+
+## Option sources
+
+### UGameplaySettingOptionSource
+
+Fills the options of a choice. Subclass it in Blueprint or C++ (Gather Options).
+
+```cpp no-numbers
+#include "Options/GameplaySettingOptionSource.h"   // module GameplayCommonSettings
+class UGameplaySettingOptionSource : public UObject
+```
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Owning Choice** |  | `UGameplaySettingChoice*` | Returns the choice that owns the source. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **Gather Options** | `TArray<FGameplaySettingOption>& Options` |  | Adds the options of the choice. |
+
+### UGameplaySettingOptionSource_Enum
+
+One option per value of an enum (C++ or Blueprint). The name of the value is saved, so the enum can be reordered. Shown in the editor as **Enum**.
+
+```cpp no-numbers
+#include "Options/GameplaySettingOptionSource.h"   // module GameplayCommonSettings
+class UGameplaySettingOptionSource_Enum : public UGameplaySettingOptionSource
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Enum` | `UEnum*` |  | Enum to list; hidden values are skipped. |
+
+### UGameplaySettingOptionSource_NumberRange
+
+One option per number of a range. Shown in the editor as **Number Range**.
+
+```cpp no-numbers
+#include "Options/GameplaySettingOptionSource.h"   // module GameplayCommonSettings
+class UGameplaySettingOptionSource_NumberRange : public UGameplaySettingOptionSource
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `MinValue` | `double` | `0.0` | First number. |
+| `MaxValue` | `double` | `10.0` | Last number. |
+| `Step` | `double` | `1.0` | Distance between two numbers. |
+| `DisplayPattern` | `FText` |  | Text around the number, e.g. "&#123;0&#125; FPS". |
+
+### UGameplaySettingOptionSource_DataTable
+
+One option per row of a data table made of Gameplay Setting Option rows. The row name is saved when Value is empty. Shown in the editor as **Data Table**.
+
+```cpp no-numbers
+#include "Options/GameplaySettingOptionSource.h"   // module GameplayCommonSettings
+class UGameplaySettingOptionSource_DataTable : public UGameplaySettingOptionSource
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `OptionTable` | `UDataTable*` |  | Table with Gameplay Setting Option Row rows. |
+
+### UGameplaySettingOptionSource_FrameRates
+
+The desktop frame rate limits of Project Settings > Gameplay Common Settings, plus "Unlimited". Shown in the editor as **Frame Rate Limits**.
+
+```cpp no-numbers
+#include "Options/GameplaySettingOptionSource.h"   // module GameplayCommonSettings
+class UGameplaySettingOptionSource_FrameRates : public UGameplaySettingOptionSource
+```
+
+### UGameplaySettingOptionSource_QualityLevels
+
+The quality levels of the engine: Low, Medium, High, Epic, Cinematic. Shown in the editor as **Quality Levels**.
+
+```cpp no-numbers
+#include "Options/GameplaySettingOptionSource.h"   // module GameplayCommonSettings
+class UGameplaySettingOptionSource_QualityLevels : public UGameplaySettingOptionSource
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `bIncludeCinematic` | `bool` | `false` | Offers the "Cinematic" level too. |
+
+### UGameplaySettingOptionSource_GamepadModels
+
+The gamepads configured in Project Settings > Common Input for this platform (button icons). Shown in the editor as **Gamepad Models**.
+
+```cpp no-numbers
+#include "Options/GameplaySettingOptionSource.h"   // module GameplayCommonSettings
+class UGameplaySettingOptionSource_GamepadModels : public UGameplaySettingOptionSource
+```
+
+## Bindings
+
+### UGameplaySettingBinding
+
+Reads and writes a value that already lives somewhere else. Subclass it in Blueprint or C++ (Read Value, Write Value, Save Value).
+
+```cpp no-numbers
+#include "Bindings/GameplaySettingBinding.h"   // module GameplayCommonSettings
+class UGameplaySettingBinding : public UObject
+```
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **Read Value** | `const ULocalPlayer* LocalPlayer, FString& OutValue` | `bool` | Returns the current value as text; false when it can't be read now (the default is used). |
+| **Write Value** | `const ULocalPlayer* LocalPlayer, const FString& NewValue` |  | Changes the value. |
+| **Save Value** | `const ULocalPlayer* LocalPlayer` |  | Saves the value; called after the player applies it. Not needed when GetSaveTargets already covers it. |
+
+### UGameplaySettingBinding_Property
+
+Reads and writes a property, or a pair of functions, of an object the player can reach. Shown in the editor as **Property or Function**.
+
+```cpp no-numbers
+#include "Bindings/GameplaySettingBinding.h"   // module GameplayCommonSettings
+class UGameplaySettingBinding_Property : public UGameplaySettingBinding
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Root` | `EGameplaySettingBindingRoot` | `EGameplaySettingBindingRoot::MachineSettings` | Object the paths start from. |
+| `GetterPath` | `FString` |  | Property, or function without parameters that returns the value; a dot goes into sub objects. |
+| `SetterPath` | `FString` |  | Property, or function with one parameter; empty uses the getter path. |
+
+### UGameplaySettingBinding_Scalability
+
+Reads and writes one quality group of the engine. Shown in the editor as **Quality Group**.
+
+```cpp no-numbers
+#include "Bindings/GameplaySettingBinding.h"   // module GameplayCommonSettings
+class UGameplaySettingBinding_Scalability : public UGameplaySettingBinding
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Group` | `EGameplayScalabilityGroup` | `EGameplayScalabilityGroup::Textures` | Quality group. |
+
+## Storage
+
+### UGameplayProfileSettings
+
+Settings that belong to the player and not to the computer: a save game, so it follows the player wherever saves do (Steam Cloud, Xbox and PlayStation accounts). Subclass it in Blueprint or C++ to save your own data with the profile.
+
+```cpp no-numbers
+#include "Storage/GameplayProfileSettings.h"   // module GameplayCommonSettings
+class UGameplayProfileSettings : public ULocalPlayerSaveGame
+```
+
+### UGameplayMachineSettings
+
+Settings of this computer (Game User Settings): window, resolution, quality and frame rate. It is the engine's own settings object, saved in GameUserSettings.ini and never sent to the cloud. Set it in Project Settings > General Settings > Game User Settings Class. Values of settings stored in "This Machine" are saved in the same file by the settings subsystem and don't need this class.
+
+```cpp no-numbers
+#include "Storage/GameplayMachineSettings.h"   // module GameplayCommonSettings
+class UGameplayMachineSettings : public UGameUserSettings
+```
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Gameplay Machine Settings** |  | `UGameplayMachineSettings*` | Returns the machine settings, or null when the project uses another Game User Settings class. |
+| **Get Frame Rate Limit Always** |  | `float` | Returns the frame rate limit used all the time (0 is unlimited). |
+| **Set Frame Rate Limit Always** | `float NewLimitFPS` |  | Changes the frame rate limit used all the time (0 is unlimited). |
+| **Get Frame Rate Limit On Battery** |  | `float` | Returns the frame rate limit used on battery (0 is unlimited). |
+| **Set Frame Rate Limit On Battery** | `float NewLimitFPS` |  | Changes the frame rate limit used on battery (0 is unlimited). |
+| **Get Frame Rate Limit In Menus** |  | `float` | Returns the frame rate limit used in menus (0 is unlimited). |
+| **Set Frame Rate Limit In Menus** | `float NewLimitFPS` |  | Changes the frame rate limit used in menus (0 is unlimited). |
+| **Get Frame Rate Limit In Background** |  | `float` | Returns the frame rate limit used while the window has no focus (0 is unlimited). |
+| **Set Frame Rate Limit In Background** | `float NewLimitFPS` |  | Changes the frame rate limit used while the window has no focus (0 is unlimited). |
+| **Set Is In Menus** | `bool bInIsInMenus` |  | Tells the settings that the player is in a front end menu, so the menu frame rate limit is used. |
+| **Get HDR Output Enabled** |  | `bool` | Returns true when the picture is sent in HDR. |
+| **Set HDR Output Enabled** | `bool bEnabled` |  | Turns the HDR picture on or off; it changes when the settings are applied. |
+| **Get HDR White Brightness** |  | `float` | Returns the brightness of white in HDR, in nits (always 200 before Unreal 5.8). |
+| **Set HDR White Brightness** | `float Nits` |  | Changes the brightness of white in HDR, in nits (ignored before Unreal 5.8). |
+| **Get Monitor Index** |  | `int32` | Returns the index of the monitor in use (always 0 before Unreal 5.8). |
+| **Set Monitor Index** | `int32 MonitorIndex` |  | Moves the game to a monitor (ignored before Unreal 5.8). |
+
+### UGameplayProfileIdProvider
+
+Says which account a local player is using, so each account has its own profile on the same computer. The default asks the online subsystem (Steam, EOS...). Subclass it when your game has its own accounts.
+
+```cpp no-numbers
+#include "Storage/GameplayProfileIdProvider.h"   // module GameplayCommonSettings
+class UGameplayProfileIdProvider : public UObject
+```
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Profile Id** | `const ULocalPlayer* LocalPlayer` | `FString` | Returns a text that identifies the account, or empty when the player is not signed in. |
+
+## Audio, performance and input
+
+### UGameplayAudioSettingsHandler
+
+Sends the volumes of the settings to the audio of your project: control buses, sound classes, MetaSounds, Wwise, FMOD... The plugin never routes audio. Subclass this in Blueprint or C++ (Apply Volume) and choose it in Project Settings > Gameplay Common Settings > Audio. The base class only handles the overall volume, with the main submix of the engine.
+
+```cpp no-numbers
+#include "Audio/GameplayAudioSettingsHandler.h"   // module GameplayCommonSettings
 class UGameplayAudioSettingsHandler : public UObject
 ```
 
@@ -729,20 +1041,75 @@ class UGameplayAudioSettingsHandler : public UObject
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
-| **Apply All Audio Settings** |  |  | Re-applies every stored audio setting (runs when the settings are applied and whenever a game world starts). |
+| **Set Volume** | `const FGameplayTag& Channel, float Volume` |  | Changes the volume of a channel (0 is silence, 1 is the original volume). It is applied now and every time a level starts. |
+| **Get Volume** | `const FGameplayTag& Channel` | `float` | Returns the volume of a channel (1 when nobody changed it). |
+| **Set HDR Audio Enabled** | `bool bEnabled` |  | Turns high dynamic range audio on or off. It is applied now and every time a level starts. |
+| **Apply All Audio Settings** |  |  | Applies every volume and option again; call it when your audio was reset. |
 
 **Events you can override**
 
 | Event | Inputs | Returns | Description |
 |---|---|---|---|
-| **Apply Volume** | `EGameplayAudioVolumeChannel Channel, float Volume` |  | Applies one volume (0..1) to the project's audio pipeline. |
-| **Apply HDR Audio Mode** | `bool bEnabled` |  | Applies the High Dynamic Range Audio preference (does nothing in the base class). |
-| **Supports HDR Audio** |  | `bool` | Returns true when the handler implements HDR audio; the example settings screen hides the option otherwise. |
-| **On Game World Ready** | `UWorld* World` |  | Called when a game world has initialized its actors, right before the settings are re-applied (activate per-world mixes here). |
+| **Apply Volume** | `FGameplayTag Channel, float Volume` |  | Sends the volume of a channel to the audio of your project. The base class only handles GameplayCommonSettings.Audio.Overall. |
+| **Supports HDR Audio** |  | `bool` | Return true when your project implements Apply HDR Audio; the option is hidden otherwise. |
+| **Apply HDR Audio** | `bool bEnabled` |  | Turns high dynamic range audio on or off in your project (the base class does nothing). |
+| **On Game World Ready** | `UWorld* World` |  | Called when a level has started, right before the volumes are applied again (activate the mixes of the level here). |
 
-## UGameplayInputModifier_SettingBasedScalar
+### UGameplayPerformanceStatSource
 
-Scales an axis by numeric properties of the player's shared settings (e.g. MouseSensitivityX/Y, GamepadLookSensitivity). Add it to the mappings of your look/aim input actions so the sensitivity options take effect.
+A performance stat measured by your project (enemies alive, memory in use, matchmaking time...). Subclass it in Blueprint or C++ (Sample Stat), create one object and give it to Register Stat Source of the Gameplay Performance Subsystem. Widgets and settings find it with the stat Custom and its name.
+
+```cpp no-numbers
+#include "Performance/GameplayPerformanceStatSource.h"   // module GameplayCommonSettings
+class UGameplayPerformanceStatSource : public UObject
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `StatName` | `FName` |  | Unique name of the stat; widgets and settings use it. |
+| `DisplayName` | `FText` |  | Text shown to the player; empty uses the name. |
+| `Unit` | `EGameplayPerformanceStatUnit` | `EGameplayPerformanceStatUnit::Number` | Unit of the values, used to write them. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Stat Name** |  | `FName` | Returns the unique name of the stat. |
+| **Get Display Name** |  | `FText` | Returns the text shown to the player. |
+| **Get Unit** |  | `EGameplayPerformanceStatUnit` | Returns the unit of the values. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **Sample Stat** | `double& OutValue` | `bool` | Measures the stat, in its unit; return false while it is not available. Called every frame while somebody shows the stat. |
+
+### UGameplayServerStatsComponent
+
+Tells the players how fast the server runs (the Server Frame Rate stat). Add it to the game state in Blueprint, in C++ or with a Game Feature action (server only: the component replicates itself). The server measures, and sends a rounded number only when it changed, once per interval. Shown in the editor as **Gameplay Server Stats**.
+
+```cpp no-numbers
+#include "Performance/GameplayServerStatsComponent.h"   // module GameplayCommonSettings
+class UGameplayServerStatsComponent : public UActorComponent
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `MeasureInterval` | `float` | `1.0f` | Seconds between two measures. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Server Frame Rate** | `double& OutFrameRate` | `bool` | Returns the frame rate of the server; false in single player and until the first measure arrives. |
+
+### UGameplayInputModifier_SettingBasedScalar
+
+Scales each axis by a setting of the player. Add it to the mappings of the look actions so the sensitivity options work. Shown in the editor as **Setting Based Scalar (Gameplay Common Settings)**.
 
 ```cpp no-numbers
 #include "Input/GameplayInputModifiers.h"   // module GameplayCommonSettings
@@ -753,15 +1120,15 @@ class UGameplayInputModifier_SettingBasedScalar : public UInputModifier
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `XAxisScalarSettingName` | `FName` |  | Name of a double/float property of the shared settings scaling X (e.g. MouseSensitivityX). |
-| `YAxisScalarSettingName` | `FName` |  | Name of a double/float property of the shared settings scaling Y (e.g. MouseSensitivityY). |
-| `ZAxisScalarSettingName` | `FName` |  | Name of a double/float property of the shared settings scaling Z. |
-| `MaxValueClamp` | `FVector` | `FVector(10.0, 10.0, 10.0)` | Highest scalar applied per axis. |
-| `MinValueClamp` | `FVector` | `FVector::ZeroVector` | Lowest scalar applied per axis. |
+| `XAxisScalarSettingName` | `FName` | `TEXT("MouseSensitivityYaw")` | Setting that scales X (MouseSensitivityYaw, GamepadLookSensitivity...); empty leaves X as it is. |
+| `YAxisScalarSettingName` | `FName` | `TEXT("MouseSensitivityPitch")` | Setting that scales Y (MouseSensitivityPitch, GamepadLookSensitivity...); empty leaves Y as it is. |
+| `ZAxisScalarSettingName` | `FName` |  | Setting that scales Z; empty leaves Z as it is. |
+| `MaxValueClamp` | `FVector` | `FVector(10.0, 10.0, 10.0)` | Highest scale of each axis. |
+| `MinValueClamp` | `FVector` | `FVector::ZeroVector` | Lowest scale of each axis. |
 
-## UGameplayInputModifier_DeadZone
+### UGameplayInputModifier_DeadZone
 
-Dead zone driven by the player's gamepad dead zone settings (replace the stock Dead Zone modifier on stick mappings).
+Dead zone chosen by the player. Use it instead of the Dead Zone modifier of the engine in the mappings of the sticks. Shown in the editor as **Settings Driven Dead Zone (Gameplay Common Settings)**.
 
 ```cpp no-numbers
 #include "Input/GameplayInputModifiers.h"   // module GameplayCommonSettings
@@ -772,33 +1139,44 @@ class UGameplayInputModifier_DeadZone : public UInputModifier
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `Type` | `EDeadZoneType` | `EDeadZoneType::Radial` | Axial (per axis) or radial (whole stick) dead zone. |
-| `UpperThreshold` | `float` | `1.0f` | Values above this threshold are clamped to 1. |
-| `DeadZoneStick` | `EGameplayDeadZoneStick` | `EGameplayDeadZoneStick::MoveStick` | Which dead zone setting is used as the lower threshold. |
+| `DeadZoneStick` | `EGameplayDeadZoneStick` | `EGameplayDeadZoneStick::MoveStick` | Stick of the mapping. |
+| `MoveStickSettingName` | `FName` | `TEXT("MoveStickDeadZone")` | Setting with the dead zone of the move stick, from 0 to 1. |
+| `LookStickSettingName` | `FName` | `TEXT("LookStickDeadZone")` | Setting with the dead zone of the look stick, from 0 to 1. |
+| `DefaultLowerThreshold` | `float` | `0.25f` | Dead zone used when the player has no such setting. |
+| `UpperThreshold` | `float` | `1.0f` | Input above this value counts as fully pressed. |
+| `Type` | `EDeadZoneType` | `EDeadZoneType::Radial` | Dead zone for each axis, or for the whole stick. |
 
-## UGameplayInputModifier_AimInversion
+### UGameplayInputModifier_AimInversion
 
-Inverts the look axes according to the player's Invert Vertical/Horizontal Axis settings.
+Inverts the look axes when the player asks for it. Shown in the editor as **Settings Driven Aim Inversion (Gameplay Common Settings)**.
 
 ```cpp no-numbers
 #include "Input/GameplayInputModifiers.h"   // module GameplayCommonSettings
 class UGameplayInputModifier_AimInversion : public UInputModifier
 ```
 
-## UGameplayCommonSettingsLibrary
+**Properties**
 
-Blueprint helpers to reach the settings objects and platform traits.
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `InvertXAxisSettingName` | `FName` | `TEXT("InvertHorizontalAxis")` | Toggle that inverts X; empty never inverts it. |
+| `InvertYAxisSettingName` | `FName` | `TEXT("InvertVerticalAxis")` | Toggle that inverts Y; empty never inverts it. |
+
+### UGameplayInputUserSettings
+
+Key bindings that know the device of each key. Enhanced Input counts the keys of an action without looking at the device, so an action with the keyboard in one mapping context and the gamepad in another ends up with a single key.
 
 ```cpp no-numbers
-#include "Misc/GameplayCommonSettingsLibrary.h"   // module GameplayCommonSettings
-class UGameplayCommonSettingsLibrary : public UBlueprintFunctionLibrary
+#include "Input/GameplayInputUserSettings.h"   // module GameplayCommonSettings
+class UGameplayInputUserSettings : public UEnhancedInputUserSettings
 ```
 
-**Blueprint functions**
+### UGameplayPlayerInput
 
-| Node | Inputs | Returns | Description |
-|---|---|---|---|
-| **Get Settings Shared** | `const ULocalPlayer* LocalPlayer` | `UGameplaySettingsShared*` | Returns the shared (per player, save game) settings of a local player. |
-| **Get Local Settings** | `const ULocalPlayer* LocalPlayer` | `UGameplaySettingsLocal*` | Returns the local (per machine) settings. |
-| **Has Platform Trait** | `FGameplayTag TraitTag, bool bMatchesExact` | `bool` | Returns true when the running platform has the trait tag. |
+Player input that saves the key bindings of each split screen player in a file of its own.
+
+```cpp no-numbers
+#include "Input/GameplayPlayerInput.h"   // module GameplayCommonSettings
+class UGameplayPlayerInput : public UEnhancedPlayerInput
+```
 

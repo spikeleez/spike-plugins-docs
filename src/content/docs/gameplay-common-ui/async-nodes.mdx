@@ -8,7 +8,7 @@ updatedAt: 2026-12-23
 ---
 | Node | Outputs |
 |---|---|
-| Push Activatable Widget for Class / for Tag | Before Push, After Push |
+| Push Activatable Widget for Class / for Tag | Before Push, After Push, On Failed |
 | Create Widget Async | On Complete, On Failed |
 | Wait For Primary Layout | On Ready, On Failed |
 | Wait For Widget Deactivated | On Deactivated |
@@ -19,9 +19,11 @@ updatedAt: 2026-12-23
 | Show Notification | On Shown, On Action Triggered, On Dismissed |
 | Show Confirmation (all variants) | Dialog Result |
 | Show Text Input Dialog (and Descriptor) | On Confirmed, On Cancelled |
+| Listen For Setting Change | On Value: the value as text, number and on/off |
 
 * Listener nodes without *Trigger Once* keep running until you call **Cancel** on them.
-* Every node completes **exactly once** on every path — success, failure or cancel.
+* Every other node completes **exactly once** on every path — success, failure or cancel.
+* **Listen For Setting Change** ends by itself when the object that started it is destroyed.
 
 ## Other useful library nodes
 

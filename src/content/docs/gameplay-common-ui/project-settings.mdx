@@ -6,11 +6,10 @@ section: reference
 order: 1
 updatedAt: 2026-12-23
 ---
-import ScreenshotFrame from '@components/media/ScreenshotFrame';
+import Callout from '@components/docs/Callout.astro';
 
-Both pages live under *Project Settings → Game*.
-
-<ScreenshotFrame client:visible src="/media/gameplay-common-ui/project-settings.png" alt="Gameplay Common UI Settings in the editor" windowTitle="Project Settings · Gameplay Common UI Settings" />
+Both pages live under *Project Settings → Game*. The settings of other plugins that Gameplay Common UI needs are filled in by the
+[project setup](/docs/gameplay-common-ui/installation#2-set-up-the-project).
 
 ## Gameplay Common UI Settings
 
@@ -18,20 +17,21 @@ Both pages live under *Project Settings → Game*.
 |---|---|---|
 | Common | **Gameplay Common UI Policy Class** | The policy class (default: `Gameplay Common UI Policy`). Point it at your Blueprint subclass. |
 | Common | **Registered Activatable Widgets** | `GameplayCommonUI.Widget.*` tag → widget class + default layer + *Suspend Input While Loading*. Lets you push screens by tag. |
-| Common › Legacy | Registered Activatable Widgets (Legacy) | 1.x map (tag to class only), still read as a fallback. Use *Registered Activatable Widgets* instead. |
-| Confirmation Dialog | **Dialog Confirmation Class** / **Dialog Error Class** | Widgets used by the *Show Confirmation* nodes (defaults: `ExampleDialogDefaultScreen` / `ExampleDialogErrorScreen`). |
+| Confirmation Dialog | **Dialog Confirmation Class** / **Dialog Error Class** | Widgets used by the *Show Confirmation* nodes (defaults: `WBP_Dialog_Confirmation` / `WBP_Dialog_Error`). |
+| Confirmation Dialog | **Dialog Text Input Class** | Widget used by *Show Text Input Dialog* (default: `WBP_Dialog_TextInput`). |
 | Confirmation Dialog | **Registered Dialog Descriptors** | Tag → descriptor class, used by *Show Confirmation with Tag*. |
-| Confirmation Dialog | **Dialog Text Input Class** | Widget used by *Show Text Input Dialog* (must be set to use text input dialogs). |
-| Confirmation Dialog | **Queue Confirmation Dialogs** | When a dialog is already open, wait for it to close instead of stacking a second one. |
 | Screen | **Screen Fade Widget Class** / **Busy Overlay Widget Class** | Custom widgets for the fade and busy overlays (the native classes work without assets). |
 | Screen | Screen Overlay Z Order | Viewport Z order of the overlays (default 10000, above the primary layout's 1000). |
 | Screen | Busy Overlay Show Delay | Seconds a busy request must last before the overlay appears (default 0.2). |
 | Notifications | Notification History Size | Dismissed notifications kept per player (default 50). |
 | Controller | Controller Disconnect Platform Traits | Platforms where gamepad disconnection is tracked. |
-| Controller | **Controller Disconnected Screen Class** / **Layer** | Screen pushed automatically when a player loses their last gamepad (empty = no automatic screen). |
+| Controller | **Controller Disconnected Screen Class** / **Layer** | Screen pushed when a player loses their last gamepad (empty = no screen). |
 | Controller | Pause Game While Controller Disconnected | Pauses standalone games while the gamepad is gone. |
-| Theme | **Default Theme** / **High Contrast Theme** | Theme assets — see [Themes](/docs/gameplay-common-ui/themes). |
-| Navigation | Disable Tab Navigation / Disable Arrow Keys Navigation | Turn off Slate's Tab-key and arrow-key focus navigation. |
+| Theme | **Default Theme** / **High Contrast Theme** | Theme assets. See [Themes](/docs/gameplay-common-ui/themes). |
+| Input | **Menu Input Mapping** | Keys of the menus: confirm, back, tabs (default: `IMC_UserInterface`). Every open menu turns them on over the keys of the game. See [Keys in menus](/docs/gameplay-common-ui/activatable-widgets#keys-in-menus). |
+| Input | **Menu Input Mapping Priority** | Keep it above the priority of every mapping context of your game (default 100). |
+| Navigation | Disable Tab Navigation | The Tab key no longer moves the focus between widgets (on by default). |
+| Navigation | Disable Arrow Keys Navigation | The arrow keys of the keyboard no longer move the focus (off by default). The gamepad is not affected. |
 | Miscellaneous | **Suspend Input During Transitions** | Blocks input during UI transitions, fades and busy overlays (on by default). Turn it off and the UI never blocks input. |
 | Miscellaneous | Show Warning For Desired Focus Target | Warns when an activatable widget doesn't implement *Get Desired Focus Target* (needed for gamepads). |
 
@@ -45,10 +45,23 @@ Both pages live under *Project Settings → Game*.
 
 ## Gameplay Common Settings
 
-| Setting | Purpose |
-|---|---|
-| **Shared Settings Class** | Class of the per-player save-game settings (subclass `UGameplaySettingsShared` to add your own). |
-| **Audio Settings Handler Class** | Class that applies the audio settings to your audio pipeline — see [Audio Settings](/docs/gameplay-common-ui/audio-settings). |
-| Desktop Frame Rate Limits | Frame rate options shown in the video settings. |
-| User Facing Performance Stats | Performance stats players can enable. |
-| Per Platform Settings | Device profiles, video quality options, frame pacing, mobile frame rate limits. |
+| Category | Setting | Purpose |
+|---|---|---|
+| Settings | **Catalogs** | The [catalogs](/docs/gameplay-common-ui/custom-settings) with the settings of your game. *Set as project catalog* in a catalog adds it here. |
+| Settings | **Registry Class** | Change it only to add settings with Blueprint or C++ code. |
+| Settings | **Default Visual Data** | The [widget of each kind of setting](/docs/gameplay-common-ui/customizing-entries), for lists that don't choose their own. |
+| Player Profile | **Profile Settings Class** | Save game of the player's settings. Subclass `Gameplay Profile Settings` to save your own data with it. |
+| Player Profile | Profile Slot Name | Name of the save game (default `PlayerSettings`). |
+| Player Profile | Separate Profile Per Account / Profile Id Provider Class | One profile per online account on the same computer, and the class that says which account is playing. |
+| Player Profile | Load Profile In Background | Loads the save game without waiting (off by default). See [Where settings are saved](/docs/gameplay-common-ui/settings-storage). |
+| Audio | **Audio Settings Handler Class** | Sends the volumes to your mix. See [Audio settings](/docs/gameplay-common-ui/audio-settings). |
+| Video | Frame Rate Limits | Limits offered to the player: 30, 60, 120, 144, 160, 165, 180, 200, 240, 360, 500 and 540 by default. *Unlimited* is always added. |
+| Platform | **Capability Overrides** | Forces what the plugin [detects](/docs/gameplay-common-ui/settings-list#rows-that-hide-themselves). Use the ini file of a platform to force it only there. |
+| Platform | Per Platform Settings | *Supports Granular Video Quality*, *Supports Quality Benchmark* and *Frame Pacing Mode* (Desktop or Console) of each platform. |
+
+<Callout variant="note">
+
+The Blueprint nodes that read settings list the names of the catalogs in **Catalogs**. A setting that isn't in their drop-down is in
+a catalog that is not listed here, or was added with code.
+
+</Callout>

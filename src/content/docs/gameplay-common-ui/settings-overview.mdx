@@ -1,51 +1,91 @@
 ---
 title: 'The settings module'
-description: 'The Gameplay Common Settings module — a port of Epic''s GameSettings and Lyra settings.'
+description: 'What the Gameplay Common Settings module gives you, how its pieces fit together and where to start.'
 manual: gameplay-common-ui
 section: settings
 order: 1
 updatedAt: 2026-12-23
 ---
 import Callout from '@components/docs/Callout.astro';
-import VideoShowcase from '@components/media/VideoShowcase';
+import FeatureCard from '@components/docs/FeatureCard.astro';
+import RenderPassViewer from '@components/media/RenderPassViewer';
 
-The **GameplayCommonSettings** module gives you a complete, data-driven options menu: Video, Audio, Gameplay,
-Keyboard & Mouse, Gamepad and Accessibility pages, ready to use and fully extensible. See
-[every setting](/docs/gameplay-common-ui/settings-list).
+The **GameplayCommonSettings** module is a complete options menu: video, audio, gameplay, controls and accessibility,
+saved and applied. The settings of your game are **data**: you add one in an asset, in Blueprint or in C++, and every
+settings screen shows it. See [every setting](/docs/gameplay-common-ui/settings-list) of the example catalog.
 
-<Callout variant="note">
+<RenderPassViewer
+  client:visible
+  windowTitle=""
+  passes={[
+    { label: 'Top tabs', src: '/media/gameplay-common-ui/settings-top-tabs.jpg', alt: 'Settings screen with the pages as tabs at the top' },
+    { label: 'Sidebar', src: '/media/gameplay-common-ui/settings-sidebar.jpg', alt: 'Settings screen with the pages in a column on the left' },
+    { label: 'One page', src: '/media/gameplay-common-ui/settings-single-page.jpg', alt: 'Every setting in one list, with a search box' },
+    { label: 'Cards', src: '/media/gameplay-common-ui/settings-page-cards.jpg', alt: 'Grid of cards that open each page' },
+    { label: 'Quick', src: '/media/gameplay-common-ui/settings-quick-settings.jpg', alt: 'Small panel with five settings over the game' },
+    { label: 'First run', src: '/media/gameplay-common-ui/settings-first-run.jpg', alt: 'One setting at a time, the first time the game starts' },
+  ]}
+/>
 
-Before using the module, set `GameUserSettingsClassName` in `DefaultEngine.ini` — see
-[Installation](/docs/gameplay-common-ui/installation#3-enable-the-settings-module-optional).
+## See it in your project
+
+1. Let the [project setup](/docs/gameplay-common-ui/installation#2-set-up-the-project) fill in the project settings. It adds the example
+   catalog, so there is something to show.
+2. Push `/GameplayCommonUI/Settings/Screens/WBP_SettingsScreen_TopTabs` to the **Menu** layer, as in the
+   [quick start](/docs/gameplay-common-ui/quick-start#the-graph).
+
+## How it fits together
+
+```text no-numbers
+Gameplay Setting Catalog (data asset) ──┐
+Registry class (Blueprint or C++) ──────┴─> Setting Registry       one per local player
+                                            └─ Page > Group > Setting
+
+Setting     Conditions   can it be seen, can it be changed
+            Effects      what it does in the game
+            Storage      where its value is saved
+
+Setting Screen > Setting Panel > List View > List Entry            what the player sees
+```
+
+| Piece | What it is |
+|---|---|
+| **Gameplay Setting Catalog** | The data asset where you write pages, groups and settings. List it in *Project Settings → Gameplay Common Settings → **Catalogs***. |
+| **Setting Registry** | The settings of one player, built from the catalogs when the player is created. Menus and gameplay share it. Subclass it only to add settings with code. |
+| **Conditions**, **effects**, **option sources**, **bindings** | Small objects you add to a setting in the details panel. Each kind can be extended in Blueprint or C++. |
+| **Gameplay Settings Subsystem** | One per local player. Owns the registry, loads and saves the values. |
+| **Gameplay Setting Screen** | The menu. It works by the names of its widgets, without a graph. |
+| **Gameplay Setting Visual Data** | Says which widget shows each kind of setting. |
+
+## What happens when the player changes something
+
+1. The value changes at once and its effects run, so the player previews it. Window, resolution and effects set to *On
+   Apply* wait until it is applied.
+2. The change stays **unapplied** until *Apply Changes*. *Cancel Changes* puts the previous value back.
+3. Applying saves it. Settings marked **Requires Confirmation** (resolution, window mode, monitor) ask *"Keep these
+   settings?"* first, and go back by themselves when nobody answers.
+4. When the game starts, the effects run again with the saved values.
+
+A value equal to its default is not written to disk. If you change a default in an update, it reaches every player who
+never touched that setting.
+
+<Callout variant="tip" title="Options that don't work are not shown">
+
+HDR, a second monitor, NVIDIA Reflex, the battery limit: a setting can depend on what the computer supports. The plugin
+[detects it](/docs/gameplay-common-ui/settings-list#rows-that-hide-themselves), so there is nothing to configure per platform.
 
 </Callout>
 
-<VideoShowcase client:visible src="/media/gameplay-common-ui/settings.mp4" poster="/media/gameplay-common-ui/settings.jpg" title="Moving through the pages of the example settings screen" windowTitle="Play In Editor · Example settings screen" ambientLoop />
-
-## The pieces
-
-| Piece | Role |
-|---|---|
-| **Gameplay Settings Local** (`UGameplaySettingsLocal`, a `UGameUserSettings`) | Per-machine settings: resolution, window mode, graphics quality, frame rate, HDR, display, audio volumes, audio device… |
-| **Gameplay Settings Shared** (`UGameplaySettingsShared`, a save game) | Per-player settings: sensitivity, inversion, dead zones, subtitles, color blind mode, haptics, UI scale, reduce motion, high contrast, background audio… |
-| **Setting Registry** | Builds the tree of settings (pages → collections → settings) for one local player. `Gameplay Example Setting Registry` ships with the Video, Audio, Gameplay, Keyboard & Mouse, Gamepad and Accessibility pages. |
-| **Setting Screen / Panel / List / Entries** | The UI. `ExampleSettingsScreen` is a complete, ready-to-use example. |
-| **Setting Visual Data** | Data asset mapping setting classes/names to entry widgets and detail extensions (`ExampleRegistrySettingsVisual`). |
-
-Both setting objects are available in Blueprint with **Get Local Settings** / **Get Settings Shared** (library), and
-every getter/setter is Blueprint callable.
-
-## Showing the settings screen
-
-Push `/GameplayCommonUI/Screens/ExampleSettingsScreen` (or your copy) to the **Menu** layer. It uses the example
-registry and visual data — that's all you need for a complete settings menu. Its tabs show every page except
-Accessibility: see [how to add that tab](/docs/gameplay-common-ui/accessibility#show-the-page).
-
 ## In this section
 
-* [The Settings Screen](/docs/gameplay-common-ui/settings-screen) — apply/cancel, return behavior, "Keep these settings?".
-* [Customizing Entries and Named Actions](/docs/gameplay-common-ui/customizing-entries) — restyle entries, safe zone and brightness editors.
-* [Adding Your Own Settings (C++)](/docs/gameplay-common-ui/custom-settings) — registries, value types, edit conditions.
-* [Input Settings and Key Rebinding](/docs/gameplay-common-ui/input-settings) — the input modifiers that make sensitivity work.
-* [Audio Settings](/docs/gameplay-common-ui/audio-settings) — connect the volumes to your audio pipeline.
-* [Accessibility](/docs/gameplay-common-ui/accessibility) and [Performance Stats](/docs/gameplay-common-ui/performance-stats).
+<div class="card-grid">
+  <FeatureCard eyebrow="Start here" title="Add your own settings" description="A new setting in a catalog, in Blueprint and in C++, and how the game reads it." href="/docs/gameplay-common-ui/custom-settings" />
+  <FeatureCard eyebrow="Logic" title="Conditions, effects and sources" description="Hide a setting, make it do something, fill its options, bind it to your own data." href="/docs/gameplay-common-ui/settings-building-blocks" />
+  <FeatureCard eyebrow="Saving" title="Where settings are saved" description="The player's profile, the computer, accounts and split screen." href="/docs/gameplay-common-ui/settings-storage" />
+  <FeatureCard eyebrow="Screens" title="The settings screen" description="The six layouts, how to get your own copy and the names the screen looks for." href="/docs/gameplay-common-ui/settings-screen" />
+  <FeatureCard eyebrow="Look" title="Entries and details" description="Choose and restyle the widget of each kind of setting." href="/docs/gameplay-common-ui/customizing-entries" />
+  <FeatureCard eyebrow="Controls" title="Input and key rebinding" description="Sensitivity, dead zones, inversion and keys chosen by the player." href="/docs/gameplay-common-ui/input-settings" />
+  <FeatureCard eyebrow="Sound" title="Audio settings" description="Send the volumes to your own mix." href="/docs/gameplay-common-ui/audio-settings" />
+  <FeatureCard eyebrow="Players" title="Accessibility" description="Interface scale, reduce motion, high contrast, color vision and subtitles." href="/docs/gameplay-common-ui/accessibility" />
+  <FeatureCard eyebrow="Speed" title="Performance and latency" description="FPS and ping on screen, frame rate limits and NVIDIA Reflex." href="/docs/gameplay-common-ui/performance-stats" />
+</div>

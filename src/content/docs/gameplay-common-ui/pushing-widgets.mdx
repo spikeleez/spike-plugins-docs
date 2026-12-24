@@ -16,7 +16,7 @@ Every operation exists on the **Primary Layout** and as a static node in **Gamep
 
 | Node | When to use |
 |---|---|
-| **Push Activatable Widget for Class** (async) | The usual way. Streams a soft class in, waits for the layout, optionally suspends input while loading. Outputs *Before Push* (initialize the widget here) and *After Push*. |
+| **Push Activatable Widget for Class** (async) | The usual way. Streams a soft class in, waits for the layout, optionally suspends input while loading. Outputs *Before Push* (initialize the widget here), *After Push* and *On Failed*. |
 | **Push Activatable Widget for Tag** (async) | Same, using a tag from **Registered Activatable Widgets** (class, layer and input suspension come from Project Settings; an explicit layer overrides the default one). |
 | **Push Widget To Layer** | Synchronous push of an already loaded class; returns the new widget. |
 | **Push Widget To Layer Unique** | Returns the instance already on the layer (popping everything above it) or pushes a new one. Great for "open the inventory if it isn't open". |

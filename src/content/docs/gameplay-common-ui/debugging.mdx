@@ -21,6 +21,21 @@ widgets and active suppressions on screen.
 Raise verbosity with e.g. `log LogGameplayCommonUI Verbose`. Every push to a layer is logged, and pushes to missing
 layers produce a warning.
 
+## A setting that is missing or does nothing
+
+* **Validate** the catalog: the button is at the top of the asset. Mistakes are listed in the Message Log, under *Gameplay Common
+  Settings*.
+* `log LogGameplayCommonSettings Verbose` shows how many settings were built. A repeated or empty name is always an error in the log.
+* **Get Edit State** of a setting (*Find Setting*) has the *Hidden Reasons* in plain text: *"It needs Unreal Engine 5.8 and an HDR
+  display."*
+
+## Console variables and commands
+
+| Name | What it does |
+|---|---|
+| `GameplayCommonUI.Examples` | Opens the [Examples Showcase](/docs/gameplay-common-ui/examples-showcase). Editor only. |
+| `GameplayCommonSettings.ApplyFrameRateLimitsInPIE` | Uses the menu, background and battery frame rate limits while playing in the editor. |
+
 ## Widget Reflector
 
 *Tools → Debug → Widget Reflector* shows focus and hit testing — useful when a suppressed layer or a missing focus

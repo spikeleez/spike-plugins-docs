@@ -13,23 +13,23 @@ updatedAt: 2026-12-23
 * Look for a "Layer not found" warning in the log (`LogGameplayCommonUI`).
 * Use `showdebug GameplayCommonUI` to see what each layer displays.
 
-### Apply, Back and notification keys do nothing.
+### Menus don't react to the keyboard or the gamepad.
 
-Turn on **Enable Enhanced Input Support** in *Project Settings → Game → Common Input Settings* and restart the
-editor. The log says *Enhanced Input actions are ignored by the UI* while it is off. In versions before 2.1 the editor
-crashed instead.
+Open *Tools → Gameplay Common UI → **Project Setup*** and look at the rows that are not green. CommonUI needs its own viewport client,
+and **Enable Enhanced Input Support**. The log says *Enhanced Input actions are ignored by the UI* while the second one is off.
+Restart the editor after changing them.
 
-### The Back icon is missing on gamepad.
+### Back does nothing on the gamepad, or its icon is missing.
 
-One of your gameplay mapping contexts uses the same button (for example, B for crouch) with a higher priority, so Enhanced
-Input gives the button to it. While a menu is open, give *UserInterfaceMappingContext* a higher priority than your
-gameplay contexts, or remove those contexts.
+* Don't add `IMC_UserInterface` yourself: open menus turn it on. If your project adds it to the default mapping contexts, remove it.
+* If a mapping context of your game has a priority of 100 or more, raise **Menu Input Mapping Priority** in *Project Settings →
+  Gameplay Common UI Settings → Input*. Enhanced Input gives a shared button to the context with the highest priority.
+* The widget needs *Is Back Handler* to answer to Back. See [Keys in menus](/docs/gameplay-common-ui/activatable-widgets#keys-in-menus).
 
 ### Gamepad can't navigate my menu.
 
 * Override *Get Desired Focus Target* and set *Input Mode* to Menu (or Game & Menu).
-* If the D-pad does not move the focus, turn off **Disable Arrow Keys Navigation** in *Project Settings → Gameplay
-  Common UI Settings → Navigation*. It is on by default and also covers the D-pad.
+* When testing in the editor, click inside the game viewport first: CommonUI only moves the focus when the viewport already has it.
 
 ### My widget shows old data when opened again.
 
@@ -49,18 +49,48 @@ Add the plugin's input modifiers to your Input Actions — see
 
 Create an Audio Settings Handler and implement *Apply Volume* — see [Audio Settings](/docs/gameplay-common-ui/audio-settings).
 
+### My setting is not in the menu.
+
+* The catalog must be listed in *Project Settings → Gameplay Common Settings → **Catalogs***, or included by one that is. Press **Set as
+  project catalog** in the asset.
+* Press **Validate** in the catalog. A repeated name is ignored, with an error in the log.
+* One of its conditions may hide it on this computer. See
+  [how to find out](/docs/gameplay-common-ui/debugging#a-setting-that-is-missing-or-does-nothing).
+* The screen may list only some pages in **Pages To Show**.
+
+### My setting shows up but does nothing.
+
+A setting only stores a value. Add an [effect](/docs/gameplay-common-ui/settings-building-blocks#effects), or read it in your game with
+[Listen For Setting Change](/docs/gameplay-common-ui/custom-settings#read-the-setting-in-your-game).
+
 ### Settings are not saved.
 
-Make sure `GameUserSettingsClassName` points at `GameplaySettingsLocal` (or your subclass), and that the screen's
-changes are applied (Return Behavior, or call *Apply Changes*).
+* The changes must be applied: use an Apply button, *Return Behavior* or *Apply Immediately*.
+* A setting with **Session Only** is never saved. One with a **Binding** is saved by whoever owns the value.
+* For resolution, quality and frame rate, *Game User Settings Class* must be `GameplayMachineSettings` or a child of it.
+
+### Key bindings are empty.
+
+Turn on *Enable User Settings* in *Project Settings → Engine → Enhanced Input*, mark the keys as player mappable, and register your
+mapping contexts with the user settings. See [Key rebinding](/docs/gameplay-common-ui/input-settings#key-rebinding).
+
+### The menu frame rate limit does nothing.
+
+Call **Set Is In Menus** when your main menu opens and closes. While playing in the editor, that limit is ignored. See
+[Frame rate limits](/docs/gameplay-common-ui/performance-stats#frame-rate-limits).
+
+### NVIDIA Reflex options don't appear.
+
+Enable the **Reflex** plugin of the engine and use an NVIDIA graphics card. In the editor, they need `t.EnableReflexInEditor 1`.
 
 ### The Add Widgets action does nothing.
 
 Your Game Mode's HUD class must be **Gameplay Common HUD** (or a subclass).
 
-### Tab or arrow keys move focus unexpectedly.
+### Arrow keys move the focus and I don't want them to.
 
-Disable them in *Project Settings → Gameplay Common UI Settings → Navigation*.
+Turn on **Disable Arrow Keys Navigation** in *Project Settings → Gameplay Common UI Settings → Navigation*. The gamepad keeps working.
+The Tab key is already off by default.
 
 ### A UI action binding hits an ensure in the action router.
 

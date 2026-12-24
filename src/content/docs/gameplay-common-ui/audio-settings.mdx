@@ -1,36 +1,38 @@
 ---
 title: 'Audio settings'
-description: 'Connect the volume options to Sound Classes, Control Buses, MetaSounds, Wwise, FMOD...'
+description: 'Send the volumes to Sound Classes, Control Buses, MetaSounds, Wwise, FMOD or anything else.'
 manual: gameplay-common-ui
 section: settings
-order: 7
+order: 8
 updatedAt: 2026-12-23
 ---
 import Callout from '@components/docs/Callout.astro';
 import StepItem from '@components/docs/StepItem.astro';
 import Steps from '@components/docs/Steps.astro';
 
-The plugin **stores and displays** audio settings — Overall / Music / Sound Effects / Dialogue / Voice Chat volumes,
-output device, background audio, 3D headphones and HDR audio — but **never routes audio itself**. Your project decides
-how the values reach its mix (Sound Classes, Control Buses, MetaSounds, Wwise, FMOD…).
+The plugin **stores and shows** the audio settings, but **never routes audio itself**. An object of your project, the **Gameplay
+Audio Settings Handler**, receives every volume and sends it to your mix.
 
-## Connecting your pipeline
+| Works right away | Needs your handler |
+|---|---|
+| **Overall** volume (the main submix of the engine) | **Music**, **Sound Effects**, **Dialogue** and **Voice Chat** volumes |
+| Output device, on Windows | **High Dynamic Range Audio** (hidden until your handler supports it) |
+| Background audio, on computers | |
+| 3D headphones, when a spatialization plugin is active | |
+
+## Connect your mix
 
 <Steps>
 <StepItem title="Create a handler">
 
-Create a Blueprint (or C++) subclass of **Gameplay Audio Settings Handler**.
+*Content Browser → Add → Gameplay Common UI → Settings Logic (Blueprint) → **Audio Settings Handler***, or subclass
+`UGameplayAudioSettingsHandler` in C++.
 
 </StepItem>
-<StepItem title="Apply volumes">
+<StepItem title="Apply the volumes">
 
-Override **Apply Volume** *(Channel, Volume 0..1)* and set the right sound class / control bus / RTPC.
-
-</StepItem>
-<StepItem title="Optional hooks">
-
-* **Apply HDR Audio Mode** and **Supports HDR Audio** (the HDR option is hidden when it returns false).
-* **On Game World Ready** — activate per-world mixes.
+Override **Apply Volume** *(Channel, Volume)*. *Channel* is a gameplay tag and *Volume* goes from 0 to 1. Set the right sound class,
+control bus or RTPC. Call the parent function to keep the Overall volume working.
 
 </StepItem>
 <StepItem title="Select it">
@@ -40,14 +42,50 @@ Override **Apply Volume** *(Channel, Volume 0..1)* and set the right sound class
 </StepItem>
 </Steps>
 
-## What works without a handler
+**Apply Volume** runs when the game starts, when the player moves a slider, and again every time a level starts, because many mixes
+belong to a level. **On Game World Ready** runs right before that: activate the mixes of the level there. Call **Apply All Audio
+Settings** if something else resets your audio.
 
-* The **Overall** volume (it drives the main submix output volume).
-* Output device swapping, background audio and the HRTF (3D headphones) option.
+```cpp title="Source/MyGame/MyAudioSettingsHandler.cpp"
+#include "MyAudioSettingsHandler.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/GameplayCommonSettingsTags.h"
+
+void UMyAudioSettingsHandler::ApplyVolume_Implementation(FGameplayTag Channel, float Volume)
+{
+    Super::ApplyVolume_Implementation(Channel, Volume);
+
+    if (Channel == GameplayCommonSettingsTags::Audio_Music)
+    {
+        // VolumeMix and MusicClass are properties of this class.
+        UGameplayStatics::SetSoundMixClassOverride(this, VolumeMix, MusicClass, Volume, 1.0f, 0.0f);
+    }
+}
+```
+
+## Channels
+
+| Tag | Setting of the example catalog |
+|---|---|
+| `GameplayCommonSettings.Audio.Overall` | `OverallVolume` |
+| `GameplayCommonSettings.Audio.Music` | `MusicVolume` |
+| `GameplayCommonSettings.Audio.SoundEffects` | `SoundEffectsVolume` |
+| `GameplayCommonSettings.Audio.Dialogue` | `DialogueVolume` |
+| `GameplayCommonSettings.Audio.VoiceChat` | `VoiceChatVolume` |
+
+**A new channel** needs no code in the plugin: add a tag under `GameplayCommonSettings.Audio`, add a slider to your catalog with
+*Storage* **This Machine** and the effect **Set Audio Volume** with that tag, and handle the tag in *Apply Volume*.
+
+Your game can use the handler too: *Get Audio Settings Handler* on the **Gameplay Settings Subsystem**, then **Set Volume** and **Get
+Volume**. That changes the sound, not the setting of the player.
+
+## HDR audio
+
+Override **Supports HDR Audio** to return true and implement **Apply HDR Audio**. The option appears in the menu.
 
 <Callout variant="note">
 
-If your project uses control buses, bus mixes or parameter patches, enable the **Audio Modulation** plugin in your
-`.uproject` — Gameplay Common UI 2.0 no longer enables it for you.
+If your project uses control buses, bus mixes or parameter patches, enable the **Audio Modulation** plugin in your `.uproject`.
+Gameplay Common UI doesn't enable it for you.
 
 </Callout>

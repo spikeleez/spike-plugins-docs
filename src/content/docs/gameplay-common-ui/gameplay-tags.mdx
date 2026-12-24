@@ -3,7 +3,7 @@ title: 'Gameplay tags'
 description: 'Every gameplay tag the plugin declares or reads.'
 manual: gameplay-common-ui
 section: reference
-order: 7
+order: 8
 updatedAt: 2026-12-23
 ---
 | Tag | Use |
@@ -13,10 +13,9 @@ updatedAt: 2026-12-23
 | `GameplayCommonUI.Notification.Channel.Default / System` | Notification channels (add your own under this root). |
 | `GameplayCommonUI.Theme.Color.*` (+ `.Text`, `.Brush`, `.Metric` roots) | Theme tokens. |
 | `UI.Action.Escape` | Escape/pause action used by the Game Layout. |
-| `UI.Action.EditSafeZone`, `UI.Action.EditBrightness` | Settings named actions. |
-| `GameplayCommonSettings.Setting.RequiresConfirmation` | Settings that use the "Keep these settings?" flow. |
+| `GameplayCommonSettings.Audio.*` | Volume channels: `Overall`, `Music`, `SoundEffects`, `Dialogue`, `VoiceChat`. Add your own under this root. See [Audio settings](/docs/gameplay-common-ui/audio-settings#channels). |
+| `GameplayCommonSettings.Action.EditSafeZone`, `GameplayCommonSettings.Action.EditBrightness` | Action tags of button settings. |
 | `Platform.Trait.Input.PrimaryController`, `Platform.Trait.Input.HasStrictControllerPairing` | Controller traits. |
-| `Platform.Trait.SupportsWindowedMode`, `SupportsChangingAudioOutputDevice`, `BinauralSettingControlledByOS`, `SupportsBackgroundAudio`, `NeedsBrightnessAdjustment`, `SupportsLatencyStats`, `SupportsLatencyMarkers` | Platform traits used by the settings edit conditions. |
 | `Subtitle.TextColor.*` | Subtitle colors. |
 | `GameplayCommonUI.Example.*` | Used by the [Examples Showcase](/docs/gameplay-common-ui/examples-showcase) (notification actions, radial items, the example extension point). Declared in `Config/Tags/GameplayCommonUIExtrasTags.ini`. |
 
@@ -25,5 +24,9 @@ updatedAt: 2026-12-23
 Native tags are declared in:
 
 * `Misc/GameplayCommonTags.h` — e.g. `GameplayCommonTags::Layer_Menu` (module **GameplayCommonUI**).
-* `Misc/GameplayCommonSettingsTags.h` — e.g. `GameplayCommonSettingsTags::Setting_RequiresConfirmation` (module
+* `Misc/GameplayCommonSettingsTags.h` — e.g. `GameplayCommonSettingsTags::Audio_Music` (module
   **GameplayCommonSettings**).
+
+The settings don't use platform traits to hide options: the plugin
+[detects](/docs/gameplay-common-ui/settings-list#rows-that-hide-themselves) what the platform can do. The condition **Platform Trait** is
+there for the traits of your own project.

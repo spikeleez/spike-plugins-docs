@@ -1,35 +1,55 @@
 ---
 title: 'Accessibility'
-description: 'Interface scale, reduce motion, high contrast and the other accessibility options.'
+description: 'Interface scale, reduce motion, high contrast, color vision and subtitles.'
 manual: gameplay-common-ui
 section: settings
-order: 8
+order: 9
 updatedAt: 2026-12-23
 ---
 import Callout from '@components/docs/Callout.astro';
-import ScreenshotFrame from '@components/media/ScreenshotFrame';
+import MediaGallery from '@components/media/MediaGallery';
 
-The **Accessibility** page provides:
+The example catalog has an **Accessibility** page, and every example screen shows it. Subtitles are on the **Audio** page.
 
-| Option | Effect |
+<MediaGallery
+  client:visible
+  columns={2}
+  items={[
+    { src: '/media/gameplay-common-ui/settings-accessibility.jpg', alt: 'Accessibility page with the color vision test in the detail panel', caption: 'Accessibility page' },
+    { src: '/media/gameplay-common-ui/settings-subtitles.jpg', alt: 'Subtitles page with a preview of the text', caption: 'Subtitles, with a live preview' },
+  ]}
+/>
+
+| Option | What it does |
 |---|---|
-| **Interface Scale** | Scales the whole UI (application scale). |
+| **Interface Scale** | Scales the whole interface, from 75% to 150%. It changes when the player applies it. |
 | **Reduce Motion** | Makes every [transition](/docs/gameplay-common-ui/transitions) instant. |
-| **High Contrast** | Switches to the **High Contrast Theme** (see [Themes](/docs/gameplay-common-ui/themes)). |
+| **High Contrast** | Uses the **High Contrast Theme**. Hidden until you choose one in the project settings (see [Themes](/docs/gameplay-common-ui/themes)). |
+| **Color Blind Mode** and **Strength** | Corrects the colors of the picture for deuteranopia, protanopia or tritanopia. |
+| **Subtitles** | On or off, with size, color, border and background. |
+
+They are saved with the player's profile. With [cloud saves](/docs/gameplay-common-ui/settings-storage#cloud-saves), they reach the
+player's other computers too. The brightness and safe zone options are on the **Video** page.
 
 <Callout variant="note">
 
-These options are global, so only the **primary player's** values apply.
+These options change the whole screen, so in split screen only the **first player** can change them.
 
 </Callout>
 
-Other accessibility options live on their usual pages:
+## Ask the first time
 
-* **Video:** color blind mode and strength, brightness calibration, safe zone.
-* **Audio:** subtitles (size, color, border, background).
+The [first run screen](/docs/gameplay-common-ui/settings-screen#first-run) asks for the language, the brightness, the subtitles and
+their size, the interface scale, the color blind mode and reduce motion. Show it before the first menu. Change the list in **Setting Names**.
 
-## Show the page
+## In your own widgets
 
-The example registry builds this page, but the tabs of `ExampleSettingsScreen` do not list it. In your copy of the screen, add `AccessibilityCollection` to **Registered Tabs** in *Class Defaults*. From code or Blueprint, **Navigate To Setting** with `AccessibilityCollection` opens it too.
+* Take colors from the [theme](/docs/gameplay-common-ui/themes), so high contrast reaches them.
+* Animate with [transitions](/docs/gameplay-common-ui/transitions), or check **Is Reduce Motion Enabled** before you play your own
+  animation.
+* Entries of the settings list tell a screen reader their name, their value and if they are unavailable. Override **Get Screen
+  Reader Text** to change it.
+* Show subtitles with **Gameplay Subtitle Display**: it follows the options of the player.
 
-<ScreenshotFrame client:visible src="/media/gameplay-common-ui/settings-accessibility.jpg" alt="Accessibility page of the settings screen" windowTitle="ExampleSettingsScreen · AccessibilityCollection" />
+To react to any of them, use [Listen For Setting Change](/docs/gameplay-common-ui/custom-settings#read-the-setting-in-your-game) with
+its name: `ReduceMotion`, `HighContrast`, `ColorBlindMode`...

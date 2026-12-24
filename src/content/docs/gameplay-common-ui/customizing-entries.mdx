@@ -1,42 +1,109 @@
 ---
-title: 'Entries and named actions'
-description: 'Choose which widget shows each setting, add detail extensions and named action screens.'
+title: 'Entries and details'
+description: 'Choose which widget shows each setting, restyle it, add widgets to the detail panel and open editors from a button.'
 manual: gameplay-common-ui
 section: settings
-order: 4
+order: 6
 updatedAt: 2026-12-23
 ---
 import Callout from '@components/docs/Callout.astro';
 
-## Entries and details
+## Visual data
 
-Open (or duplicate) `ExampleRegistrySettingsVisual`, a **Setting Visual Data** asset:
+A **Gameplay Setting Visual Data** says which widget shows each setting. The example is `DA_SettingVisuals`. Duplicate it into your
+project, or create one in *Content Browser → Add → Gameplay Common UI*, and select it in *Project Settings → Gameplay Common
+Settings → **Default Visual Data***.
 
-| Field | Description |
+| Field | What it says |
 |---|---|
-| **Entry Widget For Class** | Which list entry widget displays each setting class (scalar → slider entry, discrete → rotator entry, keyboard → key binding entry, action → button entry, collection → header…). |
-| **Entry Widget For Name** | Override for one specific setting (by Dev Name). |
-| **Extensions For Classes / For Name** | Extra widgets shown in the detail panel (e.g. the color blind preview). |
+| **Entry Widget For Class** | The entry widget of each class of setting. A class without its own uses the one of its parent: Toggle, Preset and Language use the one of Choice. |
+| **Entry Widget For Name** | The widget of a single setting, by name. |
+| **Extensions For Classes** / **For Name** | Extra widgets of the detail panel. |
 
-Restyle the example entries in `Components/Settings/Entries/`, or create your own from the C++ entry bases
-(`Gameplay Setting List Entry` classes).
+The first one that exists wins: **Entry Widget Override** in the setting itself, then *Get Custom Entry Class* (a function you can
+override), then the name, then the class. A list or a screen can use another visual data in its own **Visual Data** property.
+
+## The example entries
+
+They are in `/GameplayCommonUI/Settings/Entries/`:
+
+| Setting | Widget |
+|---|---|
+| Choice, toggle, preset | `WBP_SettingEntry_Choice`, with `WBP_SettingRotator` inside |
+| Slider | `WBP_SettingEntry_Slider` |
+| Button | `WBP_SettingEntry_Action` |
+| Key binding | `WBP_SettingEntry_KeyBinding` |
+| Page inside a page | `WBP_SettingEntry_Page`. `WBP_SettingEntry_PageCard` is the card of the *Page Cards* screen |
+| Group | `WBP_SettingEntry_Header` |
+| Anything the visual data doesn't know | `WBP_SettingEntry_Missing` |
 
 <Callout variant="note">
 
-Duplicate example assets into your project before editing them — plugin updates overwrite the originals.
+Duplicate example assets into your project before editing them: plugin updates overwrite the originals.
 
 </Callout>
 
-## Named actions (Safe Zone, Brightness…)
+## Make your own entry
 
-Action settings (buttons in the list) can run a **named action** tag. On the **Setting Panel**, fill **Named Action
-Widgets**: tag → widget pushed on the Modal layer. The widget receives the setting through the
-**Gameplay Setting Action Interface** → *Execute Action For Setting*.
+Create a Widget Blueprint from one of these classes and use these names in the designer:
 
-| Tag | Example widget |
+| Class | Names |
 |---|---|
-| `UI.Action.EditSafeZone` | a subclass of **Gameplay Safe Zone Editor** |
-| `UI.Action.EditBrightness` | a subclass of **Gameplay Brightness Editor** (e.g. `ExampleGammaEditorScreen`: the stick or arrows change the brightness, confirm saves, back undoes) |
+| **Gameplay Setting List Entry (Choice)** | `Rotator_SettingValue` or `Text_SettingValue`, `Button_Decrease`, `Button_Increase`, `Panel_Value` |
+| **... (Slider)** | `Slider_SettingValue` (required), `Text_SettingValue`, `Panel_Value` |
+| **... (Button)** | `Button_Action` (required) |
+| **... (Page)** | `Button_Navigate` (required), `Image_PageIcon`, `Text_PageDescription` |
+| **... (Key Binding)** | `Button_PrimaryKey` (required), `Button_SecondaryKey`, `Button_Clear`, `Button_ResetToDefault` |
+| **... (Text Field)** | `Input_SettingValue` (required): an Editable Text or an Editable Text Box |
 
-You can add your own named actions: create a tag, create an action setting with `SetNamedAction(Tag)` and map the tag
-to a widget implementing the interface.
+Every one also accepts `Text_SettingName`, `Background` (a user widget with its own animations) and `Widget_Highlight`, which is
+shown only while the entry is hovered or focused.
+
+**Another control.** For a switch, a dropdown or a row of buttons, create it from the base: *Add → Gameplay Common UI → Widgets →
+**Settings List Entry***. Implement **On Refresh Entry**: it runs when the entry gets a setting and every time something about it
+changes. Change the value with the functions of the setting:
+
+| Setting | Functions |
+|---|---|
+| Toggle | *Is On*, *Set Is On* |
+| Choice | *Get Available Options*, *Get Selected Index*, *Select Index*, *Select Next* |
+| Slider | *Get Normalized Value*, *Set Normalized Value*, *Get Value*, *Set Value* |
+| Any | *Get Value Display Text*, *Is Enabled*, *Get Edit State* |
+
+Return the control that takes the gamepad focus in **Get Primary Gamepad Focus Widget**.
+
+## The detail panel
+
+**Gameplay Setting Detail View** (`WBP_SettingDetails`) explains the focused setting. All the names are optional:
+
+| Name | Shows |
+|---|---|
+| `Text_SettingName`, `RichText_Description` | Name and description |
+| `RichText_OptionDescription` | The description of the selected option of a choice |
+| `RichText_DynamicDetails` | Text computed by the setting (*Get Dynamic Details*) |
+| `RichText_WarningDetails`, `RichText_DisabledDetails` | The warning, and why it is disabled |
+| `Box_DetailsExtension` | Receives the extra widgets |
+
+An **extra widget** is a Widget Blueprint from **Gameplay Setting Detail Extension**, listed in the visual data. Its events are *On
+Setting Assigned*, *On Setting Value Changed* and *On Setting State Changed*. The examples are in
+`/GameplayCommonUI/Settings/Extensions/`: the list of options, the subtitle preview and the color vision test.
+
+## Buttons that open an editor
+
+A **Button** setting opens the widget in **Widget To Open**, on the Modal layer unless *Widget Layer* says another one. If the
+widget implements the **Gameplay Setting Action Interface**, *Set Action Setting* gives it the button that opened it.
+
+**Gameplay Setting Value Editor** is a ready-made base for this: a full-screen editor of one slider. Arrows, sticks and the mouse
+wheel change the value, *Done* saves only that setting, and Back puts the old value back.
+
+| Class | Changes | Example |
+|---|---|---|
+| **Gameplay Brightness Editor** | The setting named `Brightness` | `WBP_BrightnessEditor` |
+| **Gameplay Safe Zone Editor** | The setting named `SafeZone` | none: create your own |
+| **Gameplay Setting Value Editor** | The one in *Setting Name* | |
+
+Names in the designer, all optional: `Text_SettingName`, `Text_Value`, `Button_Done`, `Button_Back`, and `Slider_Brightness` in the
+brightness editor. **On Value Changed** gives you the position from 0 to 1 and the value, to move your preview.
+
+To run your own code instead, give the button an **Action Tag** and listen to **On Action Executed** of the registry (*Get Setting
+Registry*).

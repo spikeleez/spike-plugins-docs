@@ -11,7 +11,7 @@ updatedAt: 2026-12-23
 import BlueprintNode from '@components/docs/BlueprintNode.astro';
 import ScreenshotFrame from '@components/media/ScreenshotFrame';
 
-Right-click in any Blueprint graph and type the name of a node. Latent nodes (with a clock) continue through their output pins; every one of them completes exactly once, on success, failure or cancel.
+Right-click in any Blueprint graph and type the name of a node. Latent nodes (with a clock) continue through their output pins. A node that does one thing completes exactly once, on success, failure or cancel. The ones that listen (layer, input method, setting) keep running until you call **Cancel** on them or their owner goes away.
 
 <ScreenshotFrame client:visible src="/media/gameplay-common-ui/nodes-library.png" alt="Latent nodes of Gameplay Common UI in the Blueprint editor" windowTitle="Blueprint editor · Latent nodes" />
 
@@ -19,34 +19,35 @@ Right-click in any Blueprint graph and type the name of a node. Latent nodes (wi
 
 ### Push Activatable Widget for Class
 
-Asynchronously pushes a widget of a specific class to a layer.
+Loads a widget class and pushes it onto the layer.
 
 <BlueprintNode
   title="Push Activatable Widget for Class"
   kind="latent"
   inputs={[{"name": "Exec", "type": "exec"}, {"name": "Owning Player", "type": "object"}, {"name": "Widget Class", "type": "object"}, {"name": "Layer Tag", "type": "struct"}, {"name": "Suspend Input Until Complete", "type": "bool", "defaultValue": "true"}]}
-  outputs={[{"name": "Then", "type": "exec"}, {"name": "Before Push", "type": "exec"}, {"name": "After Push", "type": "exec"}, {"name": "Activatable Widget", "type": "object"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "Before Push", "type": "exec"}, {"name": "After Push", "type": "exec"}, {"name": "On Failed", "type": "exec"}, {"name": "Activatable Widget", "type": "object"}]}
 />
 
 ### Push Activatable Widget for Tag
 
-Asynchronously pushes a widget identified by a tag to a layer.
+Loads the widget registered for a tag in the project settings and pushes it (an empty layer uses the registered one).
 
 <BlueprintNode
   title="Push Activatable Widget for Tag"
   kind="latent"
   inputs={[{"name": "Exec", "type": "exec"}, {"name": "Owning Player", "type": "object"}, {"name": "Widget Tag", "type": "struct"}, {"name": "Layer Tag", "type": "struct"}, {"name": "Suspend Input Until Complete", "type": "bool", "defaultValue": "true"}]}
-  outputs={[{"name": "Then", "type": "exec"}, {"name": "Before Push", "type": "exec"}, {"name": "After Push", "type": "exec"}, {"name": "Activatable Widget", "type": "object"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "Before Push", "type": "exec"}, {"name": "After Push", "type": "exec"}, {"name": "On Failed", "type": "exec"}, {"name": "Activatable Widget", "type": "object"}]}
 />
 
 | Output | Fires when |
 |---|---|
-| **Before Push** | Event fired after the widget is loaded but BEFORE it is pushed to the layer |
-| **After Push** | Event fired AFTER the widget has been successfully pushed and activated |
+| **Before Push** | Fired when the widget exists but is not on the layer yet (initialize it here: it may be a reused instance). |
+| **After Push** | Fired when the widget was pushed onto the layer. |
+| **On Failed** | Fired (with a null widget) when the widget can't be pushed: invalid player, class, tag or layer. |
 
 ### Create Widget Async
 
-Asynchronously loads a widget class and creates an instance.
+Loads a widget class and creates an instance owned by the player (it is not added to the screen).
 
 <BlueprintNode
   title="Create Widget Async"
@@ -57,8 +58,8 @@ Asynchronously loads a widget class and creates an instance.
 
 | Output | Fires when |
 |---|---|
-| **On Complete** | Event fired when the widget class has been loaded and the widget instance created |
-| **On Failed** | Event fired (with a null widget) when the class could not be loaded or the owning player is invalid |
+| **On Complete** | Fired when the class was loaded and the widget created. |
+| **On Failed** | Fired (with a null widget) when the class can't be loaded or the owning player is invalid. |
 
 ### Wait For Primary Layout
 
@@ -111,7 +112,7 @@ Waits for the widget's next deactivation.
 
 ### Play Widget Transition
 
-Plays a transition on the widget: forward animates it in (0 -> rest), reverse animates it out (rest -> 0).
+Plays a transition on the widget: forward animates it in, reverse animates it out; it replaces the one another of these nodes is still playing on it.
 
 <BlueprintNode
   title="Play Widget Transition"
@@ -297,9 +298,51 @@ Listens for input method changes; with bTriggerOnce the node ends after the firs
 |---|---|
 | **On Changed** | Fired when the input method changes. |
 
+## Settings
+
+### Listen For Setting Change
+
+Listens to a setting. bRunImmediately also runs the pin once with the current value.
+
+<BlueprintNode
+  title="Listen For Setting Change"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Setting Name", "type": "name"}, {"name": "Player Controller", "type": "object"}, {"name": "Run Immediately", "type": "bool", "defaultValue": "true"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "On Value", "type": "exec"}, {"name": "Text", "type": "string"}, {"name": "Number", "type": "float"}, {"name": "Is On", "type": "bool"}, {"name": "Reason", "type": "enum"}]}
+/>
+
+| Output | Fires when |
+|---|---|
+| **On Value** | The value as text, as a number and as on/off; use the one that fits the setting. |
+
 ## Library functions
 
-Instant nodes from **Gameplay Common UI Library** and **Gameplay Common Theme Library**.
+Instant nodes from **Gameplay Common UI Library**, **Gameplay Common Theme Library** and **Gameplay Settings Library**.
+
+### Layers
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Local Player From Controller** | `Player Controller` | `ULocalPlayer*` | Helper to safely cast a PlayerController to a LocalPlayer |
+| **Get Primary Layout** | `Owning Player` | `UGameplayPrimaryLayout*` | Returns the player's primary layout (null until the UI policy created it). |
+| **Push Widget To Layer** | `Owning Player, Layer Tag, Widget Class` | `UCommonActivatableWidget*` | Pushes a new instance of the class onto the player's layer and returns it. |
+| **Push Widget To Layer Unique** | `Owning Player, Layer Tag, Widget Class` | `UCommonActivatableWidget*` | Returns the instance of the class already on the layer (popping everything above it) or pushes a new one. |
+| **Replace Top Widget On Layer** | `Owning Player, Layer Tag, Widget Class` | `UCommonActivatableWidget*` | Removes the layer's displayed widget and pushes a new instance of the class in its place. |
+| **Push Widget Instance To Layer** | `Owning Player, Layer Tag, Widget` | `bool` | Adds a widget created with Create Widget to the player's layer (it can later be moved with Move Instance). |
+| **Move Widget To Layer** | `Widget, Target Layer, Mode` | `UCommonActivatableWidget*` | Moves a widget to another layer of its owning player and returns the widget now on that layer. |
+| **Pop Single Widget** | `Activatable Widget` |  | Immediately removes a specific activatable widget from the UI stack |
+| **Pop Widgets From Layer** | `Owning Player, Layer Tag` |  | Removes all widgets from a specific UI layer for the given player |
+| **Pop Widgets From Layout** | `Owning Player` |  | Removes all widgets from the primary layout (clears the screen) for the given player |
+| **Pop Top Widget From Layer** | `Owning Player, Layer Tag` | `bool` | Removes the layer's displayed widget; returns false if the layer was empty. |
+| **Pop Widgets Until** | `Widget` |  | Removes every widget above the given one on its layer, so it becomes the displayed widget. |
+| **Clear Layers Except** | `Owning Player, Layers To Keep` |  | Clears every layer of the player except the given ones. |
+| **Get Top Widget On Layer** | `Owning Player, Layer Tag` | `UCommonActivatableWidget*` | Returns the widget currently displayed on the player's layer (null if empty). |
+| **Get Widgets On Layer** | `Owning Player, Layer Tag` | `TArray<UCommonActivatableWidget*>` | Returns every widget on the player's layer, bottom to top. |
+| **Is Layer Empty** | `Owning Player, Layer Tag` | `bool` | Returns true when the player's layer has no widget. |
+| **Find Layer For Widget** | `Widget, Out Layer Tag` | `bool` | Finds the layer that contains the widget (searched in its owning player's layout). |
+| **Push Layer Suppression** | `Owning Player, Layer Tag, Suppression, Reason` | `FGameplayLayerSuppressionHandle` | Suppresses one of the player's layers (fade + input) until the returned handle is popped. |
+| **Pop Layer Suppression** | `Owning Player, Handle` |  | Removes a suppression pushed with Push Layer Suppression. |
+| **Is Layer Suppressed** | `Owning Player, Layer Tag` | `bool` | Returns true while the player's layer is suppressed (manually, by a policy rule or by a widget). |
 
 ### Input
 
@@ -312,38 +355,13 @@ Instant nodes from **Gameplay Common UI Library** and **Gameplay Common Theme Li
 | **Resume Input For Player** | `Player Controller, Suspend Reason` |  | Resumes game input for a specific player |
 | **Get Player Input Type** | `Player Controller` | `ECommonInputType` | Returns the current input type (Mouse/Keyboard, Gamepad, Touch) of the player. |
 
-### Layers
-
-| Node | Inputs | Returns | Description |
-|---|---|---|---|
-| **Pop Single Widget** | `Activatable Widget` |  | Immediately removes a specific activatable widget from the UI stack |
-| **Pop Widgets From Layer** | `Owning Player, Layer Tag` |  | Removes all widgets from a specific UI layer for the given player |
-| **Pop Widgets From Layout** | `Owning Player` |  | Removes all widgets from the primary layout (clears the screen) for the given player |
-| **Get Local Player From Controller** | `Player Controller` | `ULocalPlayer*` | Helper to safely cast a PlayerController to a LocalPlayer |
-| **Get Primary Layout** | `Owning Player` | `UGameplayPrimaryLayout*` | Returns the player's primary layout (null until the UI policy created it). |
-| **Push Widget To Layer** | `Owning Player, Layer Tag, Widget Class` | `UCommonActivatableWidget*` | Pushes a new instance of the class onto the player's layer and returns it. |
-| **Push Widget To Layer Unique** | `Owning Player, Layer Tag, Widget Class` | `UCommonActivatableWidget*` | Returns the instance of the class already on the layer (popping everything above it) or pushes a new one. |
-| **Replace Top Widget On Layer** | `Owning Player, Layer Tag, Widget Class` | `UCommonActivatableWidget*` | Removes the layer's displayed widget and pushes a new instance of the class in its place. |
-| **Pop Top Widget From Layer** | `Owning Player, Layer Tag` | `bool` | Removes the layer's displayed widget; returns false if the layer was empty. |
-| **Pop Widgets Until** | `Widget` |  | Removes every widget above the given one on its layer, so it becomes the displayed widget. |
-| **Clear Layers Except** | `Owning Player, Layers To Keep` |  | Clears every layer of the player except the given ones. |
-| **Push Widget Instance To Layer** | `Owning Player, Layer Tag, Widget` | `bool` | Adds a widget created with Create Widget to the player's layer (it can later be moved with Move Instance). |
-| **Move Widget To Layer** | `Widget, Target Layer, Mode` | `UCommonActivatableWidget*` | Moves a widget to another layer of its owning player and returns the widget now on that layer. |
-| **Get Top Widget On Layer** | `Owning Player, Layer Tag` | `UCommonActivatableWidget*` | Returns the widget currently displayed on the player's layer (null if empty). |
-| **Get Widgets On Layer** | `Owning Player, Layer Tag` | `TArray<UCommonActivatableWidget*>` | Returns every widget on the player's layer, bottom to top. |
-| **Is Layer Empty** | `Owning Player, Layer Tag` | `bool` | Returns true when the player's layer has no widget. |
-| **Find Layer For Widget** | `Widget, Out Layer Tag` | `bool` | Finds the layer that contains the widget (searched in its owning player's layout). |
-| **Push Layer Suppression** | `Owning Player, Layer Tag, Suppression, Reason` | `FGameplayLayerSuppressionHandle` | Suppresses one of the player's layers (fade + input) until the returned handle is popped. |
-| **Pop Layer Suppression** | `Owning Player, Handle` |  | Removes a suppression pushed with Push Layer Suppression. |
-| **Is Layer Suppressed** | `Owning Player, Layer Tag` | `bool` | Returns true while the player's layer is suppressed (manually, by a policy rule or by a widget). |
-
 ### Transitions
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
+| **Request Close Widget** | `Widget` |  | Asks an activatable widget to close (outro then deactivate); plain CommonUI widgets are deactivated directly. |
 | **Set Reduce Motion Enabled** | `Enabled` |  | Makes every widget transition complete instantly (accessibility "reduce motion"); applies to all players. |
 | **Is Reduce Motion Enabled** |  | `bool` | Returns true when reduce motion is enabled. |
-| **Request Close Widget** | `Widget` |  | Asks an activatable widget to close (outro then deactivate); plain CommonUI widgets are deactivated directly. |
 
 ### Screen
 
@@ -378,11 +396,19 @@ Instant nodes from **Gameplay Common UI Library** and **Gameplay Common Theme Li
 | **Get Theme Text Style** | `Token` | `TSubclassOf<UCommonTextStyle>` | Returns a text style token of the active theme (null when missing). |
 | **Get Theme Metric** | `Token, Fallback` | `float` | Returns a metric token of the active theme (Fallback when the token is missing). |
 
-### Gameplay Common Settings Library
+### Settings
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
-| **Get Settings Shared** | `Local Player` | `UGameplaySettingsShared*` | Returns the shared (per player, save game) settings of a local player. |
-| **Get Local Settings** | `Local Player` | `UGameplaySettingsLocal*` | Returns the local (per machine) settings. |
-| **Has Platform Trait** | `Trait Tag, Matches Exact` | `bool` | Returns true when the running platform has the trait tag. |
+| **Get Setting Bool** | `Setting Name, Player Controller` | `bool` | Returns the value of a toggle. |
+| **Get Setting Float** | `Setting Name, Player Controller` | `double` | Returns the value of a slider or a numeric choice. |
+| **Get Setting Integer** | `Setting Name, Player Controller` | `int32` | Returns the value of a slider or a numeric choice, rounded. |
+| **Get Setting String** | `Setting Name, Player Controller` | `FString` | Returns the saved text of any setting; for a choice, the value of the selected option. |
+| **Set Setting Bool** | `Setting Name, Value, Apply And Save, Player Controller` | `bool` | Changes a toggle. With Apply And Save off the change waits for Apply Changes, like in a menu. |
+| **Set Setting Float** | `Setting Name, Value, Apply And Save, Player Controller` | `bool` | Changes a slider or a numeric choice. With Apply And Save off the change waits for Apply Changes, like in a menu. |
+| **Set Setting String** | `Setting Name, Value, Apply And Save, Player Controller` | `bool` | Changes any setting from its saved text. With Apply And Save off the change waits for Apply Changes, like in a menu. |
+| **Find Setting** | `Setting Name, Player Controller` | `UGameplaySetting*` | Finds a setting by name. |
+| **Get Setting Registry** | `Player Controller` | `UGameplaySettingRegistry*` | Returns every setting of a player. |
+| **Get Profile Settings** | `Player Controller` | `UGameplayProfileSettings*` | Returns the profile (save game) of a player. |
+| **Is Platform Capability Supported** | `Capability` | `bool` | Returns true when the platform or the hardware can do something. |
 

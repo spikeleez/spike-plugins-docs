@@ -1,191 +1,282 @@
 ---
 title: 'Every setting'
-description: 'All 76 options that the example registry puts on the Video, Audio, Gameplay, Keyboard & Mouse, Gamepad and Accessibility pages.'
+description: 'All 81 options of the example catalog, with their names, controls, defaults and where each one is saved.'
 manual: gameplay-common-ui
 section: settings
-order: 3
+order: 11
 updatedAt: 2026-12-23
 ---
 
-`UGameplayExampleSettingRegistry` builds the 76 options below, plus one row per rebindable key. Each one already reads, applies and saves its value.
+`DA_ExampleSettingCatalog` holds the 81 options below, plus one row per rebindable key. Each one already reads, applies and saves its value. Use the catalog as it is, [include it in yours](/docs/gameplay-common-ui/custom-settings#start-from-the-example-catalog), or copy the settings you want.
 
-Edit conditions hide or disable the rows a machine cannot use:
+* The text in `code` is the **name**: the *Get Setting* nodes, the conditions and the saved files use it.
+* **Saved with** says where the value goes: the player's *Profile*, this *Computer*, or the *Engine*'s own settings. See [Where settings are saved](/docs/gameplay-common-ui/settings-storage).
 
-* **Monitor** needs Unreal Engine 5.8 or newer and at least two monitors.
-* **HDR Brightness** needs Unreal Engine 5.8 or newer and an HDR display.
-* **Safe Zone** is offered only on platforms without a windowed mode (TVs and consoles).
-* **Brightness** and **Calibrate Brightness** need the `Platform.Trait.NeedsBrightnessAdjustment` trait.
+## Rows that hide themselves
 
+A row is only shown on computers and platforms where it does something. Nothing has to be configured; *Capability Overrides* in the project settings forces a result.
+
+| Settings | Shown when | Capability |
+|---|---|---|
+| Window Mode, Resolution | the platform has windows | `WindowedMode` |
+| Monitor | Unreal Engine 5.8 or newer, and more than one monitor | `MonitorSelection` |
+| HDR | the display accepts HDR | `HDRDisplay` |
+| HDR Brightness | Unreal Engine 5.8 or newer, and an HDR display | `HDRPaperWhite` |
+| Brightness, Calibrate Brightness | the game draws a picture (always, except on servers) | `BrightnessAdjustment` |
+| Safe Zone | the platform has no windows (consoles and TVs) | `SafeZoneAdjustment` |
+| Auto-Set Quality | *Supports Quality Benchmark* is on for the platform | `QualityBenchmark` |
+| Global Illumination, Shadows, Landscape, Anti-Aliasing, View Distance and 4 more | *Supports Granular Video Quality* is on for the platform | `GranularVideoQuality` |
+| Vertical Sync, Frame Rate Limit, Frame Rate Limit (Menu), Frame Rate Limit (Background), Frame Rate Limit (On Battery) | *Frame Pacing Mode* of the platform is Desktop | `FrameRateLimit` |
+| Frame Rate Limit (On Battery) | the computer has a battery | `Battery` |
+| Low Latency Mode | an NVIDIA graphics card, and the NVIDIA Reflex plugin of the engine | `LowLatencyMode` |
+| Latency Tracking, Total Game Latency, Game Latency, Render Latency | a plugin that measures latency, such as NVIDIA Reflex | `LatencyStats` |
+| Latency Flash Indicator | the same, and a driver that lets the game control the flash | `LatencyFlash` |
+| Audio Output Device | Windows | `AudioOutputSelection` |
+| Background Audio | a computer (Windows, Mac or Linux) | `BackgroundAudio` |
+| 3D Headphones | a spatialization plugin is active | `HeadphoneAudio` |
+| High Dynamic Range Audio | your [audio settings handler](/docs/gameplay-common-ui/audio-settings) supports it | `HDRAudio` |
+| X-Axis Sensitivity, Y-Axis Sensitivity, Invert Vertical Axis, Invert Horizontal Axis | Common Input supports mouse and keyboard on the platform | `MouseAndKeyboard` |
+| Controller Hardware, Vibration, Look Sensitivity, Invert Vertical Axis, Invert Horizontal Axis and 2 more | Common Input supports gamepads on the platform | `Gamepad` |
+| High Contrast | there is a *High Contrast Theme* in the project settings | `HighContrastTheme` |
+
+In split screen, the other players can only change what belongs to them: Field of View, Camera Shake, Camera Shake Strength, X-Axis Sensitivity, Y-Axis Sensitivity, Invert Vertical Axis, Invert Horizontal Axis, Vibration, Look Sensitivity, Left Stick DeadZone, Right Stick DeadZone, and the key bindings. The rest is disabled for them, with the reason in the detail panel.
 
 ## Video
 
+Page `Video`. Window, quality and frame rate.
+
 ### Display
 
-| Setting | Control | What it does |
-|---|---|---|
-| **Window Mode** | Rotator | In Windowed mode you can interact with other windows more easily, and drag the edges of the window to set the size. |
-| **Resolution** | Rotator | Display Resolution determines the size of the window in Windowed mode. |
-| **Monitor** | Rotator | The monitor the game is displayed on. |
-| **HDR** | On / off | Outputs high dynamic range video to an HDR capable display. |
-| **HDR Brightness** | Slider | Brightness of white in HDR, in nits. |
-| **Safe Zone** | Button | Moves the interface away from the screen edges, for TVs that crop the picture. |
-| **Color Blind Mode** | Rotator | Using the provided images, test out the different color blind modes to find a color correction that works best for you. |
-| **Color Blind Strength** | Rotator | Using the provided images, test out the different strengths to find a color correction that works best for you. |
-| **Brightness** | Slider | Adjusts the brightness. |
-| **Calibrate Brightness** | Button | Opens a calibration screen to set the brightness for your display. |
+Group `Display`.
+
+| Setting and name | Control | Default | Saved with | What it does |
+|---|---|---|---|---|
+| **Window Mode**<br />`WindowMode` | Choice | Windowed Fullscreen | Engine | In Windowed mode you can interact with other windows more easily, and drag the edges of the window to set the size. |
+| **Resolution**<br />`Resolution` | Choice | monitor size | Engine | In Windowed mode, Resolution is the size of the window. |
+| **Monitor**<br />`Monitor` | Choice | primary | Engine | The monitor the game is displayed on. |
+| **HDR**<br />`HDROutput` | On / off | Off | Engine | Outputs high dynamic range video to an HDR capable display. |
+| **HDR Brightness**<br />`HDRPaperWhite` | Slider, 80 nits to 500 nits | 200 nits | Engine | Brightness of white in HDR, in nits. Turn HDR on to adjust its brightness. |
+| **Brightness**<br />`Brightness` | Slider, 50% to 150% | 100% | Computer | Adjusts the brightness. |
+| **Calibrate Brightness**<br />`BrightnessCalibration` | Button |  |  | Opens a calibration screen to set the brightness for your display. |
+| **Safe Zone**<br />`SafeZone` | Slider, 50% to 100% | 100% | Computer | Moves the interface away from the screen edges, for TVs that crop the picture. |
 
 ### Graphics Quality
 
-| Setting | Control | What it does |
-|---|---|---|
-| **Auto-Set Quality** | Button | Automatically configure the graphics quality options based on a benchmark of the hardware. |
-| **Quality Presets** | Rotator | Quality Preset allows you to adjust multiple video options at once. |
-| **3D Resolution** | Slider | 3D resolution determines the resolution that objects are rendered in game, but does not affect the main menu. |
-| **Global Illumination** | Rotator | Global Illumination controls the quality of dynamically calculated indirect lighting bounces, sky shadowing and Ambient Occlusion. |
-| **Shadows** | Rotator | Shadow quality determines the resolution and view distance of dynamic shadows. |
-| **Landscape** | Rotator | Landscape quality sets the detail of terrain. |
-| **Anti-Aliasing** | Rotator | Anti-Aliasing reduces jaggy artifacts along geometry edges. |
-| **View Distance** | Rotator | View distance determines how far away objects are culled for performance. |
-| **Textures** | Rotator | Texture quality determines the resolution of textures in game. |
-| **Effects** | Rotator | Effects determines the quality of visual effects and lighting in game. |
-| **Reflections** | Rotator | Reflection quality determines the resolution and accuracy of reflections. |
-| **Post Processing** | Rotator | Post Processing effects include Motion Blur, Depth of Field and Bloom. |
+Group `GraphicsQuality`.
+
+| Setting and name | Control | Default | Saved with | What it does |
+|---|---|---|---|---|
+| **Auto-Set Quality**<br />`AutoSetQuality` | Button |  |  | Automatically configure the graphics quality options based on a benchmark of the hardware. |
+| **Quality Preset**<br />`OverallQuality` | Choice | Epic | Engine | Quality Preset allows you to adjust multiple video options at once. |
+| **3D Resolution**<br />`ResolutionScale` | Slider, 50% to 100% | 100% | Engine | 3D resolution determines the resolution that objects are rendered in game, but does not affect the main menu. |
+| **Global Illumination**<br />`GlobalIlluminationQuality` | Choice: Low, Medium, High, Epic | Epic | Engine | Global Illumination controls the quality of dynamically calculated indirect lighting bounces, sky shadowing and Ambient Occlusion. |
+| **Shadows**<br />`Shadows` | Choice: Off, Medium, High, Epic | Epic | Engine | Shadow quality determines the resolution and view distance of dynamic shadows. |
+| **Landscape**<br />`Landscape` | Choice: Low, Medium, High, Epic | Epic | Engine | Landscape quality sets the detail of terrain. |
+| **Anti-Aliasing**<br />`AntiAliasing` | Choice: Off, Medium, High, Epic | Epic | Engine | Anti-Aliasing reduces jaggy artifacts along geometry edges. |
+| **View Distance**<br />`ViewDistance` | Choice: Near, Medium, Far, Epic | Epic | Engine | View distance determines how far away objects are culled for performance. |
+| **Textures**<br />`TextureQuality` | Choice: Low, Medium, High, Epic | Epic | Engine | Texture quality determines the resolution of textures in game. |
+| **Effects**<br />`VisualEffectQuality` | Choice: Low, Medium, High, Epic | Epic | Engine | Effects determines the quality of visual effects and lighting in game. |
+| **Reflections**<br />`ReflectionQuality` | Choice: Low, Medium, High, Epic | Epic | Engine | Reflection quality determines the resolution and accuracy of reflections. |
+| **Post Processing**<br />`PostProcessingQuality` | Choice: Low, Medium, High, Epic | Epic | Engine | Post Processing effects include Motion Blur, Depth of Field and Bloom. |
 
 ### Advanced Graphics
 
-| Setting | Control | What it does |
-|---|---|---|
-| **Vertical Sync** | On / off | Enabling Vertical Sync eliminates screen tearing by always rendering and presenting a full frame. |
+Group `AdvancedGraphics`.
 
-
-### Performance
-
-| Setting | Control | What it does |
-|---|---|---|
-| **Client FPS** | Hidden, text, graph or both | Client frame rate (higher is better). |
-| **Server FPS** | Hidden, text, graph or both | Server frame rate. |
-| **Frame Time (Total)** | Hidden, text, graph or both | The total frame time. |
-| **Idle Time** | Hidden, text, graph or both | The amount of time spent waiting idle for frame pacing. |
-| **Frame Time (Game Thread)** | Hidden, text, graph or both | The amount of time spent on the main game thread. |
-| **Frame Time (Render Thread)** | Hidden, text, graph or both | The amount of time spent on the rendering thread. |
-| **Frame Time (RHI Thread)** | Hidden, text, graph or both | The amount of time spent on the Render Hardware Interface (RHI) thread. |
-| **Frame Time (GPU)** | Hidden, text, graph or both | The amount of time spent on the GPU. |
-
-### Network
-
-| Setting | Control | What it does |
-|---|---|---|
-| **Ping (ms)** | Hidden, text, graph or both | The roundtrip latency of your connection to the server. |
-| **Packet Loss (Incoming)** | Hidden, text, graph or both | The percentage of incoming packet lost. |
-| **Packet Loss (Outgoing)** | Hidden, text, graph or both | The percentage of outgoing packet lost. |
-| **Packet Rate (Incoming)** | Hidden, text, graph or both | Rate of incoming packets (per second). |
-| **Packet Rate (Outgoing)** | Hidden, text, graph or both | Rate of outgoing packets (per second). |
-| **Packet Size (Incoming)** | Hidden, text, graph or both | The average size (in bytes) of packets received in the last second. |
-| **Packet Size (Outgoing)** | Hidden, text, graph or both | The average size (in bytes) of packets sent in the last second. |
-
-### Latency
-
-| Setting | Control | What it does |
-|---|---|---|
-| **Enable Latency Tracking Stats** | On / off | Enabling Input Latency stat tracking. |
-| **Enable Latency Markers** | On / off | Enabling Input Latency Markers to flash the screen. |
-| **Total Game Latency** | Hidden, text, graph or both | The total amount of latency. |
-| **Game Latency** | Hidden, text, graph or both | Game simulation start to driver submission end. |
-| **Render Latency** | Hidden, text, graph or both | OS render queue start to GPU render end. |
+| Setting and name | Control | Default | Saved with | What it does |
+|---|---|---|---|---|
+| **Vertical Sync**<br />`VerticalSync` | On / off | Off | Engine | Enabling Vertical Sync eliminates screen tearing by always rendering and presenting a full frame. This only works while the Window Mode is Fullscreen. |
+| **Motion Blur**<br />`MotionBlur` | On / off | On | Computer | Blurs the picture while the camera moves fast. |
 
 ### Frame Rate
 
-| Setting | Control | What it does |
-|---|---|---|
-| **Frame Rate Limit (On Battery)** | Rotator | Frame rate limit when running on battery. |
-| **Frame Rate Limit (Menu)** | Rotator | Frame rate limit when in the menu. Set this lower for a more consistent frame rate or higher for the best experience on faster machines. |
-| **Frame Rate Limit (Background)** | Rotator | Frame rate limit when in the background. Set this lower for a more consistent frame rate or higher for the best experience on faster machines. |
-| **Frame Rate Limit** | Rotator | Frame rate limit sets the highest frame rate that is allowed. |
+Group `FrameRate`.
 
+| Setting and name | Control | Default | Saved with | What it does |
+|---|---|---|---|---|
+| **Frame Rate Limit**<br />`FrameRateLimitAlways` | Choice: your frame rate limits | Unlimited | Engine | Frame rate limit sets the highest frame rate that is allowed. |
+| **Frame Rate Limit (Menu)**<br />`FrameRateLimitInMenus` | Choice: your frame rate limits | 144 FPS | Engine | Frame rate limit when in the menu. Set this lower for a more consistent frame rate or higher for the best experience on faster machines. |
+| **Frame Rate Limit (Background)**<br />`FrameRateLimitInBackground` | Choice: your frame rate limits | 30 FPS | Engine | Frame rate limit when in the background. Set this lower for a more consistent frame rate or higher for the best experience on faster machines. |
+| **Frame Rate Limit (On Battery)**<br />`FrameRateLimitOnBattery` | Choice: your frame rate limits | 60 FPS | Engine | Frame rate limit when running on battery. |
+| **Low Latency Mode**<br />`LowLatencyMode` | Choice: Off, On, On + Boost | Off | Computer | NVIDIA Reflex reduces the time between your input and the picture. |
+
+### Performance Stats (page inside Video)
+
+Page `PerformanceStats`. Configure the display of performance statistics.
+
+#### Performance
+
+Group `FrameStats`.
+
+| Setting and name | Control | Default | Saved with | What it does |
+|---|---|---|---|---|
+| **Client FPS**<br />`PerformanceStat_FrameRate` | Choice: None, Text, Graph, both | None | Computer | Client frame rate (higher is better). |
+| **Server FPS**<br />`PerformanceStat_ServerFrameRate` | Choice: None, Text, Graph, both | None | Computer | Server frame rate. |
+| **Idle Time**<br />`PerformanceStat_IdleTime` | Choice: None, Text, Graph, both | None | Computer | The amount of time spent waiting idle for frame pacing. |
+| **Frame Time (Total)**<br />`PerformanceStat_FrameTime` | Choice: None, Text, Graph, both | None | Computer | The total frame time. |
+| **Frame Time (Game Thread)**<br />`PerformanceStat_GameThreadTime` | Choice: None, Text, Graph, both | None | Computer | The amount of time spent on the main game thread. |
+| **Frame Time (Render Thread)**<br />`PerformanceStat_RenderThreadTime` | Choice: None, Text, Graph, both | None | Computer | The amount of time spent on the rendering thread. |
+| **Frame Time (RHI Thread)**<br />`PerformanceStat_RHIThreadTime` | Choice: None, Text, Graph, both | None | Computer | The amount of time spent on the Render Hardware Interface (RHI) thread. |
+| **Frame Time (GPU)**<br />`PerformanceStat_GPUTime` | Choice: None, Text, Graph, both | None | Computer | The amount of time spent on the GPU. |
+
+#### Network
+
+Group `NetworkStats`.
+
+| Setting and name | Control | Default | Saved with | What it does |
+|---|---|---|---|---|
+| **Ping (ms)**<br />`PerformanceStat_Ping` | Choice: None, Text, Graph, both | None | Computer | The roundtrip latency of your connection to the server. |
+| **Packet Loss (Incoming)**<br />`PerformanceStat_IncomingPacketLoss` | Choice: None, Text, Graph, both | None | Computer | The percentage of incoming packet lost. |
+| **Packet Loss (Outgoing)**<br />`PerformanceStat_OutgoingPacketLoss` | Choice: None, Text, Graph, both | None | Computer | The percentage of outgoing packet lost. |
+| **Packet Rate (Incoming)**<br />`PerformanceStat_IncomingPacketRate` | Choice: None, Text, Graph, both | None | Computer | Rate of incoming packets (per second). |
+| **Packet Rate (Outgoing)**<br />`PerformanceStat_OutgoingPacketRate` | Choice: None, Text, Graph, both | None | Computer | Rate of outgoing packets (per second). |
+| **Packet Size (Incoming)**<br />`PerformanceStat_IncomingPacketSize` | Choice: None, Text, Graph, both | None | Computer | The average size (in bytes) of packets received in the last second. |
+| **Packet Size (Outgoing)**<br />`PerformanceStat_OutgoingPacketSize` | Choice: None, Text, Graph, both | None | Computer | The average size (in bytes) of packets sent in the last second. |
+
+#### Latency
+
+Group `LatencyStats`.
+
+| Setting and name | Control | Default | Saved with | What it does |
+|---|---|---|---|---|
+| **Latency Tracking**<br />`LatencyTracking` | On / off | Off | Computer | Measures the time between your input and the picture. |
+| **Latency Flash Indicator**<br />`LatencyFlash` | On / off | Off | Computer | Flashes the corner of the screen on every click, for monitors and tools that measure latency. Turn Latency Tracking on to use this. |
+| **Total Game Latency**<br />`PerformanceStat_TotalLatency` | Choice: None, Text, Graph, both | None | Computer | The total amount of latency. Turn Latency Tracking on to use this. |
+| **Game Latency**<br />`PerformanceStat_GameLatency` | Choice: None, Text, Graph, both | None | Computer | Game simulation start to driver submission end. Turn Latency Tracking on to use this. |
+| **Render Latency**<br />`PerformanceStat_RenderLatency` | Choice: None, Text, Graph, both | None | Computer | OS render queue start to GPU render end. Turn Latency Tracking on to use this. |
 
 ## Audio
 
+Page `Audio`. Volumes, devices and subtitles.
+
 ### Volume
 
-| Setting | Control | What it does |
-|---|---|---|
-| **Overall** | Slider | Adjusts the volume of everything. |
-| **Music** | Slider | Adjusts the volume of music. |
-| **Sound Effects** | Slider | Adjusts the volume of sound effects. |
-| **Dialogue** | Slider | Adjusts the volume of dialogue for game characters and voice overs. |
-| **Voice Chat** | Slider | Adjusts the volume of voice chat. |
+Group `Volume`. All but Overall need your [audio settings handler](/docs/gameplay-common-ui/audio-settings).
+
+| Setting and name | Control | Default | Saved with | What it does |
+|---|---|---|---|---|
+| **Overall**<br />`OverallVolume` | Slider, 0% to 100% | 100% | Computer | Adjusts the volume of everything. |
+| **Music**<br />`MusicVolume` | Slider, 0% to 100% | 100% | Computer | Adjusts the volume of music. |
+| **Sound Effects**<br />`SoundEffectsVolume` | Slider, 0% to 100% | 100% | Computer | Adjusts the volume of sound effects. |
+| **Dialogue**<br />`DialogueVolume` | Slider, 0% to 100% | 100% | Computer | Adjusts the volume of dialogue for game characters and voice overs. |
+| **Voice Chat**<br />`VoiceChatVolume` | Slider, 0% to 100% | 100% | Computer | Adjusts the volume of voice chat. |
 
 ### Audio Devices
 
-| Setting | Control | What it does |
-|---|---|---|
-| **Audio Output Device** | Rotator | Changes the audio output device for game audio (not voice chat). |
-| **Background Audio** | Rotator | Turns game audio on/off when the game is in the background. |
-| **3D Headphones** | On / off | Enable binaural audio. Provides 3D audio spatialization, so you can hear the location of sounds more precisely, including above, below, and behind you. |
-| **High Dynamic Range Audio** | On / off | Enable high dynamic range audio. Increases the dynamic range of the audio mixdown, appropriate for theater or more cinematic experiences. |
+Group `AudioDevices`.
 
-### Subtitles
+| Setting and name | Control | Default | Saved with | What it does |
+|---|---|---|---|---|
+| **Audio Output Device**<br />`AudioOutputDevice` | Choice | system device | Computer | Changes the audio output device for game audio (not voice chat). |
+| **Background Audio**<br />`BackgroundAudio` | On / off | Off | Computer | Turns game audio on/off when the game is in the background. |
+| **3D Headphones**<br />`HeadphoneAudio` | On / off | Off | Computer | Enable binaural audio. Provides 3D audio spatialization, so you can hear the location of sounds more precisely, including above, below, and behind you. |
+| **High Dynamic Range Audio**<br />`HDRAudio` | On / off | Off | Computer | Enable high dynamic range audio. Increases the dynamic range of the audio mixdown, appropriate for theater or more cinematic experiences. |
 
-| Setting | Control | What it does |
-|---|---|---|
-| **Subtitles** | On / off | Turns subtitles on/off. |
-| **Text Size** | Rotator | Choose different sizes of the subtitle text. |
-| **Text Color** | Rotator | Choose different colors for the subtitle text. |
-| **Text Border** | Rotator | Choose different borders for the subtitle text. |
-| **Background Opacity** | Rotator | Choose a different background or letterboxing for the subtitles. |
+### Subtitles (page inside Audio)
+
+Page `SubtitlesPage`. Configure the visual appearance of subtitles.
+
+#### Subtitles
+
+Group `SubtitlesOptions`.
+
+| Setting and name | Control | Default | Saved with | What it does |
+|---|---|---|---|---|
+| **Subtitles**<br />`Subtitles` | On / off | On | Profile | Turns subtitles on/off. |
+| **Text Size**<br />`SubtitlesTextSize` | Choice: Extra Small, Small, Medium, Large, Extra Large | Medium | Profile | Choose different sizes of the subtitle text. |
+| **Text Color**<br />`SubtitlesTextColor` | Choice: White, Yellow, Cyan, Magenta, Red, Green, Blue, Black | White | Profile | Choose different colors for the subtitle text. |
+| **Text Border**<br />`SubtitlesTextBorder` | Choice: None, Outline, Drop Shadow | None | Profile | Choose different borders for the subtitle text. |
+| **Background Opacity**<br />`SubtitlesBackgroundOpacity` | Choice: None, Low, Medium, High, Solid | Medium | Profile | Choose a different background or letterboxing for the subtitles. |
 
 ## Gameplay
 
+Page `Gameplay`. Language and camera.
+
 ### Language
 
-| Setting | Control | What it does |
-|---|---|---|
-| **Language** | Rotator | The language of the game. |
+Group `LanguageGroup`.
+
+| Setting and name | Control | Default | Saved with | What it does |
+|---|---|---|---|---|
+| **Language**<br />`Language` | Choice | system language | Engine | The language of the game. |
+
+### Camera
+
+Group `CameraGroup`. These three are examples of settings your game reads: they do nothing until [your camera uses them](/docs/gameplay-common-ui/custom-settings#read-the-setting-in-your-game).
+
+| Setting and name | Control | Default | Saved with | What it does |
+|---|---|---|---|---|
+| **Field of View**<br />`FieldOfView` | Slider, 70° to 110° | 90° | Profile | How much of the world you see at once. |
+| **Camera Shake**<br />`CameraShake` | On / off | On | Profile | Shakes the camera on explosions and hits. |
+| **Camera Shake Strength**<br />`CameraShakeStrength` | Slider, 0% to 100% | 100% | Profile | How strong the shake is. Shown while **Camera Shake** is on. |
 
 ## Keyboard & Mouse
 
+Page `KeyboardMouse`. Sensitivity and key bindings.
+
 ### Sensitivity
 
-| Setting | Control | What it does |
-|---|---|---|
-| **X-Axis Sensitivity** | Slider | Sets the sensitivity of the mouse's horizontal (x) axis. |
-| **Y-Axis Sensitivity** | Slider | Sets the sensitivity of the mouse's vertical (y) axis. |
-| **Invert Vertical Axis** | On / off | Enable the inversion of the vertical look axis. |
-| **Invert Horizontal Axis** | On / off | Enable the inversion of the horizontal look axis. |
+Group `MouseSensitivity`. They need the [input modifiers](/docs/gameplay-common-ui/input-settings) of the plugin on your look actions.
 
-### Keyboard & Mouse
+| Setting and name | Control | Default | Saved with | What it does |
+|---|---|---|---|---|
+| **X-Axis Sensitivity**<br />`MouseSensitivityYaw` | Slider, 0 to 10 | 1 | Profile | Sets the sensitivity of the mouse's horizontal (x) axis. |
+| **Y-Axis Sensitivity**<br />`MouseSensitivityPitch` | Slider, 0 to 10 | 1 | Profile | Sets the sensitivity of the mouse's vertical (y) axis. |
+| **Invert Vertical Axis**<br />`InvertVerticalAxis` | On / off | Off | Profile | Enable the inversion of the vertical look axis. |
+| **Invert Horizontal Axis**<br />`InvertHorizontalAxis` | On / off | Off | Profile | Enable the inversion of the horizontal look axis. |
 
-Every **player mappable** key of your Input Mapping Contexts, with a primary and a secondary slot. See [Input settings and key rebinding](/docs/gameplay-common-ui/input-settings).
+### Keyboard & Mouse Controls
+
+Group `KeyBindings`: one row per **player mappable** key of your Input Mapping Contexts, with a primary and a secondary slot. See [Input settings and key rebinding](/docs/gameplay-common-ui/input-settings).
 
 ## Gamepad
 
+Page `Gamepad`. Vibration, sticks and buttons.
+
 ### Hardware
 
-| Setting | Control | What it does |
-|---|---|---|
-| **Controller Hardware** | Rotator | The type of controller you're using. |
-| **Vibration** | On / off | Turns controller vibration on/off. |
-| **Look Sensitivity** | Slider | How fast the camera turns with the look stick (needs the Setting Based Scalar input modifier on the look action). |
-| **Invert Vertical Axis** | On / off | Enable the inversion of the vertical look axis. |
-| **Invert Horizontal Axis** | On / off | Enable the inversion of the horizontal look axis. |
+Group `GamepadHardware`.
 
-### Controls
+| Setting and name | Control | Default | Saved with | What it does |
+|---|---|---|---|---|
+| **Controller Hardware**<br />`GamepadModel` | Choice: your gamepad icons | first one | Computer | The type of controller you're using. |
+| **Vibration**<br />`GamepadVibration` | On / off | On | Profile | Turns controller vibration on/off. |
+| **Look Sensitivity**<br />`GamepadLookSensitivity` | Slider, 0.1 to 3 | 1 | Profile | How fast the camera turns with the look stick (needs the Setting Based Scalar input modifier on the look action). |
+| **Invert Vertical Axis**<br />`GamepadInvertVerticalAxis` | On / off | Off | Profile | Enable the inversion of the vertical look axis. |
+| **Invert Horizontal Axis**<br />`GamepadInvertHorizontalAxis` | On / off | Off | Profile | Enable the inversion of the horizontal look axis. |
 
-Every **player mappable** gamepad key of your Input Mapping Contexts, with a primary and a secondary slot.
+### Gamepad Controls
 
-### Deadzone
+Group `GamepadBindings`: one row per **player mappable** gamepad button of your Input Mapping Contexts, with a primary and a secondary slot. See [Input settings and key rebinding](/docs/gameplay-common-ui/input-settings).
 
-| Setting | Control | What it does |
-|---|---|---|
-| **Left Stick DeadZone** | Slider | Increase or decrease the area surrounding the stick that we ignore input from. |
-| **Right Stick DeadZone** | Slider | Increase or decrease the area surrounding the stick that we ignore input from. |
+### Dead Zones
+
+Group `DeadZones`. They need the [input modifiers](/docs/gameplay-common-ui/input-settings) of the plugin on your move and look actions.
+
+| Setting and name | Control | Default | Saved with | What it does |
+|---|---|---|---|---|
+| **Left Stick DeadZone**<br />`MoveStickDeadZone` | Slider, 5% to 95% | 25% | Profile | Increase or decrease the area surrounding the stick that we ignore input from. |
+| **Right Stick DeadZone**<br />`LookStickDeadZone` | Slider, 5% to 95% | 25% | Profile | Increase or decrease the area surrounding the stick that we ignore input from. |
 
 ## Accessibility
 
+Page `Accessibility`. Interface size, motion and colors.
+
 ### Interface
 
-| Setting | Control | What it does |
-|---|---|---|
-| **Interface Scale** | Slider | Makes menus and the HUD bigger or smaller. |
-| **Reduce Motion** | On / off | Turns off interface animations (screens appear and disappear instantly). |
-| **High Contrast** | On / off | Uses a high contrast interface theme. |
+Group `InterfaceGroup`.
+
+| Setting and name | Control | Default | Saved with | What it does |
+|---|---|---|---|---|
+| **Interface Scale**<br />`InterfaceScale` | Slider, 75% to 150% | 100% | Profile | Makes menus and the HUD bigger or smaller. |
+| **Reduce Motion**<br />`ReduceMotion` | On / off | Off | Profile | Turns off interface animations (screens appear and disappear instantly). |
+| **High Contrast**<br />`HighContrast` | On / off | Off | Profile | Uses a high contrast interface theme. |
+
+### Vision
+
+Group `VisionGroup`.
+
+| Setting and name | Control | Default | Saved with | What it does |
+|---|---|---|---|---|
+| **Color Blind Mode**<br />`ColorBlindMode` | Choice: Off, Deuteranope, Protanope, Tritanope | Off | Profile | Using the provided images, test out the different color blind modes to find a color correction that works best for you. |
+| **Color Blind Strength**<br />`ColorBlindStrength` | Slider, 0 to 10 | 10 | Profile | Using the provided images, test out the different strengths to find a color correction that works best for you. Choose a Color Blind Mode first. |

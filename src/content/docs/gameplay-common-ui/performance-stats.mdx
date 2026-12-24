@@ -1,17 +1,101 @@
 ---
-title: 'Performance stats'
-description: 'Let players display FPS, frame times, ping and other stats.'
+title: 'Performance and latency'
+description: 'Show FPS, frame times, ping and latency, limit the frame rate, and use NVIDIA Reflex.'
 manual: gameplay-common-ui
 section: settings
-order: 9
+order: 10
 updatedAt: 2026-12-23
 ---
-Players can enable stats from the **Video** page: client/server FPS, frame times, idle time, ping, packet loss,
-latency…
+import Callout from '@components/docs/Callout.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
 
-* **Display them** with the **Gameplay Perf Stat Container Base** / **Gameplay Perf Stat Widget Base** widgets
-  (examples in `Components/Panels/Performance/`).
-* **Choose which stats are offered** in *Project Settings → Gameplay Common Settings → **User Facing Performance
-  Stats***.
-* Latency stats are only offered on platforms with the `Platform.Trait.SupportsLatencyStats` /
-  `SupportsLatencyMarkers` traits.
+## Show stats on screen
+
+Players choose how to see each stat on the **Performance Stats** page (inside *Video*): none, text, graph or both.
+
+<Steps>
+<StepItem title="Place a panel">
+
+Put `/GameplayCommonUI/Performance/WBP_PerformanceStats_Text` in your HUD, and `WBP_PerformanceStats_Graphs` where the graphs go. They
+follow the choice of the player, and show nothing until a stat is turned on.
+
+</StepItem>
+<StepItem title="Or make your own">
+
+Create a Widget Blueprint from **Gameplay Performance Stat Container** and place **Gameplay Performance Stat Widgets** inside, in any
+layout. *Stat Display Mode Filter* says which choices the container handles: text, graph or both.
+
+</StepItem>
+</Steps>
+
+A **Gameplay Performance Stat Widget** needs no graph. Choose its *Stat To Display* and use these names in the designer: `StatLabelWidget`
+and `StatValueWidget` (text), and `PerfStatGraph` (a **Performance Stat Graph**, from the palette).
+
+To choose which stats are offered, exclude the others in your catalog, or add **Performance Stat** settings for the ones you want.
+
+### Stats
+
+| Stat | Needs |
+|---|---|
+| Frame rate, frame time, idle time, game thread, render thread, RHI thread, GPU | Nothing |
+| Ping, packet loss, packet rate, packet size | A connection to a server |
+| Server frame rate | The component **Gameplay Server Stats** in the game state. The server measures and replicates it. |
+| Total, game and render latency | A plugin that measures it, such as NVIDIA Reflex, and **Latency Tracking** turned on |
+
+A stat that can't be measured now shows `--`.
+
+### Stats of your own
+
+1. Create a Blueprint or C++ class from **Gameplay Performance Stat Source**, set its *Stat Name*, *Display Name* and *Unit*, and
+   override **Sample Stat**.
+2. Create an object of it and give it to **Register Stat Source** of the **Gameplay Performance Subsystem** (game instance).
+3. Use the stat **Custom** with that name in your widgets and settings.
+
+The subsystem also gives you the numbers: *Get Stat Value*, *Get Stat Average*, *Get Stat Range*, *Get Stat Samples* and *Get Stat Value
+Text*. A stat is only measured every frame while somebody shows it, or between **Request Stat** and **Release Stat**. **Set Stat Display
+Mode** changes how one is shown from code.
+
+## Frame rate limits
+
+| Setting | Used |
+|---|---|
+| **Frame Rate Limit** | Always |
+| **Frame Rate Limit (Menu)** | While your game says it is in a menu |
+| **Frame Rate Limit (Background)** | While the window has no focus |
+| **Frame Rate Limit (On Battery)** | While the computer runs on battery. Only shown when it has one |
+
+The lowest limit that applies wins. The options come from *Project Settings → Gameplay Common Settings → Video → **Frame Rate Limits***,
+and *Unlimited* is always there.
+
+<Callout variant="warning" title="Tell it when you are in a menu">
+
+The plugin doesn't know which of your screens is the main menu. Call **Set Is In Menus** on **Get Gameplay Machine Settings** when it opens
+and when it closes. Until then, the menu limit is never used.
+
+</Callout>
+
+The limits of menu, background and battery are ignored while playing in the editor. To try them there, run
+`GameplayCommonSettings.ApplyFrameRateLimitsInPIE 1`.
+
+On platforms where the device profile chooses the frame rate, set *Frame Pacing Mode* to **Console** in the platform settings: the options
+hide.
+
+## NVIDIA Reflex
+
+Enable the **Reflex** plugin of the engine. On a computer with an NVIDIA graphics card, these options appear by themselves:
+
+| Option | What it does |
+|---|---|
+| **Low Latency Mode** | *On* reads the input as late as possible in each frame. *On + Boost* also keeps the clocks of the graphics card high, which uses more power. |
+| **Latency Tracking** | Measures the time between the input and the picture, for the latency stats. |
+| **Latency Flash Indicator** | Flashes the screen on every click, for monitors and tools that measure latency. Newer drivers control it from the NVIDIA overlay, and then the option is hidden. |
+
+Gameplay Common UI doesn't depend on Reflex: without the plugin or the hardware, the options are hidden and nothing else changes. The
+frame rate limits keep working with it.
+
+<Callout variant="note">
+
+In the editor, Reflex is off unless `t.EnableReflexInEditor` is 1. Test it in a standalone or packaged game.
+
+</Callout>

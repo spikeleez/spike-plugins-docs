@@ -3,13 +3,14 @@ title: 'Example content'
 description: 'The example assets shipped under /GameplayCommonUI/.'
 manual: gameplay-common-ui
 section: reference
-order: 8
+order: 9
 updatedAt: 2026-12-23
 ---
 import Callout from '@components/docs/Callout.astro';
 
-All example assets live under `/GameplayCommonUI/` and use the `Example` prefix. Use them as-is, duplicate them into
-your project, or use them as references.
+All example assets live under `/GameplayCommonUI/`, named with the prefixes of Epic (`WBP_`, `DA_`, `IA_UI_`...). Use them as-is,
+duplicate them into your project, or use them as references. If you knew them with the `Example` prefix, see
+[the new names](/docs/gameplay-common-ui/upgrading#example-assets-with-a-new-name).
 
 <Callout variant="warning">
 
@@ -20,16 +21,18 @@ project first.
 
 | Folder | Content |
 |---|---|
-| `/` | `ExamplePrimaryLayout` (default layout), rich text data |
+| `Layouts` | `WBP_PrimaryLayout`, the default layout with the four layers |
+| `Settings` | `DA_ExampleSettingCatalog` ([every setting](/docs/gameplay-common-ui/settings-list)) and `DA_SettingVisuals` |
+| `Settings/Screens` | The six [settings screens](/docs/gameplay-common-ui/settings-screen), the brightness editor, *press any key* and the key conflict warning |
+| `Settings/Panels`, `Settings/Navigation` | The settings panel, with and without details, the detail view, and the horizontal and vertical tabs |
+| `Settings/Entries`, `Settings/Extensions` | The widget of each kind of setting, and the extra widgets of the detail panel |
+| `Performance` | Panels and widgets for the performance stats, as text and as graphs |
 | `Components/Buttons` | Default, bound action, description, tab and icon buttons |
-| `Components/Dialogs` | Default and error dialogs, an example descriptor |
+| `Components/Dialogs` | Confirmation, error and text input dialogs, and an example descriptor |
 | `Components/Navigation` | Bound action bar, horizontal tabs |
-| `Components/Panels` | Settings panel and detail view, performance stat panels |
-| `Components/Settings` | Every settings list entry, detail extensions, `ExampleRegistrySettingsVisual` |
 | `Components/Subtitles`, `Components/Templates` | Subtitles host, menu template |
-| `Screens` | Settings screen, press-any-key, key-already-bound, gamma (brightness) editor |
-| `Input` | Back, Confirm, Apply, Cancel, Tab Next/Previous actions and `UserInterfaceMappingContext` |
-| `Styles`, `Art` | Button/text styles, fonts (Poppins, Cinzel), materials, icons, platform glyphs |
+| `Input` | `IMC_UserInterface`, the actions of the menus (Back, Confirm, Apply, Cancel, Tab Next and Previous) and `BP_CommonInputData` |
+| `Styles`, `Art` | Button and text styles, rich text tables, fonts (Poppins, Cinzel), materials, icons, platform glyphs |
 
 For the other widgets (notifications, menu screen, splash, credits, carousel, radial menu, video, tabs, themes…), open
 the [Examples Showcase](/docs/gameplay-common-ui/examples-showcase): every one of them runs there, built from the

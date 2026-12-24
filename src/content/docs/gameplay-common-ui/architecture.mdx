@@ -16,12 +16,13 @@ UGameInstance
   │              └─ Layers                 widget containers registered by tag (GameplayCommonUI.Layer.*)
   │                   └─ Activatable widgets (pooled by their container)
   ├─ Gameplay Common Theme Subsystem      active UI theme, high contrast
-  └─ Gameplay Subtitles Subsystem         subtitle display format
+  ├─ Gameplay Subtitles Subsystem         subtitle display format
+  └─ Gameplay Performance Subsystem       (settings module) FPS, ping, latency and custom stats
 ULocalPlayer
-  ├─ Gameplay Common Local Player Subsystem  dialogs queue, controller disconnection, UI game pause
+  ├─ Gameplay Common Local Player Subsystem  dialog queue, menu keys, controller disconnection, UI game pause
   ├─ Gameplay Common Screen Subsystem        screen fade + busy overlay (survive map travel)
   ├─ Gameplay Common Notification Subsystem  notification queue, history, channels
-  └─ Gameplay Settings Local Player Subsystem  (settings module) shared settings of the player
+  └─ Gameplay Settings Subsystem              (settings module) settings of the player: registry, profile, saving
 UWorld
   └─ Gameplay Common Extension Subsystem  UI extension points (Lyra style)
 Game Features
@@ -34,6 +35,7 @@ Game Features
 |---|---|---|
 | **GameplayCommonUI** | Runtime | Everything above except the settings. |
 | **GameplayCommonSettings** | Runtime | The settings module (depends on GameplayCommonUI). |
+| **GameplayCommonUIEditor** | Editor | Project setup, assets of the *Add* menu, layout picker and catalog tools. |
 | **GameplayCommonUIExtras** | UncookedOnly (editor / PIE) | The [Examples Showcase](/docs/gameplay-common-ui/examples-showcase) and its `GameplayExample` widgets. Nothing depends on it. |
 
 ## Startup order

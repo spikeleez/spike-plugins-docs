@@ -1,65 +1,70 @@
 ---
 title: 'Installation'
-description: 'Install the plugin and configure CommonUI for your project.'
+description: 'Install the plugin and set up your project with one click.'
 manual: gameplay-common-ui
 section: getting-started
 order: 2
 updatedAt: 2026-12-23
 ---
 import Callout from '@components/docs/Callout.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
 
 ## Requirements
 
 * **Engine:** Unreal Engine **5.7**, **5.8** or **5.9**. Display options that need 5.8 are hidden on 5.7
   (see [Engine versions](/docs/gameplay-common-ui/engine-versions)).
-* **Platforms:** Win64, Mac, Linux.
+* **Platforms:** Win64, Mac, Linux. This release was tested on Windows.
 * **Plugin dependencies** (enabled automatically): CommonUI, EnhancedInput, GameFeatures, ModularGameplay.
 
-## Steps
+Coming from 2.x? Read [Upgrading](/docs/gameplay-common-ui/upgrading) before you replace the plugin.
 
-### 1. Install and enable the plugin
+## 1. Install and enable the plugin
 
 1. Install the plugin from **Fab** (into the engine), or copy it into your project's `Plugins/` folder.
 2. Enable **Gameplay Common UI Framework** in *Edit → Plugins* and restart the editor.
 
-### 2. Configure CommonUI
+## 2. Set up the project
 
-These settings are required by CommonUI itself, not specifically by this plugin:
+CommonUI and Enhanced Input need a few project settings. When one is missing, a window opens with the editor and lists what it is
+going to change:
 
-* *Project Settings → Engine → General Settings → **Game Viewport Client Class*** = `CommonGameViewportClient`.
-* *Project Settings → Game → **Common Input Settings***:
-  * turn on **Enable Enhanced Input Support** and restart the editor;
-  * set your **Input Data** (click and back actions). `ExampleCommonInputData` works out of the box.
+1. Press **Set up my project**.
+2. Press **Restart now** if it asks for it. Some of these settings are only read when the editor starts.
 
-<Callout variant="warning" title="Enhanced Input Support is required">
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/project-setup.png" alt="The setup window with the list of project settings, and the same window after the click" windowTitle="Project setup · before and after" />
 
-The settings screen, the notification keys and the carousel use Enhanced Input actions. While the option is off, the plugin ignores those actions and writes the fix to the log. Before 2.1 this crashed the editor.
+It writes to the `Config` folder of your project, checks the files out from source control when it has to, and changes nothing else.
+Open it again at any time in *Tools → Gameplay Common UI → **Project Setup***: each setting has its own row, with a **Fix** button.
 
-</Callout>
+<Callout variant="note" title="Your own classes are never replaced without asking">
 
-### 3. Enable the settings module (optional)
-
-To use the settings module, open `Config/DefaultEngine.ini` and set the user settings class:
-
-```ini
-[/Script/Engine.Engine]
-GameUserSettingsClassName=/Script/GameplayCommonSettings.GameplaySettingsLocal
-```
-
-You can also point it at your own subclass of `UGameplaySettingsLocal`.
-
-<Callout variant="warning">
-
-Without this line the settings screen still opens, but local settings (resolution, quality, volumes...) are not
-stored in the plugin's settings object and won't be saved.
+If your project already has its own viewport client, user settings or player input class, the row says so. Make your class a child of
+the one the plugin needs and the row turns green. **Replace** stops using yours.
 
 </Callout>
 
-### 4. C++ projects
+### What it changes
 
-If your code uses the plugin from C++, add the modules to your `*.Build.cs`:
+| Required | Project setting | Value |
+|---|---|---|
+| yes | Engine → General Settings → **Game Viewport Client Class** | `CommonGameViewportClient` |
+| yes | Engine → General Settings → **Game User Settings Class** | `GameplayMachineSettings` |
+| yes | Game → Common Input Settings → **Enable Enhanced Input Support** | On |
+| yes | Game → Common Input Settings → **Input Data** | `BP_CommonInputData` |
+| recommended; required without Enhanced Input | Engine → Input → **Default Player Input Class** | `GameplayPlayerInput` |
+| yes | Engine → Input → **Default Input Component Class** | `EnhancedInputComponent` |
+| yes, one catalog | Game → Gameplay Common Settings → **Catalogs** | adds `DA_ExampleSettingCatalog` |
+| recommended | Game → Gameplay Common Settings → **Default Visual Data** | `DA_SettingVisuals` |
+| recommended | Game → Common Input Settings → **Controller Data** (your platform) | keyboard, mouse and gamepad icons |
+| recommended, for key rebinding | Engine → Enhanced Input → **Enable User Settings**, **User Settings Class** | On, `GameplayInputUserSettings` |
+| recommended | Engine → User Interface → **Render Focus Rule** | Never |
+| recommended | Game → Asset Manager → **Primary Asset Types to Scan** | adds `GameFeatureData` |
 
-```csharp
+## 3. C++ projects
+
+Add the modules to your `*.Build.cs`:
+
+```csharp title="Source/MyGame/MyGame.Build.cs"
 PublicDependencyModuleNames.AddRange(new string[]
 {
     "CommonUI",
@@ -72,8 +77,8 @@ PublicDependencyModuleNames.AddRange(new string[]
 PublicDependencyModuleNames.Add("GameplayCommonSettings");
 ```
 
-Never depend on **GameplayCommonUIExtras** from game code: it only contains the examples and is not compiled into
-packaged games (*UncookedOnly*).
+Never depend on **GameplayCommonUIExtras** or **GameplayCommonUIEditor** from game code: the first one only has the examples and the
+second one the editor tools. Neither exists in a packaged game.
 
 ## Check that it works
 
@@ -81,8 +86,51 @@ packaged games (*UncookedOnly*).
 2. Open the console and type `GameplayCommonUI.Examples`.
 3. The [Examples Showcase](/docs/gameplay-common-ui/examples-showcase) opens. Press Back or Escape to close it.
 
-<Callout variant="note" title="A GameFeatureData error in the log">
+## Setting it up by hand
 
-The plugin enables **GameFeatures**. In a project that never used it, the engine logs *Asset manager settings do not include a rule for assets of type GameFeatureData* at startup. It is harmless if you do not use Game Features. To clear it, add **GameFeatureData** under *Project Settings → Asset Manager → Primary Asset Types to Scan*.
+The window does all of this. Use these lines if you can't run it, for example when a script owns your config files. Merge them with
+the sections you already have, with the editor closed.
+
+```ini title="Config/DefaultEngine.ini"
+[/Script/Engine.Engine]
+GameViewportClientClassName=/Script/CommonUI.CommonGameViewportClient
+GameUserSettingsClassName=/Script/GameplayCommonSettings.GameplayMachineSettings
+
+[/Script/Engine.UserInterfaceSettings]
+RenderFocusRule=Never
+```
+
+```ini title="Config/DefaultInput.ini"
+[/Script/Engine.InputSettings]
+DefaultPlayerInputClass=/Script/GameplayCommonSettings.GameplayPlayerInput
+DefaultInputComponentClass=/Script/EnhancedInput.EnhancedInputComponent
+
+[/Script/EnhancedInput.EnhancedInputDeveloperSettings]
+UserSettingsClass=/Script/GameplayCommonSettings.GameplayInputUserSettings
+bEnableUserSettings=True
+```
+
+```ini title="Config/DefaultGame.ini"
+[/Script/CommonInput.CommonInputSettings]
+bEnableEnhancedInputSupport=True
+InputData=/GameplayCommonUI/Input/BP_CommonInputData.BP_CommonInputData_C
+
+[CommonInputPlatformSettings_Windows CommonInputPlatformSettings]
+DefaultGamepadName=Generic
++ControllerData=/GameplayCommonUI/Art/Platform/KeyboardMouse/KeyboardMouse_Dark.KeyboardMouse_Dark_C
++ControllerData=/GameplayCommonUI/Art/Platform/GamepadXboxSeriesX/GamepadXboxSX.GamepadXboxSX_C
+
+[/Script/GameplayCommonSettings.GameplaySettingsDeveloperSettings]
++Catalogs=/GameplayCommonUI/Settings/DA_ExampleSettingCatalog.DA_ExampleSettingCatalog
+DefaultVisualData=/GameplayCommonUI/Settings/DA_SettingVisuals.DA_SettingVisuals
+```
+
+`GameFeatureData` is easier to add in *Project Settings → Game → Asset Manager → Primary Asset Types to Scan*. Without it the editor
+logs an error every time it starts; it is harmless if you don't use Game Features.
+
+<Callout variant="warning" title="Enhanced Input Support is required">
+
+Menus, notification keys and the carousel use Enhanced Input actions. While the option is off, the plugin ignores those actions and
+writes the fix to the log.
 
 </Callout>

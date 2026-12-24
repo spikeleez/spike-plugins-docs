@@ -11,7 +11,7 @@ import ScreenshotFrame from '@components/media/ScreenshotFrame';
 The **UI Policy** (`UGameplayCommonUIPolicy`) decides *which* layout each player gets and *how* layers behave.
 
 **Setup:** create a Blueprint subclass (*Blueprint Class → Gameplay Common UI Policy*) and select it in
-*Project Settings → Gameplay Common UI Settings → **Gameplay Gameplay Common UI Policy Class***.
+*Project Settings → Gameplay Common UI Settings → **Gameplay Common UI Policy Class***.
 
 <ScreenshotFrame client:visible src="/media/gameplay-common-ui/ui-policy.png" alt="Details of a UI policy with a layer rule" windowTitle="UI Policy · Class Defaults" caption="A layer rule: while Menu or Modal shows a widget, the Game layer is suppressed." />
 
@@ -19,7 +19,7 @@ The **UI Policy** (`UGameplayCommonUIPolicy`) decides *which* layout each player
 
 | Property | Description |
 |---|---|
-| **Primary Layout Class** | The layout widget created for every local player (default `ExamplePrimaryLayout`). |
+| **Primary Layout Class** | The layout widget created for every local player (default `WBP_PrimaryLayout`). |
 | **Layer Rules** | Automatic layer suppression: *"while any of these layers shows a widget, fade/disable these other layers"*. Example: when `Layer.Menu` is active, fade `Layer.Game` to 0. See [Layer Suppression](/docs/gameplay-common-ui/layer-suppression). |
 | **Default Layer Transitions** | Intro/outro used by every widget of a layer that doesn't define its own (e.g. every Modal scales in and fades out). See [Transitions](/docs/gameplay-common-ui/transitions). |
 | **Local Multiplayer Interaction Mode** | How split-screen players share the UI (see below). |
@@ -28,7 +28,7 @@ The **UI Policy** (`UGameplayCommonUIPolicy`) decides *which* layout each player
 
 | Mode | Behavior |
 |---|---|
-| **Simultaneous** | Every player's layout is active (1.x behavior). |
+| **Simultaneous** | Every player's layout is active at the same time (the default). |
 | **Primary Only** | Only the primary player's layout is active. |
 | **Single Toggle** | One layout at a time; call **Set Active Local Player** to hand control over. |
 
@@ -47,9 +47,12 @@ Inactive layouts are *dormant*; the layout's **On Is Dormant Changed** event tel
 
 C++ subclasses can also override:
 
-* `NotifyPawnChanged`, `NotifyWorldChanged`, `NotifyPreClientTravel`
+* `NotifyPreClientTravel`
 * `OnPrimaryLayoutAddedToViewport`, `OnPrimaryLayoutRemovedFromViewport`, `OnPrimaryLayoutReleased`
 * `RefreshLayoutDormancy`
+
+To react to a new pawn or player state, use `OnLocalPlayerPawnSet` and `OnLocalPlayerStateSet` of
+`UGameplayCommonLocalPlayerSubsystem`.
 
 Get the policy from anywhere with:
 

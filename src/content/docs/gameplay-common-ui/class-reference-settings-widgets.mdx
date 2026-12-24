@@ -1,0 +1,820 @@
+---
+title: 'Settings widgets'
+description: 'The screens, panels, lists, entries and editors of the GameplayCommonSettings module, with the names they look for in the designer.'
+manual: gameplay-common-ui
+section: reference
+order: 6
+badge: C++
+still: true
+updatedAt: 2026-12-23
+---
+
+The screens, panels, lists, entries and editors of the GameplayCommonSettings module, with the names they look for in the designer. Names, types and defaults come from the 3.0 headers.
+
+## UGameplaySettingScreen
+
+A settings menu made only of widgets: name them like the optional widgets of the Designer category and they work, with no graph and no page names. It also works with no panel, using Gameplay Setting widgets placed anywhere.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingScreen.h"   // module GameplayCommonSettings
+class UGameplaySettingScreen : public UGameplayActivatableWidget
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `PageLayout` | `EGameplaySettingPageLayout` | `EGameplaySettingPageLayout::Tabs` | How the pages are shown. |
+| `PagesToShow` | `TArray<FName>` |  | Pages of this screen, in this order; empty shows every page. |
+| `ReturnBehavior` | `EGameplaySettingReturnBehavior` | `EGameplaySettingReturnBehavior::ApplyChanges` | What happens to the unapplied changes when the player leaves. |
+| `ConfirmationTimeout` | `float` | `15.0f` | Seconds the player has to keep the settings that need confirmation. |
+| `ApplyAction` | `UInputAction*` |  | Applies the changes; it is shown in the action bar only while there are changes. |
+| `CancelAction` | `UInputAction*` |  | Discards the changes; it is shown in the action bar only while there are changes. |
+| `ReturnAction` | `UInputAction*` |  | Goes back; it replaces the Back action of Common UI. |
+| `ResetPageAction` | `UInputAction*` |  | Resets the settings on screen to their defaults. |
+| `ResetAllAction` | `UInputAction*` |  | Resets every setting of the screen to its default. |
+| `bHideApplyButtonsWithoutChanges` | `bool` | `false` | Hides the apply and cancel buttons while there are no changes, instead of disabling them. |
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Tabs_Pages` | `UGameplaySettingPageTabList` | no |
+| `TileView_Pages` | `UGameplaySettingTileView` | no |
+| `Settings_Panel` | `UGameplaySettingPanel` | no |
+| `Input_Search` | `UWidget` | no |
+| `Text_PageTitle` | `UCommonTextBlock` | no |
+| `Text_PageDescription` | `UCommonTextBlock` | no |
+| `Button_Apply` | `UCommonButtonBase` | no |
+| `Button_Cancel` | `UCommonButtonBase` | no |
+| `Button_ResetPage` | `UCommonButtonBase` | no |
+| `Button_ResetAll` | `UCommonButtonBase` | no |
+| `Button_Back` | `UCommonButtonBase` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Registry** |  | `UGameplaySettingRegistry*` | Returns every setting of the owning player. |
+| **Show Page** | `FName PageName` |  | Shows a page: selects its tab, or opens it from the list of pages. |
+| **Open Page** | `FName PageName` |  | Opens a page on top of the current one; Go Back returns to it. |
+| **Go Back** |  | `bool` | Leaves the search or the opened page; returns false when there is nothing to leave inside the screen. |
+| **Select Setting** | `FName SettingName` |  | Shows and focuses a setting, wherever it is. |
+| **Get Current Page** |  | `UGameplaySettingPage*` | Returns the page on screen (null when several are listed). |
+| **Apply Changes** |  |  | Applies and saves the changes. Settings that need confirmation ask the player to keep them. |
+| **Cancel Changes** |  |  | Discards the changes that were not applied. |
+| **Has Unapplied Changes** |  | `bool` | Returns true when there are changes to apply. |
+| **Is Awaiting Confirmation** |  | `bool` | Returns true while the player is asked to keep the applied settings. |
+| **Reset Page To Defaults** |  |  | Resets the settings on screen to their defaults; the player still has to apply it. |
+| **Reset All To Defaults** |  |  | Resets the settings of every page of this screen to their defaults; the player still has to apply it. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Page Opened** | `UGameplaySettingPage* Page` |  | Called when another page is shown; null when several are listed. |
+| **Handle Apply Action** |  |  | Runs for the Apply action and button. |
+| **Handle Cancel Action** |  |  | Runs for the Cancel action and button. |
+| **Handle Return Action** |  |  | Runs for the Return action, the Back button and Back: leaves the opened page, or the screen with its return behavior. |
+| **On Setting Changed** | `UGameplaySetting* Setting, EGameplaySettingChangeReason Reason` |  | Called when a value changes. |
+| **On Unapplied Changes** | `bool bHasUnappliedChanges` |  | Called when there are changes to apply, and when there are none left. |
+| **On Confirmation Resolved** | `bool bKept` |  | Called when the player kept the applied settings, or they went back to the previous values. |
+
+## UGameplaySettingWizardScreen
+
+Shows some settings one by one (language, brightness, subtitles... the first time the game runs) and applies them at the end.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingWizardScreen.h"   // module GameplayCommonSettings
+class UGameplaySettingWizardScreen : public UGameplaySettingScreen
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `SettingNames` | `TArray<FName>` |  | Settings to show, in this order. The name of a page or a group shows everything in it. |
+| `bCanLeaveFirstStep` | `bool` | `false` | Back on the first step leaves the wizard. |
+| `bCloseWhenFinished` | `bool` | `true` | Closes the screen when it finishes. |
+| `NextText` | `FText` |  | Text of Button_Next. |
+| `FinishText` | `FText` |  | Text of Button_Next on the last step. |
+| `BackText` | `FText` |  | Text of Button_Back. |
+| `SkipText` | `FText` |  | Text of Button_Skip. |
+| `ProgressPattern` | `FText` |  | Text of Text_StepProgress: &#123;0&#125; is the current step and &#123;1&#125; the number of steps. |
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Setting_Current` | `UGameplaySettingWidget` | yes |
+| `Text_StepTitle` | `UCommonTextBlock` | no |
+| `Text_StepDescription` | `UCommonTextBlock` | no |
+| `Text_StepProgress` | `UCommonTextBlock` | no |
+| `ProgressBar_Steps` | `UProgressBar` | no |
+| `Button_Next` | `UCommonButtonBase` | no |
+| `Button_Skip` | `UCommonButtonBase` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Next Step** |  |  | Shows the next setting, or finishes after the last one. |
+| **Previous Step** |  | `bool` | Shows the previous setting; returns false on the first one. |
+| **Skip Remaining Steps** |  |  | Finishes now, with what the player chose so far. |
+| **Get Step Index** |  | `int32` | Returns the position of the current setting, from 0. |
+| **Get Num Steps** |  | `int32` | Returns how many settings are shown; hidden and disabled ones don't count. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Step Changed** | `UGameplaySetting* InSetting, int32 InStepIndex, int32 NumSteps` |  | Called when another setting is shown. |
+| **On Finished** | `bool bSkipped` |  | Called after the settings were applied; bSkipped is true when the player left out some steps. |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnFinished` | `bool bSkipped` | Fired after the settings were applied; bSkipped is true when the player left out some steps. |
+
+## UGameplaySettingPanel
+
+A list of settings with an optional panel that explains the focused one. It takes the settings of its owning player by itself. A filter chooses what is listed, and pages inside pages are opened and closed like folders. Put it in a Gameplay Setting Screen, or anywhere else.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingPanel.h"   // module GameplayCommonSettings
+class UGameplaySettingPanel : public UCommonUserWidget
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Filter` | `FGameplaySettingFilter` |  | Settings listed at the start. A settings screen replaces it. |
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `ListView_Settings` | `UListView` | yes |
+| `Details_Settings` | `UGameplaySettingDetailView` | no |
+| `Widget_NoSettings` | `UWidget` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Filter** | `const FGameplaySettingFilter& InFilter` |  | Lists other settings and forgets the opened pages. |
+| **Get Filter** |  | `const FGameplaySettingFilter&` | Returns the filter in use. |
+| **Show Page** | `FName PageName` |  | Lists one page (or group) and forgets the opened pages. |
+| **Set Search Text** | `const FText& InSearchText` |  | Lists only the settings that contain every word of a text, in any page; an empty text goes back to the page. |
+| **Is Searching** |  | `bool` | Returns true while a search text is in use. |
+| **Get Visible Settings** |  | `TArray<UGameplaySetting*>` | Returns the settings listed now, titles of groups included. |
+| **Reset Visible To Defaults** |  |  | Resets the listed settings to their defaults; the player still has to apply it. |
+| **Open Page** | `FName PageName` |  | Opens a page on top of the current list; Go Back returns to it. |
+| **Can Go Back** |  | `bool` | Returns true when there is an opened page to leave. |
+| **Go Back** |  | `bool` | Leaves the opened page; returns false when there is none. |
+| **Get Current Page** |  | `UGameplaySettingPage*` | Returns the page listed now (null when the list has several pages). |
+| **Select Setting** | `FName SettingName` |  | Selects a setting and focuses it, opening the page that contains it when it is not listed. |
+| **Get Selected Setting** |  | `UGameplaySetting*` | Returns the selected setting. |
+| **Get Focused Setting** |  | `UGameplaySetting*` | Returns the setting being explained: the last one the pointer, the keyboard or the gamepad reached. |
+| **Focus Settings** |  |  | Gives the keyboard and gamepad focus to the selected setting, or to the first one. |
+| **Request Refresh** |  |  | Lists the settings again on the next frame, keeping the selection and the scroll. The panel already does it when a setting appears or disappears. |
+| **Get Entry For Setting** | `const UGameplaySetting* Setting` | `UGameplaySettingListEntry*` | Returns the entry that shows a setting now (null while it is scrolled out of view). |
+| **Get Setting Entries** |  | `TArray<UGameplaySettingListEntry*>` | Returns every entry widget in view. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Page Opened** | `UGameplaySettingPage* Page` |  | Called when another page is listed, also after going back; null when the list has several pages. |
+| **On Focused Setting Changed** | `UGameplaySetting* InSetting` |  | Called when another setting is explained. |
+| **On Item Hovered Changed** | `UObject* Item, bool bHovered` |  | Called when the pointer enters or leaves an entry. |
+| **On Item Selection Changed** | `UObject* Item` |  | Called when another entry is selected. |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnPageOpened` | `UGameplaySettingPage* Page` | Fired when another page is listed, also after going back; null when the list has several pages. |
+| `OnFocusedSettingChanged` | `UGameplaySetting* Setting` | Fired when another setting is explained. |
+
+## UGameplaySettingPageTabList
+
+One tab for each page of the settings, with its name and icon. Tabs appear and disappear with the settings of their pages. Put a panel named Panel_Tabs in the designer (horizontal box, vertical box, wrap box...) and choose the button class: no graph is needed. Tabs written by hand in the list of the parent class are shown before the pages.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingPageTabList.h"   // module GameplayCommonSettings
+class UGameplaySettingPageTabList : public UGameplayTabListWidgetBase
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `PagesToShow` | `TArray<FName>` |  | Pages to show, in this order; empty shows every page. A settings screen with its own list replaces it. |
+| `PagesToExclude` | `TArray<FName>` |  | Pages without a tab. |
+| `TabButtonClass` | `TSubclassOf<UCommonButtonBase>` |  | Button of each tab. It receives the name and the icon of the page through the Gameplay Tab Button interface. |
+| `TabSlotPadding` | `FMargin` |  | Space around each tab in Panel_Tabs. |
+| `TabHorizontalAlignment` | `TEnumAsByte<EHorizontalAlignment>` | `HAlign_Fill` | Horizontal alignment of each tab in Panel_Tabs. |
+| `TabVerticalAlignment` | `TEnumAsByte<EVerticalAlignment>` | `VAlign_Fill` | Vertical alignment of each tab in Panel_Tabs. |
+| `bFillTabsEvenly` | `bool` | `false` | Gives every tab the same share of Panel_Tabs. |
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Panel_Tabs` | `UPanelWidget` | no |
+| `Action_PreviousTab` | `UCommonActionWidget` | no |
+| `Action_NextTab` | `UCommonActionWidget` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Select Page** | `FName PageName` | `bool` | Selects the tab of a page. Returns false when the page has no visible tab. |
+| **Get Selected Page** |  | `FName` | Returns the name of the selected page. |
+| **Set Pages To Show** | `const TArray<FName>& InPagesToShow` |  | Shows only these pages, in this order; empty shows every page. |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnPageSelected` | `FName PageName` | Fired when the page of another tab must be shown. |
+
+## UGameplaySettingWidget
+
+Shows one setting anywhere: a pause menu, the HUD, a first run setup... Choose its name; the visual data chooses how it looks. Shown in the editor as **Gameplay Setting**.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingWidget.h"   // module GameplayCommonSettings
+class UGameplaySettingWidget : public UWidget
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `SettingName` | `FName` |  | Name of the setting. |
+| `DisplayNameOverride` | `FText` |  | Text shown instead of the name of the setting. |
+| `EntryWidgetClass` | `TSubclassOf<UGameplaySettingListEntry>` |  | Entry widget used here; empty takes it from the visual data. |
+| `VisualData` | `UGameplaySettingVisualData*` |  | Entry widget of each kind of setting; empty uses the one of the project settings. |
+| `bCollapseWhenHidden` | `bool` | `true` | Collapses the widget while the conditions of the setting hide it. |
+| `bApplyImmediately` | `bool` | `false` | Applies and saves the changes shortly after the player makes them, for menus without an Apply button. |
+| `ConfirmationTimeout` | `float` | `15.0f` | Seconds the player has to keep a setting that needs confirmation. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Setting Name** | `FName InSettingName` |  | Shows another setting. |
+| **Get Setting Name** |  | `FName` | Returns the name of the setting. |
+| **Get Setting** |  | `UGameplaySetting*` | Returns the setting of the owning player (null when there is none with that name). |
+| **Get Entry Widget** |  | `UGameplaySettingListEntry*` | Returns the entry that shows the setting. Return it as the desired focus target of a screen. |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnSettingChanged` | `UGameplaySetting* Setting` | Fired when the value of the setting changes. |
+
+## UGameplaySettingListView
+
+List of settings. The visual data chooses the entry widget of each one; the Entry Widget Class of the list is used for the settings it doesn't know. Shown in the editor as **Gameplay Setting List View**.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingListView.h"   // module GameplayCommonSettings
+class UGameplaySettingListView : public UListView
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `VisualData` | `UGameplaySettingVisualData*` |  | Entry widget of each kind of setting; empty uses the one of the project settings. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Entry For Setting** | `const UGameplaySetting* Setting` | `UGameplaySettingListEntry*` | Returns the entry that shows a setting now (null while it is scrolled out of view). |
+
+## UGameplaySettingTileView
+
+Grid of settings of the same size, for cards that open pages. It chooses the entry widgets like the Gameplay Setting List View. Shown in the editor as **Gameplay Setting Tile View**.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingTileView.h"   // module GameplayCommonSettings
+class UGameplaySettingTileView : public UTileView
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `bUseVisualDataForPages` | `bool` | `false` | Uses the visual data for the pages too. Off shows every page with the Entry Widget Class of this view, so cards and rows can look different. |
+| `VisualData` | `UGameplaySettingVisualData*` |  | Entry widget of each kind of setting; empty uses the one of the project settings. |
+
+## UGameplaySettingVisualData
+
+Says which widget shows each setting: one entry widget per class of setting (a child class without its own uses the one of its parent), exceptions by setting name, and the extra widgets of the detail panel. Shown in the editor as **Gameplay Setting Visual Data**.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingVisualData.h"   // module GameplayCommonSettings
+class UGameplaySettingVisualData : public UDataAsset
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `EntryWidgetForClass` | `TMap<TSubclassOf<UGameplaySetting>, TSubclassOf<UGameplaySettingListEntry>>` |  | Entry widget of each class of setting. |
+| `EntryWidgetForName` | `TMap<FName, TSubclassOf<UGameplaySettingListEntry>>` |  | Entry widget of single settings, by name. |
+| `ExtensionsForClasses` | `TMap<TSubclassOf<UGameplaySetting>, FGameplaySettingClassExtensions>` |  | Extra widgets of each class of setting; the ones of the parent classes are added too. |
+| `ExtensionsForName` | `TMap<FName, FGameplaySettingNameExtensions>` |  | Extra widgets of single settings, by name. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Find Entry Class** | `const UGameplaySetting* Setting` | `TSubclassOf<UGameplaySettingListEntry>` | Returns the entry widget of a setting, or null: Get Custom Entry Class, then the setting name, then its class. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Custom Entry Class** | `const UGameplaySetting* Setting` | `TSubclassOf<UGameplaySettingListEntry>` | Lets a child class choose the entry widget of a setting before anything else; return none to use the lists. |
+
+## UGameplaySettingListEntry
+
+Shows one setting: a row of a settings list, or a Gameplay Setting widget placed anywhere. Use one of the ready-made children (choice, slider, button, page, key binding, text field), or subclass it in Blueprint for any other control (dropdown, switch, segmented buttons, card): implement On Refresh Entry and change the value with the functions of the setting.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingListEntry.h"   // module GameplayCommonSettings
+class UGameplaySettingListEntry : public UCommonUserWidget
+```
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Text_SettingName` | `UCommonTextBlock` | no |
+| `Background` | `UUserWidget` | no |
+| `Widget_Highlight` | `UWidget` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Setting** | `UGameplaySetting* InSetting` |  | Shows a setting; null leaves the entry without one. Lists and Gameplay Setting widgets call it. |
+| **Get Setting** |  | `UGameplaySetting*` | Returns the setting the entry shows. |
+| **Set Display Name Override** | `const FText& InDisplayName` |  | Shows this text instead of the name of the setting; an empty text shows the name again. |
+| **Update Hovered State** | `bool bNewHoveredState` |  | Turns the hovered look on or off. The entry already does it for the mouse, the keyboard and the gamepad. |
+| **Is Highlighted** |  | `bool` | Returns true while the entry looks hovered: the pointer is over it, or the keyboard or gamepad focus is inside. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Refresh Entry** | `UGameplaySetting* InSetting` |  | Shows the setting again. Called when it is assigned and every time its value, options, texts or state change. |
+| **On Setting Assigned** | `UGameplaySetting* InSetting` |  | Called when the entry receives a setting (entries are reused while a list scrolls). |
+| **On Setting Changed** | `UGameplaySetting* InSetting, EGameplaySettingChangeReason Reason` |  | Called when the value of the setting changes. |
+| **On Setting State Changed** | `UGameplaySetting* InSetting, const FGameplaySettingEditState& EditState` |  | Called when the setting is enabled, disabled, or its options or texts change. |
+| **Get Screen Reader Text** |  | `FText` | Returns what a screen reader says for the entry: name, value and why it is disabled. |
+| **Get Primary Gamepad Focus Widget** |  | `UWidget*` | Returns the control that takes the focus when a gamepad or the keyboard reaches the entry. |
+| **On Hovered State Changed** | `bool bHoveredState` |  | Called when the entry starts or stops looking hovered. |
+
+## UGameplaySettingListEntry_Choice
+
+Entry of a choice, a toggle or a preset: previous and next buttons around the selected option. Shown in the editor as **Gameplay Setting List Entry (Choice)**.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingListEntries.h"   // module GameplayCommonSettings
+class UGameplaySettingListEntry_Choice : public UGameplaySettingListEntry
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `bWrapOptions` | `bool` | `true` | Goes from the last option to the first one, and back. |
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Panel_Value` | `UPanelWidget` | no |
+| `Rotator_SettingValue` | `UGameplaySettingRotator` | no |
+| `Text_SettingValue` | `UCommonTextBlock` | no |
+| `Button_Decrease` | `UCommonButtonBase` | no |
+| `Button_Increase` | `UCommonButtonBase` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Step Option** | `int32 Direction` |  | Selects the next (1) or previous (-1) option. |
+
+## UGameplaySettingListEntry_Slider
+
+Entry of a slider. Shown in the editor as **Gameplay Setting List Entry (Slider)**.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingListEntries.h"   // module GameplayCommonSettings
+class UGameplaySettingListEntry_Slider : public UGameplaySettingListEntry
+```
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Panel_Value` | `UPanelWidget` | no |
+| `Slider_SettingValue` | `UAnalogSlider` | yes |
+| `Text_SettingValue` | `UCommonTextBlock` | no |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Value Changed** | `float Value` |  | Called when the slider moves, with its position from 0 to 1. |
+| **On Default Value Changed** | `float DefaultValue` |  | Called with the position of the default value, from 0 to 1, to draw a mark on the slider. |
+
+## UGameplaySettingListEntry_Action
+
+Entry of a button setting. Shown in the editor as **Gameplay Setting List Entry (Button)**.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingListEntries.h"   // module GameplayCommonSettings
+class UGameplaySettingListEntry_Action : public UGameplaySettingListEntry
+```
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Button_Action` | `UCommonButtonBase` | yes |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Action Text Changed** | `const FText& ActionText` |  | Called with the text of the button. A Gameplay Button shows it by itself. |
+
+## UGameplaySettingListEntry_Page
+
+Entry that opens a page: a row with a button, or a big card whose button covers everything. Shown in the editor as **Gameplay Setting List Entry (Page)**.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingListEntries.h"   // module GameplayCommonSettings
+class UGameplaySettingListEntry_Page : public UGameplaySettingListEntry
+```
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Button_Navigate` | `UCommonButtonBase` | yes |
+| `Image_PageIcon` | `UImage` | no |
+| `Text_PageDescription` | `UCommonTextBlock` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Open Page** |  |  | Opens the page in the panel or screen that contains the entry. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Navigation Text Changed** | `const FText& ActionText` |  | Called with the text of the button. A Gameplay Button shows it by itself. |
+
+## UGameplaySettingListEntry_KeyBinding
+
+Entry of a key binding: primary and secondary key, clear and reset. Shown in the editor as **Gameplay Setting List Entry (Key Binding)**.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingListEntries.h"   // module GameplayCommonSettings
+class UGameplaySettingListEntry_KeyBinding : public UGameplaySettingListEntry
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `PressAnyKeyPanelClass` | `TSubclassOf<UGameplayPressAnyKeyScreen>` |  | Screen that waits for the new key. |
+| `KeyAlreadyBoundWarningPanelClass` | `TSubclassOf<UGameplayKeyConflictScreen>` |  | Screen that warns when other actions already use the key; empty binds it without asking. |
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Button_PrimaryKey` | `UGameplayButtonBase` | yes |
+| `Button_SecondaryKey` | `UGameplayButtonBase` | no |
+| `Button_Clear` | `UGameplayButtonBase` | no |
+| `Button_ResetToDefault` | `UGameplayButtonBase` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Request Key** | `int32 SlotIndex` |  | Asks the player for a key and binds it to a slot: 0 is the primary key, 1 the secondary. |
+
+## UGameplaySettingListEntry_TextField
+
+Entry of a text the player types. Shown in the editor as **Gameplay Setting List Entry (Text Field)**.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingListEntries.h"   // module GameplayCommonSettings
+class UGameplaySettingListEntry_TextField : public UGameplaySettingListEntry
+```
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Input_SettingValue` | `UWidget` | yes |
+
+## UGameplaySettingRotator
+
+Rotator of a choice setting. The setting owns the selection: the rotator asks for a step and shows the result.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingRotator.h"   // module GameplayCommonSettings
+class UGameplaySettingRotator : public UCommonRotator
+```
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Default Option Specified** | `int32 DefaultOptionIndex` |  | Called with the index of the default option (-1 when there is none), to mark it. |
+
+## UGameplaySettingDetailView
+
+Explains one setting: name, description, extra details, warning, why it is disabled, and the extra widgets of the visual data.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingDetailView.h"   // module GameplayCommonSettings
+class UGameplaySettingDetailView : public UCommonUserWidget
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `VisualData` | `UGameplaySettingVisualData*` |  | Extra widgets of each setting; empty uses the visual data of the project settings. |
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Text_SettingName` | `UCommonTextBlock` | no |
+| `RichText_Description` | `UCommonRichTextBlock` | no |
+| `RichText_OptionDescription` | `UCommonRichTextBlock` | no |
+| `RichText_DynamicDetails` | `UCommonRichTextBlock` | no |
+| `RichText_WarningDetails` | `UCommonRichTextBlock` | no |
+| `RichText_DisabledDetails` | `UCommonRichTextBlock` | no |
+| `Box_DetailsExtension` | `UPanelWidget` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Show Setting** | `UGameplaySetting* InSetting` |  | Shows a setting and follows its changes; null empties the view. The settings panel calls it for the focused setting. |
+| **Get Shown Setting** |  | `UGameplaySetting*` | Returns the setting shown now. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Details Updated** | `UGameplaySetting* InSetting` |  | Called when the texts are updated: another setting is shown, or the current one changed. |
+
+## UGameplaySettingDetailExtension
+
+Extra widget of the detail panel for a setting: a preview, a picture, the list of options... The visual data says which settings use it.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingDetailExtension.h"   // module GameplayCommonSettings
+class UGameplaySettingDetailExtension : public UCommonUserWidget
+```
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Setting** |  | `UGameplaySetting*` | Returns the setting the widget shows. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Setting Assigned** | `UGameplaySetting* InSetting` |  | Called when a setting is assigned. |
+| **On Setting Value Changed** | `UGameplaySetting* InSetting` |  | Called when the value of the setting changes. |
+| **On Setting State Changed** | `UGameplaySetting* InSetting` |  | Called when the setting is enabled, disabled, or its options or texts change. |
+
+## UGameplaySettingValueEditor
+
+Screen that changes one slider setting with the whole display as a preview (brightness, safe zone...). Arrows, sticks and the mouse wheel change the value; Done applies and saves only that setting, and Back puts back the value it had. Open it from a button setting (Widget To Open) or push it yourself.
+
+```cpp no-numbers
+#include "Widgets/GameplaySettingValueEditor.h"   // module GameplayCommonSettings
+class UGameplaySettingValueEditor : public UGameplayActivatableWidget
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `SettingName` | `FName` |  | Name of the slider setting to change. |
+| `StickSpeed` | `float` | `0.5f` | Part of the range a stick pushed all the way covers in one second. |
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Text_SettingName` | `UCommonTextBlock` | no |
+| `Text_Value` | `UCommonTextBlock` | no |
+| `Button_Done` | `UCommonButtonBase` | no |
+| `Button_Back` | `UCommonButtonBase` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Edited Setting** |  | `UGameplaySettingSlider*` | Returns the setting being changed (null when the player has no slider with that name). |
+| **Get Normalized Value** |  | `float` | Returns the value as a position from 0 to 1. |
+| **Set Normalized Value** | `float NormalizedValue` |  | Changes the value from a position from 0 to 1. |
+| **Adjust Value** | `float Delta` |  | Moves the value by a part of its range: 0.1 is 10%. |
+| **Confirm Value** |  |  | Applies and saves the value, and closes. |
+| **Revert Value** |  |  | Puts back the value the setting had, and closes. |
+| **Get Action Setting** |  | `UGameplaySettingAction*` | Returns the button setting that opened the screen (null when it was opened in another way). |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Value Changed** | `float NormalizedValue, double Value` |  | Called when the screen opens and every time the value changes, with its position from 0 to 1 and the value itself. |
+
+## UGameplayBrightnessEditor
+
+Brightness calibration ("move the slider until the logo is barely visible"). It changes the setting named Brightness.
+
+```cpp no-numbers
+#include "Widgets/GameplayBrightnessEditor.h"   // module GameplayCommonSettings
+class UGameplayBrightnessEditor : public UGameplaySettingValueEditor
+```
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Slider_Brightness` | `USlider` | no |
+
+## UGameplaySafeZoneEditor
+
+Safe zone adjustment for TVs that crop the picture: draw a frame at the edges and the interface moves with it. It changes the setting named SafeZone.
+
+```cpp no-numbers
+#include "Widgets/GameplaySafeZoneEditor.h"   // module GameplayCommonSettings
+class UGameplaySafeZoneEditor : public UGameplaySettingValueEditor
+```
+
+## UGameplayPressAnyKeyScreen
+
+Waits for the player to press a key, before any other widget sees it, and closes. Key binding entries open it.
+
+```cpp no-numbers
+#include "Widgets/GameplayPressAnyKeyScreen.h"   // module GameplayCommonSettings
+class UGameplayPressAnyKeyScreen : public UCommonActivatableWidget
+```
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Accepted Keys** | `bool bInAcceptKeyboardAndMouse, bool bInAcceptGamepad` |  | Chooses which keys can be selected. Escape always cancels; so does Start when gamepad keys are accepted, or any gamepad key when they are not. |
+| **Accepts Gamepad Keys** |  | `bool` | Returns true when gamepad keys can be selected. |
+
+## UGameplayKeyConflictScreen
+
+Warns that other actions already use a key. Pressing the same key again uses it anyway.
+
+```cpp no-numbers
+#include "Widgets/GameplayKeyConflictScreen.h"   // module GameplayCommonSettings
+class UGameplayKeyConflictScreen : public UGameplayPressAnyKeyScreen
+```
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Text_Warning` | `UCommonTextBlock` | no |
+| `Text_Cancel` | `UCommonTextBlock` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Conflict** | `const FKey& InConflictingKey, const TArray<FText>& ActionNames` |  | Shows the key and the actions that already use it. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Conflict Changed** | `const FKey& InConflictingKey, const TArray<FText>& ActionNames` |  | Called with the key and the actions that already use it. |
+
+## UGameplayPerformanceStatContainer
+
+Panel with performance stat widgets that shows only the ones the player turned on in the settings. Create a Widget Blueprint from it and place your Gameplay Performance Stat Widgets inside, in any layout.
+
+```cpp no-numbers
+#include "Widgets/GameplayPerformanceStatContainer.h"   // module GameplayCommonSettings
+class UGameplayPerformanceStatContainer : public UCommonUserWidget
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `StatDisplayModeFilter` | `EGameplayPerformanceStatDisplayMode` | `EGameplayPerformanceStatDisplayMode::TextAndGraph` | Which choices of the player this container handles. Text and Graph show the whole stat widget when the choice includes them, so a panel of texts and a panel of graphs can be in different places. Text and Graph together shows the parts the player chose. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Refresh Stat Widgets** |  |  | Shows and hides the stat widgets; call it after adding stat widgets while the container is on screen. |
+
+## UGameplayPerformanceStatWidget
+
+Shows one performance stat as text, as a graph or both. Create a Widget Blueprint from it and add any of these widgets by name: StatLabelWidget (text), StatValueWidget (text) and PerfStatGraph (Performance Stat Graph). No Blueprint code is needed. Put it inside a Gameplay Performance Stat Container to follow what the player chose in the settings.
+
+```cpp no-numbers
+#include "Widgets/GameplayPerformanceStatWidget.h"   // module GameplayCommonSettings
+class UGameplayPerformanceStatWidget : public UCommonUserWidget
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `StatToDisplay` | `EGameplayPerformanceStat` | `EGameplayPerformanceStat::FrameRate` | Stat shown by the widget. |
+| `CustomStatName` | `FName` |  | Name of the stat of your project (Gameplay Performance Stat Source). |
+| `StatLabel` | `FText` |  | Text of StatLabelWidget; empty uses the localized name of the stat. |
+| `TextUpdateInterval` | `float` | `0.25f` | Seconds between two refreshes of the text; the graph follows every frame. |
+| `GraphMaxValue` | `double` | `0.0` | Value at the top of the graph, in the unit of the stat; 0 keeps the one of PerfStatGraph. |
+| `bOverrideGraphLineColor` | `bool` | `false` | Uses another line color than the one of PerfStatGraph. |
+| `GraphLineColor` | `FLinearColor` | `FLinearColor::White` | Color of the line of this stat. |
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `StatLabelWidget` | `UTextBlock` | no |
+| `StatValueWidget` | `UTextBlock` | no |
+| `PerfStatGraph` | `UGameplayPerformanceStatGraph` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Stat To Display** | `EGameplayPerformanceStat InStat, FName InCustomStatName` |  | Shows another stat. |
+| **Get Stat To Display** |  | `EGameplayPerformanceStat` | Returns the stat shown by the widget. |
+| **Get Custom Stat Name** |  | `FName` | Returns the name of the stat of your project shown by the widget (None for the stats of the plugin). |
+| **Set Display Mode** | `EGameplayPerformanceStatDisplayMode InDisplayMode` |  | Chooses the parts to show: Hidden collapses the widget, Text hides the graph and Graph hides the value. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Stat Updated** | `bool bIsAvailable, double Value, const FText& ValueText` |  | Called when the text of the value is refreshed. Value is the average since the last call, in the unit of the stat. |
+
+## UGameplayPerformanceStatGraph
+
+Draws a list of values as a line, with the newest one at the right side. It stays empty while there is nothing to draw. Name it PerfStatGraph inside a Gameplay Performance Stat Widget and it follows the stat; anywhere else call Set Samples. Shown in the editor as **Performance Stat Graph**.
+
+```cpp no-numbers
+#include "Widgets/GameplayPerformanceStatGraph.h"   // module GameplayCommonSettings
+class UGameplayPerformanceStatGraph : public UWidget
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `MaxValue` | `double` | `0.0` | Value at the top of the graph, in the unit of the stat; 0 follows the highest value on screen. The bottom is always 0. |
+| `NumVisibleSamples` | `int32` | `128` | Number of values that fill the width. |
+| `DesiredSize` | `FVector2D` | `FVector2D(150.0, 50.0)` | Size the graph asks for; the slot can stretch it. |
+| `LineColor` | `FLinearColor` | `FLinearColor::White` | Color of the line. |
+| `LineThickness` | `float` | `1.0f` | Thickness of the line. |
+| `BackgroundColor` | `FLinearColor` | `FLinearColor(0.0f, 0.0f, 0.0f, 0.5f)` | Color behind the line. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Samples** | `const TArray<double>& InSamples` |  | Replaces the values, from the oldest to the newest. An empty list clears the line. |
+| **Set Max Value** | `double InMaxValue` |  | Changes the value at the top of the graph; 0 follows the highest value on screen. |
+| **Set Line Color** | `const FLinearColor& InLineColor` |  | Changes the color of the line. |
+| **Set Background Color** | `const FLinearColor& InBackgroundColor` |  | Changes the color behind the line. |
+

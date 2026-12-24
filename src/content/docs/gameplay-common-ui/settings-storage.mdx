@@ -1,0 +1,102 @@
+---
+title: 'Where settings are saved'
+description: 'The player profile, the computer, online accounts and split screen: which file holds each value and when it is written.'
+manual: gameplay-common-ui
+section: settings
+order: 4
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+
+Each setting chooses where its value lives, in **Storage**:
+
+| Storage | Follows | Use it for |
+|---|---|---|
+| **Player Profile** (default) | The player | Sensitivity, inversion, subtitles, accessibility, gameplay options. |
+| **This Machine** | The computer | Volumes, brightness, devices: anything that depends on the hardware. |
+| **Session Only** | Nobody. Forgotten when the game closes | Things to try once. |
+| **Binding** | Whoever owns the value | Values the engine or your game already keeps, such as vertical sync. |
+
+<Callout variant="tip" title="Which one?">
+
+Picture the player on another computer. If the value should already be there, it is *Player Profile*. If it would be wrong
+there, it is *This Machine*.
+
+</Callout>
+
+## The files
+
+| What | Where |
+|---|---|
+| Player Profile | A save game named `PlayerSettings`, on computers in `Saved/SaveGames/`. The name is *Profile Slot Name* in the project settings. |
+| This Machine | `GameUserSettings.ini`, section `[GameplayCommonSettings.MachineValues]` |
+| Window, resolution, quality, frame rate | `GameUserSettings.ini`, the section of the user settings class |
+| Language | `GameUserSettings.ini`, `[Internationalization]` → `Culture`, where the engine reads it before the first text is shown |
+| Keys chosen by the player | The save game of Enhanced Input |
+
+* A value equal to the default is **not written**. A new default in an update reaches everybody who never changed the setting.
+* A saved value that is no longer valid (an option you removed, a number out of range) falls back to a valid one.
+* Files are written when the player **applies**, never while a slider moves. Settings that ask for confirmation are written
+  only after the player keeps them, so a crash with a wrong resolution brings the previous one back.
+* To start over while testing, close the game and delete the save game and the section of the ini file.
+
+## Cloud saves
+
+The profile is a normal save game, written with the save system of the engine. It goes wherever the saves of your game go, so a
+store that syncs them also syncs the settings. Turning that on is done in the tools of each store; the plugin has nothing to
+configure and doesn't talk to any of them.
+
+## More than one account on the same computer
+
+*Project Settings → Gameplay Common Settings → Player Profile*:
+
+| Setting | Default | What it does |
+|---|---|---|
+| **Separate Profile Per Account** | on | On computers, each online account has its own save game (`PlayerSettings_<account>`). Consoles already separate their users. |
+| **Profile Id Provider Class** | asks the online subsystem | Says which account is playing. Subclass **Gameplay Profile Id Provider** and override **Get Profile Id** when your game has its own accounts. |
+| **Load Profile In Background** | off | Loads the save game without waiting. The settings use their defaults until **On Profile Loaded**. |
+
+* Without an account, or with the *Null* online subsystem, everybody shares `PlayerSettings`.
+* The profile is checked again when the player gets a player controller. If the player signs in later, call **Refresh Profile**
+  on the **Gameplay Settings Subsystem**.
+* An account that signs in for the first time keeps what the player set before signing in, but never the settings of another
+  account.
+* The account is in the file name only if it is short and made of numbers and lowercase letters. Otherwise the name has a
+  hash of it.
+
+## Split screen
+
+| | Player 1 | Other players |
+|---|---|---|
+| Profile | `PlayerSettings` | Their own. On computers, `PlayerSettings_Player2`... |
+| Keys | The file of Enhanced Input | Their own, with [Gameplay Player Input](/docs/gameplay-common-ui/input-settings#split-screen) as the player input class |
+| This Machine, window and quality | Shared | Shared. When a player applies a change, the others receive it. |
+
+Things that affect the whole screen (volumes, brightness, interface scale, theme) are changed by the first player only. Add
+the condition **Primary Player** to your own settings of that kind. Their effects ignore the other players by default.
+
+## Save your own data with the profile
+
+To save something that is not a setting next to the settings of the player (tutorials seen, last character used):
+
+1. *Add → Gameplay Common UI → Settings Logic (Blueprint) → **Player Profile***, or subclass `UGameplayProfileSettings` in C++.
+   Add your variables.
+2. Select it in *Project Settings → Gameplay Common Settings → **Profile Settings Class***.
+3. Read and change them through **Get Profile Settings** (cast it to your class). Save with **Async Save Game to Slot for Local
+   Player**; applying any profile setting saves them too.
+
+To show one of those variables in the menu, add a setting with *Storage* **Binding** and the binding **Property or Function**:
+*Root* `Profile Settings`, *Getter Path* with the name of the variable.
+
+## From C++
+
+```cpp
+#include "Subsystems/GameplaySettingsSubsystem.h"
+
+if (UGameplaySettingsSubsystem* Settings = UGameplaySettingsSubsystem::Get(this, PlayerController))
+{
+    Settings->OnProfileLoaded.AddDynamic(this, &UMyWidget::HandleProfileLoaded);
+    Settings->RefreshProfile();                             // after your own sign-in
+    const FString SlotName = Settings->GetProfileSlotName(); // PlayerSettings, PlayerSettings_Player2...
+}
+```
