@@ -26,6 +26,8 @@ class UGameplaySettingScreen : public UGameplayActivatableWidget
 |---|---|---|---|
 | `PageLayout` | `EGameplaySettingPageLayout` | `EGameplaySettingPageLayout::Tabs` | How the pages are shown. |
 | `PagesToShow` | `TArray<FName>` |  | Pages of this screen, in this order; empty shows every page. |
+| `bShowTabsAsOutline` | `bool` | `false` | Keeps Tabs_Pages on screen with every page in a single list: a tab scrolls to its page, and the selected tab follows the focused setting. |
+| `bHideTabsWhileSearching` | `bool` | `false` | Collapses Tabs_Pages while the player searches, because the results come from every page. |
 | `ReturnBehavior` | `EGameplaySettingReturnBehavior` | `EGameplaySettingReturnBehavior::ApplyChanges` | What happens to the unapplied changes when the player leaves. |
 | `ConfirmationTimeout` | `float` | `15.0f` | Seconds the player has to keep the settings that need confirmation. |
 | `ApplyAction` | `UInputAction*` |  | Applies the changes; it is shown in the action bar only while there are changes. |
@@ -33,6 +35,7 @@ class UGameplaySettingScreen : public UGameplayActivatableWidget
 | `ReturnAction` | `UInputAction*` |  | Goes back; it replaces the Back action of Common UI. |
 | `ResetPageAction` | `UInputAction*` |  | Resets the settings on screen to their defaults. |
 | `ResetAllAction` | `UInputAction*` |  | Resets every setting of the screen to its default. |
+| `SearchAction` | `UInputAction*` |  | Puts the focus in the search box. |
 | `bHideApplyButtonsWithoutChanges` | `bool` | `false` | Hides the apply and cancel buttons while there are no changes, instead of disabling them. |
 
 **Bind names**
@@ -45,6 +48,9 @@ class UGameplaySettingScreen : public UGameplayActivatableWidget
 | `Input_Search` | `UWidget` | no |
 | `Text_PageTitle` | `UCommonTextBlock` | no |
 | `Text_PageDescription` | `UCommonTextBlock` | no |
+| `Text_SearchCount` | `UCommonTextBlock` | no |
+| `Panel_Apply` | `UWidget` | no |
+| `Text_UnappliedChanges` | `UCommonTextBlock` | no |
 | `Button_Apply` | `UCommonButtonBase` | no |
 | `Button_Cancel` | `UCommonButtonBase` | no |
 | `Button_ResetPage` | `UCommonButtonBase` | no |
@@ -351,16 +357,27 @@ Shows one setting: a row of a settings list, or a Gameplay Setting widget placed
 
 ```cpp no-numbers
 #include "Widgets/GameplaySettingListEntry.h"   // module GameplayCommonSettings
-class UGameplaySettingListEntry : public UCommonUserWidget
+class UGameplaySettingListEntry : public UGameplayControlBase
 ```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `bKeepValueWhileDisabled` | `bool` | `false` | Panel_Value stays on screen, disabled, while Text_DisabledReason says why. |
 
 **Bind names**
 
 | Name in the designer | Type | Required |
 |---|---|---|
 | `Text_SettingName` | `UCommonTextBlock` | no |
+| `Button_Row` | `UCommonButtonBase` | no |
 | `Background` | `UUserWidget` | no |
 | `Widget_Highlight` | `UWidget` | no |
+| `Text_DisabledReason` | `UCommonTextBlock` | no |
+| `Text_Note` | `UCommonTextBlock` | no |
+| `Text_Description` | `UCommonTextBlock` | no |
+| `Panel_Value` | `UPanelWidget` | no |
 
 **Blueprint functions**
 
@@ -371,6 +388,7 @@ class UGameplaySettingListEntry : public UCommonUserWidget
 | **Set Display Name Override** | `const FText& InDisplayName` |  | Shows this text instead of the name of the setting; an empty text shows the name again. |
 | **Update Hovered State** | `bool bNewHoveredState` |  | Turns the hovered look on or off. The entry already does it for the mouse, the keyboard and the gamepad. |
 | **Is Highlighted** |  | `bool` | Returns true while the entry looks hovered: the pointer is over it, or the keyboard or gamepad focus is inside. |
+| **Activate Entry** |  |  | Does what a click on the entry does: turns the switch, opens the dropdown, selects the next option, runs the action, opens the page, asks for the key or starts typing. |
 
 **Events you can override**
 
@@ -386,7 +404,7 @@ class UGameplaySettingListEntry : public UCommonUserWidget
 
 ## UGameplaySettingListEntry_Choice
 
-Entry of a choice, a toggle or a preset: previous and next buttons around the selected option. Shown in the editor as **Gameplay Setting List Entry (Choice)**.
+Entry of a choice, a toggle or a preset. Use the control you like, or several of them: a rotator, a switch, a dropdown, a group of options, or previous and next buttons around a text. Shown in the editor as **Gameplay Setting List Entry (Choice)**.
 
 ```cpp no-numbers
 #include "Widgets/GameplaySettingListEntries.h"   // module GameplayCommonSettings
@@ -398,13 +416,16 @@ class UGameplaySettingListEntry_Choice : public UGameplaySettingListEntry
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `bWrapOptions` | `bool` | `true` | Goes from the last option to the first one, and back. |
+| `StepOrientation` | `TEnumAsByte<EOrientation>` | `Orient_Horizontal` | Keys that change the option when the entry itself has the focus. Vertical is for settings side by side: up is the next option, and left and right move between them. |
 
 **Bind names**
 
 | Name in the designer | Type | Required |
 |---|---|---|
-| `Panel_Value` | `UPanelWidget` | no |
 | `Rotator_SettingValue` | `UGameplaySettingRotator` | no |
+| `Toggle_SettingValue` | `UGameplayToggleButton` | no |
+| `Dropdown_SettingValue` | `UGameplayDropdown` | no |
+| `OptionGroup_SettingValue` | `UGameplayOptionGroup` | no |
 | `Text_SettingValue` | `UCommonTextBlock` | no |
 | `Button_Decrease` | `UCommonButtonBase` | no |
 | `Button_Increase` | `UCommonButtonBase` | no |
@@ -428,7 +449,6 @@ class UGameplaySettingListEntry_Slider : public UGameplaySettingListEntry
 
 | Name in the designer | Type | Required |
 |---|---|---|
-| `Panel_Value` | `UPanelWidget` | no |
 | `Slider_SettingValue` | `UAnalogSlider` | yes |
 | `Text_SettingValue` | `UCommonTextBlock` | no |
 
@@ -541,7 +561,7 @@ Rotator of a choice setting. The setting owns the selection: the rotator asks fo
 
 ```cpp no-numbers
 #include "Widgets/GameplaySettingRotator.h"   // module GameplayCommonSettings
-class UGameplaySettingRotator : public UCommonRotator
+class UGameplaySettingRotator : public UGameplayRotator
 ```
 
 **Events you can override**

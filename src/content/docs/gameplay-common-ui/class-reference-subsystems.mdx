@@ -6,7 +6,7 @@ section: reference
 order: 3
 badge: C++
 still: true
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 
 Every subsystem of the plugin: where it lives, what it owns and what it exposes to Blueprint. Names, types and defaults come from the 3.0 headers.
@@ -185,7 +185,7 @@ class UGameplayCommonExtensionLibrary : public UBlueprintFunctionLibrary
 
 ## UGameplaySubtitlesSubsystem
 
-Holds the look of the subtitles chosen by the player (every Gameplay Subtitle Display follows it) and shows lines that have no sound. Shown in the editor as **Gameplay Subtitles Subsystem**. See [Subtitles](/docs/gameplay-common-ui/subtitles).
+Holds the look of the subtitles chosen by the player (every Gameplay Subtitle Display follows it) and shows lines that have no sound. Shown in the editor as **Gameplay Subtitles Subsystem**.
 
 ```cpp no-numbers
 #include "Subsystems/GameplaySubtitlesSubsystem.h"   // module GameplayCommonUI
@@ -196,12 +196,10 @@ class UGameplaySubtitlesSubsystem : public UGameInstanceSubsystem
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
-| **Set Subtitle Display Format** | `FGameplaySubtitleFormat& InFormat` |  | Changes the look of every subtitle. The Subtitle Style effect calls it with the settings of the player. |
-| **Get Subtitle Display Format** |  | `FGameplaySubtitleFormat` | Returns the current look of the subtitles. |
-| **Show Subtitle** | `FText& Subtitle, float Duration` |  | Shows a line that comes from the game, not from a sound or a video, in place of the last one. A duration of 0 keeps it until Hide Subtitle. |
+| **Set Subtitle Display Format** | `const FGameplaySubtitleFormat& InFormat` |  | Changes the look of every subtitle. The Subtitle Style effect calls it with the settings of the player. |
+| **Get Subtitle Display Format** |  | `const FGameplaySubtitleFormat&` | Returns the current look of the subtitles. |
+| **Show Subtitle** | `const FText& Subtitle, float Duration` |  | Shows a line that comes from the game, not from a sound or a video, in place of the last one. A duration of 0 keeps it until Hide Subtitle. |
 | **Hide Subtitle** |  |  | Removes the line shown with Show Subtitle. |
-
-In C++, `SubtitleFormatChangedEvent` is fired when the look changes.
 
 ## UGameplaySettingsSubsystem
 

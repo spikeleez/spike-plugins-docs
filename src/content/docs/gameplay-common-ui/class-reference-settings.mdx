@@ -6,7 +6,7 @@ section: reference
 order: 5
 badge: C++
 still: true
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 
 The catalog, registry, setting, condition, effect, option source, binding and storage classes of the GameplayCommonSettings module. Names, types and defaults come from the 3.0 headers.
@@ -15,7 +15,7 @@ The catalog, registry, setting, condition, effect, option source, binding and st
 
 ### UGameplaySettingCatalog
 
-Settings of a game, written as data: pages, groups and settings, with their default values, conditions and effects. List it in Project Settings > Gameplay Common Settings (or in a registry class) and every settings screen shows it.
+Settings of a game, written as data: pages, groups and settings, with their default values, conditions and effects. List it in Project Settings > Gameplay Common Settings (or in a registry class) and every settings screen shows it. Shown in the editor as **Setting Catalog**.
 
 ```cpp no-numbers
 #include "Core/GameplaySettingCatalog.h"   // module GameplayCommonSettings
@@ -39,7 +39,7 @@ class UGameplaySettingCatalog : public UDataAsset
 
 ### UGameplaySettingRegistry
 
-Every setting of one local player, built from catalogs, Blueprint and C++. The settings subsystem owns it for as long as the player exists, so the menus and the game share the same values. Subclass it (Blueprint or C++) only to add settings that can't be written in a catalog.
+Every setting of one local player, built from catalogs, Blueprint and C++. The settings subsystem owns it for as long as the player exists, so the menus and the game share the same values. Subclass it (Blueprint or C++) only to add settings that can't be written in a catalog. Shown in the editor as **Setting Registry**.
 
 ```cpp no-numbers
 #include "Core/GameplaySettingRegistry.h"   // module GameplayCommonSettings
@@ -67,6 +67,7 @@ class UGameplaySettingRegistry : public UObject
 | **Get Pages** | `bool bOnlyWithVisibleSettings` | `TArray<UGameplaySettingPage*>` | Returns the top level pages in order, optionally without the ones that have nothing to show. |
 | **Get Settings** | `const FGameplaySettingFilter& Filter` | `TArray<UGameplaySetting*>` | Returns the settings that pass a filter, in the order they are shown. |
 | **Has Unapplied Changes** |  | `bool` | Returns true when the player changed something and hasn't applied it. |
+| **Get Num Unapplied Changes** |  | `int32` | Returns how many settings have a change to apply. |
 | **Apply Changes** |  |  | Applies and saves every change. Settings that need confirmation wait for Confirm Changes and are not saved until then. |
 | **Revert Changes** |  |  | Discards every unapplied change. |
 | **Is Awaiting Confirmation** |  | `bool` | Returns true while applied settings wait for the player to keep them. |
@@ -119,7 +120,7 @@ class UGameplaySettingsLibrary : public UBlueprintFunctionLibrary
 
 ### UGameplaySetting
 
-Base of everything shown in a settings screen: values, groups, pages and buttons. The same class is used everywhere. In a Gameplay Setting Catalog the object is a template edited in the details panel; the registry duplicates it for each local player. In C++ or in a Blueprint registry it is created directly.
+Base of everything shown in a settings screen: values, groups, pages and buttons. The same class is used everywhere. In a Gameplay Setting Catalog the object is a template edited in the details panel; the registry duplicates it for each local player. In C++ or in a Blueprint registry it is created directly. Shown in the editor as **Setting**.
 
 ```cpp no-numbers
 #include "Core/GameplaySetting.h"   // module GameplayCommonSettings
@@ -180,7 +181,7 @@ class UGameplaySetting : public UObject
 
 ### UGameplaySettingValue
 
-A setting that has a value: toggle, slider, choice, key binding... Every value travels as text (GetValueAsText / SetValueFromText). That one path stores it, compares it, reverts it and resets it, so a new kind of value only has to say how to read, clean and show its text.
+A setting that has a value: toggle, slider, choice, key binding... Every value travels as text (GetValueAsText / SetValueFromText). That one path stores it, compares it, reverts it and resets it, so a new kind of value only has to say how to read, clean and show its text. Shown in the editor as **Value Setting**.
 
 ```cpp no-numbers
 #include "Core/GameplaySettingValue.h"   // module GameplayCommonSettings
@@ -192,6 +193,7 @@ class UGameplaySettingValue : public UGameplaySetting
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `bRequiresConfirmation` | `bool` | `false` | After applying, the player must confirm the change or it reverts by itself (resolution, window mode...). |
+| `bAppliesAfterRestart` | `bool` | `false` | The value only takes effect the next time the game starts; the row of the setting says so. |
 | `Storage` | `EGameplaySettingStorage` | `EGameplaySettingStorage::Profile` | Where the value lives. |
 | `Binding` | `UGameplaySettingBinding*` |  | Reads and writes the value (engine settings, your own properties or a Blueprint class). |
 | `FormerNames` | `TArray<FName>` |  | Names this setting had in older versions of your game; their saved values are kept. |
@@ -204,11 +206,14 @@ class UGameplaySettingValue : public UGameplaySetting
 | **Get Value As Text** |  | `FString` | Returns the current value as saved text. |
 | **Set Value From Text** | `const FString& NewValue` | `bool` | Changes the value; the player still has to apply it. Returns false when nothing changed. |
 | **Is Default Value** |  | `bool` | Returns true when the current value is the default one. |
+| **Get Applied Value Display Text** |  | `FText` | Returns the last applied value the way the player reads it, to show what a change replaces ("Was High"). |
 | **Has Unapplied Change** |  | `bool` | Returns true when the value differs from the last applied one. |
 | **Reset To Default** |  |  | Goes back to the default value; the player still has to apply it. |
 | **Revert Value** |  |  | Discards the unapplied change of this setting. |
 | **Requires Confirmation** |  | `bool` | Returns true when the player must confirm the change after applying it, or it reverts by itself. |
 | **Set Requires Confirmation** | `bool bInRequiresConfirmation` |  | Makes the player confirm the change after applying it (resolution, window mode...). |
+| **Applies After Restart** |  | `bool` | Returns true when the value only takes effect the next time the game starts. |
+| **Set Applies After Restart** | `bool bInAppliesAfterRestart` |  | Tells the player that the value only takes effect the next time the game starts. |
 | **Get Storage** |  | `EGameplaySettingStorage` | Returns where the value lives. |
 | **Set Storage** | `EGameplaySettingStorage InStorage` |  | Chooses where the value lives; call it before the setting is registered. |
 | **Set Binding** | `UGameplaySettingBinding* InBinding` |  | Reads and writes the value through a binding instead of storing it. |
@@ -387,7 +392,8 @@ class UGameplaySettingAction : public UGameplaySetting
 |---|---|---|---|
 | `ActionText` | `FText` |  | Text of the button. |
 | `ActionTag` | `FGameplayTag` |  | Tag sent to the listeners of the registry (On Action Executed). |
-| `WidgetToOpen` | `TSoftClassPtr<UCommonActivatableWidget>` |  | Widget pushed when the action runs; it receives the setting through the Gameplay Setting Action interface. |
+| `WidgetTag` | `FGameplayTag` |  | Tag of the widget pushed when the action runs: the active theme, or the project settings, say which one it is. |
+| `WidgetToOpen` | `TSoftClassPtr<UCommonActivatableWidget>` |  | Widget pushed when the action runs and nobody has the Widget Tag. It receives the setting through the Gameplay Setting Action interface. |
 | `WidgetLayer` | `FGameplayTag` |  | Layer that receives the widget. |
 
 **Blueprint functions**
@@ -400,6 +406,7 @@ class UGameplaySettingAction : public UGameplaySetting
 | **Get Action Tag** |  | `FGameplayTag` | Returns the tag sent to listeners. |
 | **Set Action Tag** | `const FGameplayTag& InActionTag` |  | Changes the tag sent to listeners. |
 | **Set Widget To Open** | `const TSoftClassPtr<UCommonActivatableWidget>& InWidgetToOpen` |  | Opens this widget when the action runs. |
+| **Set Widget Tag** | `FGameplayTag InWidgetTag` |  | Opens the widget that the active theme, or the project settings, have for this tag. |
 | **Set Widget Layer** | `FGameplayTag InWidgetLayer` |  | Chooses the layer that receives the widget. |
 
 **Events you can override**
@@ -601,7 +608,7 @@ class UGameplaySettingPerformanceStat : public UGameplaySettingChoice
 
 ### UGameplaySettingCondition
 
-Decides whether a setting is shown and enabled. Subclass it in Blueprint or C++ (Is Met).
+Decides whether a setting is shown and enabled. Subclass it in Blueprint or C++ (Is Met). Shown in the editor as **Setting Condition**.
 
 ```cpp no-numbers
 #include "Conditions/GameplaySettingCondition.h"   // module GameplayCommonSettings
@@ -729,7 +736,7 @@ class UGameplaySettingCondition_Group : public UGameplaySettingCondition
 
 ### UGameplaySettingEffect
 
-What a value does in the game. Runs when the game starts, when the player changes the value and when the change is reverted. Subclass it in Blueprint or C++ (Apply Effect).
+What a value does in the game. Runs when the game starts, when the player changes the value and when the change is reverted. Subclass it in Blueprint or C++ (Apply Effect). Shown in the editor as **Setting Effect**.
 
 ```cpp no-numbers
 #include "Effects/GameplaySettingEffect.h"   // module GameplayCommonSettings
@@ -855,7 +862,7 @@ class UGameplaySettingEffect_SubtitleStyle : public UGameplaySettingEffect
 
 ### UGameplaySettingOptionSource
 
-Fills the options of a choice. Subclass it in Blueprint or C++ (Gather Options).
+Fills the options of a choice. Subclass it in Blueprint or C++ (Gather Options). Shown in the editor as **Setting Option Source**.
 
 ```cpp no-numbers
 #include "Options/GameplaySettingOptionSource.h"   // module GameplayCommonSettings
@@ -965,7 +972,7 @@ class UGameplaySettingOptionSource_GamepadModels : public UGameplaySettingOption
 
 ### UGameplaySettingBinding
 
-Reads and writes a value that already lives somewhere else. Subclass it in Blueprint or C++ (Read Value, Write Value, Save Value).
+Reads and writes a value that already lives somewhere else. Subclass it in Blueprint or C++ (Read Value, Write Value, Save Value). Shown in the editor as **Setting Binding**.
 
 ```cpp no-numbers
 #include "Bindings/GameplaySettingBinding.h"   // module GameplayCommonSettings
@@ -1016,7 +1023,7 @@ class UGameplaySettingBinding_Scalability : public UGameplaySettingBinding
 
 ### UGameplayProfileSettings
 
-Settings that belong to the player and not to the computer: a save game, so it follows the player wherever saves do (Steam Cloud, Xbox and PlayStation accounts). Subclass it in Blueprint or C++ to save your own data with the profile.
+Settings that belong to the player and not to the computer: a save game, so it follows the player wherever saves do (Steam Cloud, Xbox and PlayStation accounts). Subclass it in Blueprint or C++ to save your own data with the profile. Shown in the editor as **Player Profile**.
 
 ```cpp no-numbers
 #include "Storage/GameplayProfileSettings.h"   // module GameplayCommonSettings
@@ -1025,7 +1032,7 @@ class UGameplayProfileSettings : public ULocalPlayerSaveGame
 
 ### UGameplayMachineSettings
 
-Settings of this computer (Game User Settings): window, resolution, quality and frame rate. It is the engine's own settings object, saved in GameUserSettings.ini and never sent to the cloud. Set it in Project Settings > General Settings > Game User Settings Class. Values of settings stored in "This Machine" are saved in the same file by the settings subsystem and don't need this class.
+Settings of this computer (Game User Settings): window, resolution, quality and frame rate. It is the engine's own settings object, saved in GameUserSettings.ini and never sent to the cloud. Set it in Project Settings > General Settings > Game User Settings Class. Values of settings stored in "This Machine" are saved in the same file by the settings subsystem and don't need this class. Shown in the editor as **Machine Settings**.
 
 ```cpp no-numbers
 #include "Storage/GameplayMachineSettings.h"   // module GameplayCommonSettings
@@ -1055,7 +1062,7 @@ class UGameplayMachineSettings : public UGameUserSettings
 
 ### UGameplayProfileIdProvider
 
-Says which account a local player is using, so each account has its own profile on the same computer. The default asks the online subsystem (Steam, EOS...). Subclass it when your game has its own accounts.
+Says which account a local player is using, so each account has its own profile on the same computer. The default asks the online subsystem (Steam, EOS...). Subclass it when your game has its own accounts. Shown in the editor as **Profile ID Provider**.
 
 ```cpp no-numbers
 #include "Storage/GameplayProfileIdProvider.h"   // module GameplayCommonSettings
@@ -1072,7 +1079,7 @@ class UGameplayProfileIdProvider : public UObject
 
 ### UGameplayAudioSettingsHandler
 
-Sends the volumes of the settings to the audio of your project: control buses, sound classes, MetaSounds, Wwise, FMOD... The plugin never routes audio. Subclass this in Blueprint or C++ (Apply Volume) and choose it in Project Settings > Gameplay Common Settings > Audio. The base class only handles the overall volume, with the main submix of the engine.
+Sends the volumes of the settings to the audio of your project: control buses, sound classes, MetaSounds, Wwise, FMOD... The plugin never routes audio. Subclass this in Blueprint or C++ (Apply Volume) and choose it in Project Settings > Gameplay Common Settings > Audio. The base class only handles the overall volume, with the main submix of the engine. Shown in the editor as **Audio Settings Handler**.
 
 ```cpp no-numbers
 #include "Audio/GameplayAudioSettingsHandler.h"   // module GameplayCommonSettings
@@ -1099,7 +1106,7 @@ class UGameplayAudioSettingsHandler : public UObject
 
 ### UGameplayPerformanceStatSource
 
-A performance stat measured by your project (enemies alive, memory in use, matchmaking time...). Subclass it in Blueprint or C++ (Sample Stat), create one object and give it to Register Stat Source of the Gameplay Performance Subsystem. Widgets and settings find it with the stat Custom and its name.
+A performance stat measured by your project (enemies alive, memory in use, matchmaking time...). Subclass it in Blueprint or C++ (Sample Stat), create one object and give it to Register Stat Source of the Gameplay Performance Subsystem. Widgets and settings find it with the stat Custom and its name. Shown in the editor as **Performance Stat Source**.
 
 ```cpp no-numbers
 #include "Performance/GameplayPerformanceStatSource.h"   // module GameplayCommonSettings
@@ -1130,7 +1137,7 @@ class UGameplayPerformanceStatSource : public UObject
 
 ### UGameplayServerStatsComponent
 
-Tells the players how fast the server runs (the Server Frame Rate stat). Add it to the game state in Blueprint, in C++ or with a Game Feature action (server only: the component replicates itself). The server measures, and sends a rounded number only when it changed, once per interval. Shown in the editor as **Gameplay Server Stats**.
+Tells the players how fast the server runs (the Server Frame Rate stat). Add it to the game state in Blueprint, in C++ or with a Game Feature action (server only: the component replicates itself). The server measures, and sends a rounded number only when it changed, once per interval. Shown in the editor as **Server Stats**.
 
 ```cpp no-numbers
 #include "Performance/GameplayServerStatsComponent.h"   // module GameplayCommonSettings
@@ -1151,7 +1158,7 @@ class UGameplayServerStatsComponent : public UActorComponent
 
 ### UGameplayInputModifier_SettingBasedScalar
 
-Scales each axis by a setting of the player. Add it to the mappings of the look actions so the sensitivity options work. Shown in the editor as **Setting Based Scalar (Gameplay Common Settings)**.
+Scales each axis by a setting of the player. Add it to the mappings of the look actions so the sensitivity options work. Shown in the editor as **Player Sensitivity**.
 
 ```cpp no-numbers
 #include "Input/GameplayInputModifiers.h"   // module GameplayCommonSettings
@@ -1170,7 +1177,7 @@ class UGameplayInputModifier_SettingBasedScalar : public UInputModifier
 
 ### UGameplayInputModifier_DeadZone
 
-Dead zone chosen by the player. Use it instead of the Dead Zone modifier of the engine in the mappings of the sticks. Shown in the editor as **Settings Driven Dead Zone (Gameplay Common Settings)**.
+Dead zone chosen by the player. Use it instead of the Dead Zone modifier of the engine in the mappings of the sticks. Shown in the editor as **Player Dead Zone**.
 
 ```cpp no-numbers
 #include "Input/GameplayInputModifiers.h"   // module GameplayCommonSettings
@@ -1190,7 +1197,7 @@ class UGameplayInputModifier_DeadZone : public UInputModifier
 
 ### UGameplayInputModifier_AimInversion
 
-Inverts the look axes when the player asks for it. Shown in the editor as **Settings Driven Aim Inversion (Gameplay Common Settings)**.
+Inverts the look axes when the player asks for it. Shown in the editor as **Player Aim Inversion**.
 
 ```cpp no-numbers
 #include "Input/GameplayInputModifiers.h"   // module GameplayCommonSettings
@@ -1206,7 +1213,7 @@ class UGameplayInputModifier_AimInversion : public UInputModifier
 
 ### UGameplayInputUserSettings
 
-Key bindings that know the device of each key. Enhanced Input counts the keys of an action without looking at the device, so an action with the keyboard in one mapping context and the gamepad in another ends up with a single key.
+Key bindings that know the device of each key. Enhanced Input counts the keys of an action without looking at the device, so an action with the keyboard in one mapping context and the gamepad in another ends up with a single key. Shown in the editor as **Gameplay Input User Settings**.
 
 ```cpp no-numbers
 #include "Input/GameplayInputUserSettings.h"   // module GameplayCommonSettings
@@ -1215,7 +1222,7 @@ class UGameplayInputUserSettings : public UEnhancedInputUserSettings
 
 ### UGameplayPlayerInput
 
-Player input that saves the key bindings of each split screen player in a file of its own.
+Player input that saves the key bindings of each split screen player in a file of its own. Shown in the editor as **Gameplay Player Input**.
 
 ```cpp no-numbers
 #include "Input/GameplayPlayerInput.h"   // module GameplayCommonSettings

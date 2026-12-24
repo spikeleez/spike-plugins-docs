@@ -6,14 +6,14 @@ section: reference
 order: 4
 badge: C++
 still: true
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 
 Properties, functions and events of every widget base in the GameplayCommonUI module. Names, types and defaults come from the 3.0 headers.
 
 ## UGameplayButtonBase
 
-Base class for buttons within the Gameplay Common UI system. Extends CommonButtonBase with integrated support for text labels and optional description text used for accessibility or tooltips.
+Base class for buttons within the Gameplay Common UI system. Extends CommonButtonBase with a text label, a description for tooltips, and the state of the button (hovered, focused, pressed...) as blends from 0 to 1. Every Material Image, Themed Text and Themed Image inside the button draws itself with that state, so the look and its animations live in materials and theme colors and need no Blueprint graph.
 
 ```cpp no-numbers
 #include "Widgets/GameplayButtonBase.h"   // module GameplayCommonUI
@@ -26,11 +26,17 @@ class UGameplayButtonBase : public UCommonButtonBase
 |---|---|---|---|
 | `ButtonText` | `FText` |  | The primary localized label text for this button |
 | `ButtonTooltipText` | `FText` |  | Secondary descriptive text, often broadcast to subsystems for tooltip display |
+| `ButtonLook` | `FGameplayButtonLook` |  | Look of the button. A child Blueprint makes a variant (primary, danger) by changing only this. |
+| `ButtonIcon` | `FSlateBrush` | `FSlateNoResource()` | Icon shown in Image_Icon; without an image it is hidden. |
+| `ContentMotion` | `FGameplayStateMotion` |  | Where Panel_Content moves in each state (a key that sinks takes its text with it). |
+| `PreviewState` | `FGameplayVisualState` |  | State shown in the designer, to see how the button looks hovered, pressed... The game never uses it. |
 | `HoveredAnimationState` | `FGameplayButtonAnimationState` |  | Hover animation (0 = idle, 1 = hovered). |
+| `FocusedAnimationState` | `FGameplayButtonAnimationState` |  | Focus animation (0 = idle, 1 = the keyboard or a gamepad is on the button). A click with the mouse doesn't start it. |
 | `PressedAnimationState` | `FGameplayButtonAnimationState` |  | Press animation (0 = released, 1 = pressed). |
 | `DisabledAnimationState` | `FGameplayButtonAnimationState` |  | Disabled animation (0 = enabled, 1 = disabled). |
 | `ClickedAnimationState` | `FGameplayButtonAnimationState` |  | One-shot click pulse (0->1->0). Configured with bAutoReverse in the constructor. |
 | `SelectedAnimationState` | `FGameplayButtonAnimationState` |  | Selection toggle: holds at the peak while selected, reverts on deselect. |
+| `DeniedAnimationState` | `FGameplayButtonAnimationState` |  | "Not allowed" pulse (0->1->0), started by Play Denied. |
 
 **Bind names**
 
@@ -38,6 +44,9 @@ class UGameplayButtonBase : public UCommonButtonBase
 |---|---|---|
 | `Text_Button` | `UCommonTextBlock` | no |
 | `ProgressBar_Hold` | `UProgressBar` | no |
+| `Image_Field` | `UGameplayMaterialImage` | no |
+| `Image_Icon` | `UImage` | no |
+| `Panel_Content` | `UWidget` | no |
 
 **Blueprint functions**
 
@@ -50,7 +59,15 @@ class UGameplayButtonBase : public UCommonButtonBase
 | **Get Hold Progress** |  | `float` | Returns the hold progress (0..1) of a button that requires holding. |
 | **Set Displayed Input Action** | `UInputAction* InInputAction` |  | Shows an Enhanced Input action's key in the Input Action Widget (its icon for the current keyboard or gamepad) without binding it: whoever owns the button answers the action (a notification's action keys). The button's own Triggering Input Action, when set, wins. Null hides it. |
 | **Get Displayed Input Action** |  | `UInputAction*` | The action shown by Set Displayed Input Action, if any. |
+| **Set Button Look** | `const FGameplayButtonLook& NewLook` |  | Changes the look of the button. |
+| **Get Button Look** |  | `const FGameplayButtonLook&` | Returns the look of the button. |
+| **Set Button Icon** | `const FSlateBrush& NewIcon` |  | Changes the icon; a brush without an image hides it. |
+| **Get Visual State** |  | `FGameplayVisualState` | Returns what the player is doing with the button, as blends from 0 to 1. |
+| **Set Highlighted** | `float NewHighlighted` |  | Tells that the row or panel around the button is the focused one (0 to 1). Buttons inside a setting row or another button get it by themselves. |
+| **Play Denied** |  |  | Plays the "not allowed" feedback once (the player tried something the button can't do now). |
+| **Send Material Scalar** | `FName ParameterName, float Value` |  | Sends a number to the materials of the Material Images inside the button. |
 | **Get Hovered State** |  | `const FGameplayButtonAnimationState&` | Returns the hovered animation state. |
+| **Get Focused State** |  | `const FGameplayButtonAnimationState&` | Returns the focused animation state (keyboard or gamepad, not the mouse). |
 | **Get Pressed State** |  | `const FGameplayButtonAnimationState&` | Returns the pressed animation state. |
 | **Get Disabled State** |  | `const FGameplayButtonAnimationState&` | Returns the disabled animation state. |
 | **Get Clicked State** |  | `const FGameplayButtonAnimationState&` | Returns the click pulse animation state. |
@@ -63,6 +80,502 @@ class UGameplayButtonBase : public UCommonButtonBase
 | **On Button Text Changed** | `const FText& InText` |  | Called when the text of the button changes; a button without Text_Button shows it here. |
 | **On Button Style Changed** |  |  | Called when the button style changed (refresh colors or materials here). |
 | **On Animation State Updated** | `float HoveredAlpha, float PressedAlpha, float DisabledAlpha, float ClickedAlpha, float SelectedAlpha` |  | Fired each frame a state is animating, with the eased 0..1 alpha of every state. Drive colors, render opacity, transforms or material params from these in Blueprint. |
+
+## UGameplayControlBase
+
+Base of the controls that aren't a button (slider, text field, setting row): it knows when it is hovered, focused, pressed or disabled, and every Material Image, Themed Text and Themed Image inside it draws itself with that state.
+
+```cpp no-numbers
+#include "Widgets/GameplayControlBase.h"   // module GameplayCommonUI
+class UGameplayControlBase : public UCommonUserWidget
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `ContentMotion` | `FGameplayStateMotion` |  | Where Panel_Content moves in each state. |
+| `VisualState` | `FGameplayVisualStateDriver` |  | Animations of the state. |
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Panel_Content` | `UWidget` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Visual State** |  | `FGameplayVisualState` | Returns what the player is doing with the control, as blends from 0 to 1. |
+| **Play Denied** |  |  | Plays the "not allowed" feedback once (the player tried something the control can't do now). |
+| **Send Material Scalar** | `FName ParameterName, float Value` |  | Sends a number to the materials of the Material Images inside the control. |
+
+## UGameplayToggleButton
+
+Button that is on or off: a switch, a checkbox, a mute button. The look is up to its widgets: while it is on, the state Selected goes to 1 in the materials and in the state colors. Shown in the editor as **Gameplay Toggle Button**.
+
+```cpp no-numbers
+#include "Widgets/GameplayToggleButton.h"   // module GameplayCommonUI
+class UGameplayToggleButton : public UGameplayButtonBase
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `bIsOn` | `bool` | `false` | The toggle starts on. |
+| `OnText` | `FText` |  | Text of Text_State while it is on. |
+| `OffText` | `FText` |  | Text of Text_State while it is off. |
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Text_State` | `UCommonTextBlock` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Is On** | `bool bNewIsOn, bool bAnimate` |  | Turns the toggle on or off, without firing On Value Changed. |
+| **Is On** |  | `bool` | Returns true when the toggle is on. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Toggle Changed** | `bool bNewIsOn` |  | Called when the toggle changes, by the player or from code. |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnValueChanged` | `bool bIsOn` | Fired when the player changes the toggle. |
+
+## UGameplayOptionGroup
+
+Options with one of them chosen: a segmented control, radio buttons, cards, or the menu of a dropdown. It creates one button for each option in Panel_Options (any panel: a row, a column, a grid, a list that scrolls). Put a Selection Highlight behind the panel to have one mark that slides to the chosen option. Shown in the editor as **Gameplay Option Group**.
+
+```cpp no-numbers
+#include "Widgets/GameplayOptionGroup.h"   // module GameplayCommonUI
+class UGameplayOptionGroup : public UGameplayControlBase
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Options` | `TArray<FGameplayWidgetOption>` |  | Options to choose from. |
+| `OptionButtonClass` | `TSubclassOf<UGameplayOptionButton>` |  | Button created for every option. |
+| `OptionPadding` | `FMargin` |  | Space around every option. |
+| `bFillSpace` | `bool` | `false` | Options in a row or a column share the space equally. |
+| `SelectedIndex` | `int32` | `0` | Position of the chosen option (-1 for none). |
+| `bSelectOnFocus` | `bool` | `false` | An option is chosen as soon as the keyboard or a gamepad reaches it. |
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Panel_Options` | `UPanelWidget` | yes |
+| `Button_Previous` | `UCommonButtonBase` | no |
+| `Button_Next` | `UCommonButtonBase` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Options** | `const TArray<FGameplayWidgetOption>& NewOptions` |  | Replaces the options. The chosen one stays when its position still exists. |
+| **Get Options** |  | `const TArray<FGameplayWidgetOption>&` | Returns the options. |
+| **Get Option Button** | `int32 OptionIndex` | `UGameplayOptionButton*` | Returns the button of an option (null when there is none). |
+| **Set Selected Index** | `int32 NewSelectedIndex` |  | Chooses an option without firing On Option Selected; -1 chooses none. |
+| **Get Selected Index** |  | `int32` | Returns the position of the chosen option (-1 when there is none). |
+| **Select Option** | `int32 OptionIndex` |  | Chooses an option as if the player did it: fires On Option Selected. |
+| **Select Next Option** | `int32 Direction, bool bWrap` |  | Chooses the next (1) or previous (-1) option that is enabled. |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnOptionSelected` | `int32 OptionIndex, const FGameplayWidgetOption& Option` | Fired when the player chooses an option, also when it is the one already chosen (a dropdown closes). |
+
+## UGameplayOptionButton
+
+Button of one option. The chosen option of its group has the state Selected. Shown in the editor as **Gameplay Option Button**.
+
+```cpp no-numbers
+#include "Widgets/GameplayOptionButton.h"   // module GameplayCommonUI
+class UGameplayOptionButton : public UGameplayButtonBase
+```
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Text_Description` | `UCommonTextBlock` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Get Option** |  | `const FGameplayWidgetOption&` | Returns the option the button shows. |
+| **Get Option Index** |  | `int32` | Returns the position of the option in its group. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Option Assigned** | `const FGameplayWidgetOption& NewOption, int32 NewOptionIndex` |  | Called when the button receives its option. |
+
+## UGameplayDropdown
+
+Button that opens a list of options and shows the chosen one. The list is an Option Group of your own (Menu Class). It opens over everything, takes the focus, and closes with the back key, with a click outside or when an option is chosen. While it is open the button has the state Selected. Shown in the editor as **Gameplay Dropdown**.
+
+```cpp no-numbers
+#include "Widgets/GameplayDropdown.h"   // module GameplayCommonUI
+class UGameplayDropdown : public UGameplayButtonBase
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Options` | `TArray<FGameplayWidgetOption>` |  | Options to choose from. |
+| `SelectedIndex` | `int32` | `0` | Position of the chosen option (-1 for none). |
+| `PlaceholderText` | `FText` |  | Text shown while no option is chosen. |
+| `MenuClass` | `TSubclassOf<UGameplayOptionGroup>` |  | List that shows the options. |
+| `bMatchButtonWidth` | `bool` | `true` | The list is at least as wide as the button. |
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Text_Value` | `UCommonTextBlock` | no |
+| `MenuAnchor_Options` | `UMenuAnchor` | yes |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Options** | `const TArray<FGameplayWidgetOption>& NewOptions, int32 NewSelectedIndex` |  | Replaces the options. |
+| **Get Options** |  | `const TArray<FGameplayWidgetOption>&` | Returns the options. |
+| **Set Selected Index** | `int32 NewSelectedIndex` |  | Chooses an option without firing On Option Selected; -1 shows the placeholder. |
+| **Get Selected Index** |  | `int32` | Returns the position of the chosen option (-1 when there is none). |
+| **Open Menu** |  |  | Opens the list and gives it the focus. |
+| **Close Menu** |  |  | Closes the list and takes the focus back. |
+| **Toggle Menu** |  |  | Does what a click on the button does: opens the list, or closes it. |
+| **Is Menu Open** |  | `bool` | Returns true while the list is open. |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnOptionSelected` | `int32 OptionIndex, const FGameplayWidgetOption& Option` | Fired when the player chooses another option. |
+| `OnMenuOpenChanged` | `bool bIsOpen` | Fired when the list opens or closes. |
+
+## UGameplaySlider
+
+Number between a minimum and a maximum: a slider, or a stepper with two buttons when there is no Slider_Value. The materials of its Material Images get Value and DefaultValue (0 to 1), so the track, the fill and the handle can be one material. The Analog Slider inside only reads the input and can be invisible. Shown in the editor as **Gameplay Slider**.
+
+```cpp no-numbers
+#include "Widgets/GameplaySlider.h"   // module GameplayCommonUI
+class UGameplaySlider : public UGameplayControlBase
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Value` | `float` | `50.0f` | Value at the start. |
+| `MinValue` | `float` | `0.0f` | Lowest value. |
+| `MaxValue` | `float` | `100.0f` | Highest value. |
+| `Step` | `float` | `1.0f` | The value moves in steps of this size; 0 allows any value (keys and buttons then move 5%). |
+| `DefaultValue` | `float` | `50.0f` | Value marked on the slider, usually the default one. |
+| `NumDecimals` | `int32` | `0` | Digits after the decimal point in Text_Value. |
+| `Unit` | `FText` |  | Text after the number in Text_Value ("%", " ms"). |
+| `FollowSpeed` | `float` | `0.0f` | Speed the drawing follows the value with, per second; 0 follows it at once. |
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Slider_Value` | `UAnalogSlider` | no |
+| `Text_Value` | `UCommonTextBlock` | no |
+| `Button_Decrease` | `UCommonButtonBase` | no |
+| `Button_Increase` | `UCommonButtonBase` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Value** | `float NewValue` |  | Changes the value without firing On Value Changed. |
+| **Get Value** |  | `float` | Returns the value. |
+| **Get Normalized Value** |  | `float` | Returns the value from 0 (minimum) to 1 (maximum). |
+| **Set Range** | `float NewMinValue, float NewMaxValue, float NewStep` |  | Changes the limits and the step. |
+| **Step Value** | `int32 Steps` |  | Moves the value some steps up or down, as if the player did it. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **Format Value** | `float ShownValue` | `FText` | Writes the value for Text_Value. |
+| **On Value Shown** | `float ShownValue, float NormalizedValue` |  | Called when the value changes, by the player or from code. |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnValueChanged` | `float Value` | Fired while the player changes the value. |
+| `OnValueCommitted` | `float Value` | Fired once when the player lets go of the slider, or after a step with a button: save the value here. |
+
+## UGameplayTextField
+
+Field to write in: hint, limit of characters with a counter, password, error message, and buttons to clear the text or to show the password. The state Focused stays on while the player writes, also after a click, and the text can change its color. Shown in the editor as **Gameplay Text Field**.
+
+```cpp no-numbers
+#include "Widgets/GameplayTextField.h"   // module GameplayCommonUI
+class UGameplayTextField : public UGameplayControlBase
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `HelpText` | `FText` |  | Text that helps to fill the field ("3 to 20 characters."). An error takes its place. |
+| `HintText` | `FText` |  | Text shown while the field is empty. |
+| `MaxLength` | `int32` | `0` | Most characters the field accepts; 0 has no limit. |
+| `bIsPassword` | `bool` | `false` | Hides the characters. |
+| `TextColorToken` | `FGameplayTag` |  | Color of the text. |
+| `TextStateColors` | `FGameplayStateColorTokens` |  | Colors of the text while the field is hovered, focused... |
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `EditableText_Input` | `UEditableText` | yes |
+| `Text_Error` | `UCommonTextBlock` | no |
+| `Text_Placeholder` | `UCommonTextBlock` | no |
+| `Text_Help` | `UCommonTextBlock` | no |
+| `Text_Counter` | `UCommonTextBlock` | no |
+| `Button_Clear` | `UCommonButtonBase` | no |
+| `Button_ShowPassword` | `UCommonButtonBase` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Text** | `const FText& NewText` |  | Changes the text without firing On Text Changed. |
+| **Get Text** |  | `FText` | Returns the text. |
+| **Set Hint Text** | `const FText& NewHintText` |  | Changes the text shown while the field is empty. |
+| **Set Is Password** | `bool bNewIsPassword` |  | Hides the characters, or shows them again. |
+| **Set Max Length** | `int32 NewMaxLength` |  | Changes the most characters the field accepts; 0 has no limit. |
+| **Set Help Text** | `const FText& NewHelpText` |  | Changes the text that helps to fill the field. |
+| **Set Error Text** | `const FText& NewErrorText` |  | Shows an error under the field and plays the "not allowed" feedback; an empty text removes it. |
+| **Has Error** |  | `bool` | Returns true while the field shows an error. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **Validate Text** | `const FText& Text, FText& OutError` | `bool` | Checks the text while the player writes. Return false and fill Out Error to show an error. |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnTextChanged` | `const FText& Text` | Fired while the player writes. |
+| `OnTextCommitted` | `const FText& Text, ETextCommit::Type CommitMethod` | Fired when the player confirms the text (On Enter) or leaves the field. |
+
+## UGameplayActionButton
+
+Button for actions that need care: it asks for more than one press, or rests for a while after it is used. For an action that has to be held, use Requires Hold (any button has it). The materials of its Material Images get PressProgress (part of the presses done, that drains) and Cooldown (1 to 0). Bind On Action Confirmed instead of On Clicked. Shown in the editor as **Gameplay Action Button**.
+
+```cpp no-numbers
+#include "Widgets/GameplayActionButton.h"   // module GameplayCommonUI
+class UGameplayActionButton : public UGameplayButtonBase
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `RequiredPresses` | `int32` | `2` | Presses the action needs. |
+| `NextPressTime` | `float` | `2.0f` | Seconds the player has for the next press. |
+| `NextPressText` | `FText` |  | Text of the button while it waits for the next press ("Press again"). Empty keeps the text. |
+| `ConfirmedText` | `FText` |  | Text of the button for a moment after the action ("Deleted"). Empty keeps the text. |
+| `ConfirmedTextTime` | `float` | `1.0f` | Seconds the confirmed text stays. |
+| `CooldownTime` | `float` | `0.0f` | Seconds the button rests after the action; 0 can be used again at once. |
+| `CooldownFormat` | `FText` | `INVTEXT("{0}")` | How the seconds left are written; &#123;0&#125; is the number. |
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Text_Cooldown` | `UCommonTextBlock` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Start Cooldown** | `float Seconds` |  | Makes the button rest for some seconds. It starts by itself after the action when Cooldown Time is not 0. |
+| **Get Cooldown Time Left** |  | `float` | Returns the seconds of rest left. |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnActionConfirmed` |  | Fired when the player pressed the button as many times as it asks for. |
+
+## UGameplayCardButton
+
+Button with a picture, a title and a line under it: a mode, a map, an item, a page of the settings. The picture is loaded when the card is shown. Shown in the editor as **Gameplay Card Button**.
+
+```cpp no-numbers
+#include "Widgets/GameplayCardButton.h"   // module GameplayCommonUI
+class UGameplayCardButton : public UGameplayButtonBase
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Picture` | `TSoftObjectPtr<UTexture2D>` |  | Picture of the card. |
+| `Subtitle` | `FText` |  | Line under the title. |
+| `Count` | `int32` | `0` | Number in the corner; 0 hides it. |
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Image_Picture` | `UImage` | no |
+| `Text_Subtitle` | `UCommonTextBlock` | no |
+| `Text_Count` | `UGameplayNumberText` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Card** | `const FText& Title, const FText& NewSubtitle, TSoftObjectPtr<UTexture2D> NewPicture` |  | Fills the whole card. The title is the text of the button. |
+| **Set Picture** | `TSoftObjectPtr<UTexture2D> NewPicture` |  | Changes the picture; an empty one hides it. |
+| **Set Subtitle** | `const FText& NewSubtitle` |  | Changes the line under the title. |
+| **Set Count** | `int32 NewCount` |  | Changes the number in the corner; 0 hides it. |
+
+## UGameplayNumberText
+
+Text with a number that counts up or down to its new value: money, points, unread messages. Shown in the editor as **Number Text**.
+
+```cpp no-numbers
+#include "Widgets/GameplayNumberText.h"   // module GameplayCommonUI
+class UGameplayNumberText : public UGameplayThemedTextBlock
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Number` | `double` | `0.0` | Number at the start. |
+| `CountDuration` | `float` | `0.4f` | Seconds it takes to count to a new number; 0 changes it at once. |
+| `NumDecimals` | `int32` | `0` | Digits after the decimal point. |
+| `bUseGrouping` | `bool` | `true` | Separates the thousands, in the way of the player's language. |
+| `bAlwaysShowSign` | `bool` | `false` | Writes the sign of positive numbers too (+20). |
+| `HighestShownNumber` | `double` | `0.0` | Numbers over this one are written as "99+"; 0 has no limit. |
+| `bHideZero` | `bool` | `false` | Hides the text while the number is 0 (a counter of messages). |
+| `Prefix` | `FText` |  | Text before the number. |
+| `Suffix` | `FText` |  | Text after the number. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Number** | `double NewNumber, bool bAnimate` |  | Changes the number. |
+| **Get Number** |  | `double` | Returns the number (the last one set, also while it still counts). |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **Format Number** | `double InShownNumber` | `FText` | Writes the number. |
+
+## UGameplayInputIcon
+
+Icon of a key, of several keys together (WASD, the four arrows) or of an Enhanced Input action, for the device the player uses now. The icons come from the Controller Data of the theme or of the project; several keys use its Input Brush Key Sets. Shown in the editor as **Input Icon**.
+
+```cpp no-numbers
+#include "Widgets/GameplayInputIcon.h"   // module GameplayCommonUI
+class UGameplayInputIcon : public UImage
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `InputAction` | `UInputAction*` |  | Action whose keys are shown. Empty uses the lists of keys. |
+| `KeyboardKeys` | `TArray<FKey>` |  | Keys shown with a keyboard and a mouse. Several keys show the icon they have together. |
+| `GamepadKeys` | `TArray<FKey>` |  | Keys shown with a gamepad. |
+| `IconHeight` | `float` | `40.0f` | Height of the icon; the width follows the drawing (a space bar is wide). 0 uses the size of the brush. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Input Action** | `UInputAction* NewInputAction` |  | Shows the keys of an action. An action moved with WASD shows the icon of the four keys, if there is one. |
+| **Set Keys** | `const TArray<FKey>& NewKeyboardKeys, const TArray<FKey>& NewGamepadKeys` |  | Shows these keys. |
+| **Set Key** | `FKey NewKey` |  | Shows one key, whatever device is in use: the row of a gamepad key shows it to a player on the keyboard too. |
+| **Has Icon** |  | `bool` | Returns true when the keys have an icon. Without one the widget is collapsed. |
+| **Refresh Icon** |  |  | Finds the icon again. It already happens when the device, the theme or the keys of the player change. |
+
+## UGameplayMaterialImage
+
+Image whose material draws the state of the button or row it is in. Use any user interface material with parameters named after the states: Hovered, Focused, Pressed, Selected, Disabled, Clicked, Hold, Highlighted and Denied (scalars from 0 to 1). It also gets WidgetSize (its size in units, so corners and lines keep their size on a widget of any size), MotionScale (0 when the player reduces motion, otherwise 1) and the colors of the theme. Parameters the material doesn't have are ignored. Shown in the editor as **Material Image**.
+
+```cpp no-numbers
+#include "Widgets/GameplayMaterialImage.h"   // module GameplayCommonUI
+class UGameplayMaterialImage : public UImage
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `ColorParameters` | `TMap<FName, FGameplayTag>` |  | Colors of the theme by the name of the material parameter that takes them. |
+| `MetricParameters` | `TMap<FName, FGameplayTag>` |  | Numbers of the theme (thickness of a line, radius of a corner) by the name of the material parameter that takes them. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Material Scalar** | `FName ParameterName, float Value` |  | Changes a number of the material. |
+| **Set Material Vector** | `FName ParameterName, FLinearColor Value` |  | Changes a color or vector of the material. |
+| **Set Color Parameters** | `const TMap<FName, FGameplayTag>& NewColorParameters` |  | Changes which colors of the theme go to which parameters of the material. |
+| **Set Metric Parameters** | `const TMap<FName, FGameplayTag>& NewMetricParameters` |  | Changes which numbers of the theme go to which parameters of the material. |
+| **Get Visual State** |  | `const FGameplayVisualState&` | Returns the last state the image received. |
+
+## UGameplaySelectionHighlight
+
+One highlight for a whole menu, list or tab bar: it slides from the old item to the new one instead of appearing under it. Put it in an Overlay, in the slot before the items, filling the space around them. It follows the buttons and setting rows inside the same Overlay, also in lists that scroll. The brush can be a color, an image or a material; a material also gets Travel (0 to 1 while it moves), WidgetSize, and the state of the item it is on (it can sink when the item is pressed). Shown in the editor as **Selection Highlight**.
+
+```cpp no-numbers
+#include "Widgets/GameplaySelectionHighlight.h"   // module GameplayCommonUI
+class UGameplaySelectionHighlight : public UGameplayMaterialImage
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `FollowedReasons` | `int32` | `static_cast<int32>(EGameplayHighlightReason::Focus)` | What makes the highlight move to an item. |
+| `TravelTime` | `float` | `0.11f` | Seconds it takes to reach an item. |
+| `TravelExponent` | `float` | `3.0f` | How much of the way is done in the first moments: 1 moves at a constant speed, higher values start faster and stop softer. |
+| `Stretch` | `float` | `0.0f` | How much the highlight gets longer in the direction it moves, as a part of the distance (0 keeps its size). |
+| `Outset` | `FMargin` |  | Space the highlight takes beyond the item on each side; negative values make it smaller. |
+| `FadeTime` | `float` | `0.08f` | Seconds it takes to appear and to disappear. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Highlighted Widget** | `UWidget* NewWidget` |  | Keeps the highlight on a widget, whatever is focused; null makes it follow the items again. |
+| **Get Highlighted Widget** |  | `UWidget*` | Returns the widget the highlight is on. |
 
 ## UGameplayTabButtonBase
 
@@ -230,6 +743,15 @@ Standard UI widget for modal confirmation and error dialogs. Works in tandem wit
 class UGameplayConfirmationDialog : public UGameplayActivatableWidget
 ```
 
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `ButtonLooks` | `TMap<EGameplayConfirmationResult, FGameplayButtonLook>` |  | Look of the button of each answer (the main answer stands out). An answer that isn't here has the look of its button class. |
+| `DestructiveButtonLook` | `FGameplayButtonLook` |  | Look of the actions marked as destructive. |
+| `DestructiveButtonClass` | `TSubclassOf<UCommonButtonBase>` |  | Button of the actions marked as destructive, such as one that has to be held. Empty uses the button of the other answers with Destructive Button Look. |
+| `bFocusFirstAnswer` | `bool` | `false` | The focus starts on the first answer instead of the last one. A destructive answer never gets it by itself. |
+
 **Bind names**
 
 | Name in the designer | Type | Required |
@@ -257,7 +779,7 @@ class UGameplayConfirmationDialog : public UGameplayActivatableWidget
 
 ## UGameplayConfirmationDescriptor
 
-Data structure defining the content and layout of a confirmation dialog. Includes the title, descriptive message, and an array of actions (buttons) to be displayed.
+Data structure defining the content and layout of a confirmation dialog. Includes the title, descriptive message, and an array of actions (buttons) to be displayed. Shown in the editor as **Dialog Descriptor**.
 
 ```cpp no-numbers
 #include "Widgets/GameplayConfirmationDialog.h"   // module GameplayCommonUI
@@ -273,7 +795,7 @@ class UGameplayConfirmationDescriptor : public UObject
 | `DialogButtons` | `TArray<FGameplayConfirmationDialogAction>` |  | List of buttons/actions to present to the player |
 | `DialogIcon` | `TSoftObjectPtr<UObject>` |  | Optional icon shown by the dialog (texture or material). |
 | `BackResult` | `EGameplayConfirmationResult` | `EGameplayConfirmationResult::Unknown` | Result reported by the back action; Unknown picks Cancelled, then Declined, then the only button. |
-| `DefaultFocusResult` | `EGameplayConfirmationResult` | `EGameplayConfirmationResult::Unknown` | Button focused first for gamepads; Unknown focuses the last button (the safe choice in Yes/No dialogs). |
+| `DefaultFocusResult` | `EGameplayConfirmationResult` | `EGameplayConfirmationResult::Unknown` | Button focused first; Unknown lets the dialog choose: the last button that isn't destructive (the safe choice in Yes/No dialogs), or the first one with Focus First Answer. |
 | `TimeoutSeconds` | `float` | `0.0f` | Seconds before the dialog resolves on its own with TimeoutResult (0 = never), e.g. "Keep these settings?". |
 | `TimeoutResult` | `EGameplayConfirmationResult` | `EGameplayConfirmationResult::Cancelled` | Result reported when the timeout elapses. |
 | `BodyWidgetClass` | `TSubclassOf<UUserWidget>` |  | Optional widget inserted into the dialog's Panel_Body (previews, lists, extra info). |
@@ -297,7 +819,8 @@ class UGameplayTextInputDialog : public UGameplayConfirmationDialog
 
 | Name in the designer | Type | Required |
 |---|---|---|
-| `EditableText_Input` | `UEditableTextBox` | yes |
+| `TextField_Input` | `UGameplayTextField` | no |
+| `EditableText_Input` | `UEditableTextBox` | no |
 | `Text_ValidationError` | `UCommonTextBlock` | no |
 
 **Blueprint functions**
@@ -316,7 +839,7 @@ class UGameplayTextInputDialog : public UGameplayConfirmationDialog
 
 ## UGameplayTextInputDescriptor
 
-Descriptor of a text input dialog (rename, enter a code, type a name...).
+Descriptor of a text input dialog (rename, enter a code, type a name...). Shown in the editor as **Text Input Descriptor**.
 
 ```cpp no-numbers
 #include "Widgets/GameplayTextInputDialog.h"   // module GameplayCommonUI
@@ -356,6 +879,7 @@ class UGameplayNotificationHost : public UCommonUserWidget
 | `NotificationWidgetClass` | `TSubclassOf<UGameplayNotificationWidget>` |  | Widget used for notifications without a WidgetClassOverride. |
 | `MaxVisible` | `int32` | `3` | Maximum notifications on screen at once; the rest wait in the queue. |
 | `bNewestFirst` | `bool` | `true` | Adds new notifications at the start of the panel (top of a vertical box) instead of the end. |
+| `QueueFormat` | `FText` |  | Text of Text_QueueCount. &#123;Count&#125; is how many notifications wait. |
 | `Channels` | `FGameplayTagContainer` |  | Channels displayed by this host (empty = GameplayCommonUI.Notification.Channel.Default). |
 | `PauseWhileLayersActive` | `FGameplayTagContainer` |  | Pauses the host while any of these layers displays a widget (e.g. Menu, Modal). |
 | `bPauseWhenOwningLayerSuppressed` | `bool` | `true` | Pauses the host while the layer containing it is suppressed with Pause Notifications. |
@@ -366,12 +890,15 @@ class UGameplayNotificationHost : public UCommonUserWidget
 | Name in the designer | Type | Required |
 |---|---|---|
 | `Panel_Notifications` | `UPanelWidget` | yes |
+| `Text_QueueCount` | `UCommonTextBlock` | no |
+| `Panel_Queue` | `UWidget` | no |
 
 **Blueprint functions**
 
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
 | **Get Num Notification Widgets** |  | `int32` | Returns how many notification widgets are on the host (including ones animating out). |
+| **Get Num Waiting Notifications** |  | `int32` | Returns how many notifications wait for a place on the screen. |
 | **Is Notification Paused** |  | `bool` | Returns true while the host is paused (layers active/suppressed); paused hosts show nothing new and freeze timers. |
 | **Refresh Pause State** |  |  | Re-evaluates the pause state from the layers of the primary layout. |
 
@@ -380,6 +907,7 @@ class UGameplayNotificationHost : public UCommonUserWidget
 | Event | Inputs | Returns | Description |
 |---|---|---|---|
 | **On Notification Added** | `UGameplayNotificationWidget* Widget` |  | Called after a notification widget was added to the panel. |
+| **On Waiting Notifications Changed** | `int32 NumWaiting` |  | Called when the number of notifications that wait changes. |
 | **On Paused Changed** | `bool bPaused` |  | Called when the host pauses or resumes. |
 
 ## UGameplayNotificationWidget
@@ -434,7 +962,7 @@ class UGameplayNotificationWidget : public UCommonUserWidget
 
 ## UGameplayAnimatedProgressBar
 
-Progress bar that eases to new values, with an optional delayed "ghost" bar showing recent changes (health, XP, loading) and optional segment dividers. Requires a ProgressBar named ProgressBar_Fill.
+Progress bar that eases to new values, with an optional delayed "ghost" bar showing recent changes (health, XP, loading) and optional segment dividers. It can be drawn by Progress Bars (ProgressBar_Fill, ProgressBar_Ghost) or by a Material Image, whose material gets Value (what is drawn now), Target (the new value), Ghost (all from 0 to 1) and NumSegments: a bar, a ring or any other shape.
 
 ```cpp no-numbers
 #include "Widgets/GameplayAnimatedProgressBar.h"   // module GameplayCommonUI
@@ -457,7 +985,7 @@ class UGameplayAnimatedProgressBar : public UCommonUserWidget
 
 | Name in the designer | Type | Required |
 |---|---|---|
-| `ProgressBar_Fill` | `UProgressBar` | yes |
+| `ProgressBar_Fill` | `UProgressBar` | no |
 | `ProgressBar_Ghost` | `UProgressBar` | no |
 | `HBox_Segments` | `UHorizontalBox` | no |
 | `Text_Value` | `UCommonTextBlock` | no |
@@ -546,6 +1074,7 @@ class UGameplayRadialMenu : public UCommonUserWidget
 | `StickDeadZone` | `float` | `0.35f` | Stick deflection (0..1) below which nothing is highlighted. |
 | `MouseDeadZone` | `float` | `40.0f` | Mouse distance from the center (slate units) below which nothing is highlighted. |
 | `bKeepHighlightInDeadZone` | `bool` | `true` | Keeps the last highlighted item when the stick returns to the center (hold-to-open wheels select on release). |
+| `PointerTime` | `float` | `0.0f` | Seconds the pointer takes to reach another item, by the shortest way around. |
 
 **Bind names**
 
@@ -574,11 +1103,11 @@ class UGameplayRadialMenu : public UCommonUserWidget
 
 ## UGameplayRadialMenuItemWidget
 
-Widget drawing one radial menu item; every designer widget is optional.
+Widget drawing one radial menu item; every designer widget is optional. While the item is highlighted its state Focused goes to 1.
 
 ```cpp no-numbers
 #include "Widgets/GameplayRadialMenuItemWidget.h"   // module GameplayCommonUI
-class UGameplayRadialMenuItemWidget : public UCommonUserWidget
+class UGameplayRadialMenuItemWidget : public UGameplayControlBase
 ```
 
 **Bind names**
@@ -644,12 +1173,18 @@ class UGameplayCountdownText : public UCommonTextBlock
 
 ## UGameplayRotator
 
-Extension of CommonRotator with support for custom navigation logic. Allows users to cycle through a list of options (typically text-based settings) using left/right inputs. Provides a simplified way to select options by their display text.
+Extension of CommonRotator with support for custom navigation logic. Allows users to cycle through a list of options (typically text-based settings) using left/right inputs. Provides a simplified way to select options by their display text. The materials of its Material Images get OptionIndex and NumOptions (to draw one mark for each option), and everything inside draws itself with the state of the rotator or of the row it is in.
 
 ```cpp no-numbers
 #include "Widgets/GameplayRotator.h"   // module GameplayCommonUI
 class UGameplayRotator : public UCommonRotator
 ```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `VisualState` | `FGameplayVisualStateDriver` |  | Animations of the state. |
 
 **Blueprint functions**
 
@@ -955,7 +1490,7 @@ class UGameplayThemedBorder : public UBorder
 
 ## UGameplayThemedImage
 
-Image whose brush and tint come from the active UI theme (empty tokens keep the designer values). Shown in the editor as **Themed Image**.
+Image whose brush and tint come from the active UI theme (empty tokens keep the designer values), with a tint for each state of the button or row it is in. Shown in the editor as **Themed Image**.
 
 ```cpp no-numbers
 #include "Widgets/GameplayThemedImage.h"   // module GameplayCommonUI
@@ -968,6 +1503,8 @@ class UGameplayThemedImage : public UImage
 |---|---|---|---|
 | `BrushToken` | `FGameplayTag` |  | Brush token applied to the image. |
 | `ColorToken` | `FGameplayTag` |  | Color token tinting the image. |
+| `StateColors` | `FGameplayStateColorTokens` |  | Tints of the image while the button or row it is in is hovered, focused, pressed... |
+| `CoveredColor` | `FGameplayCoveredColor` |  | Second color, for the part that a Selection Highlight or a growing fill covers. |
 
 **Blueprint functions**
 
@@ -976,10 +1513,13 @@ class UGameplayThemedImage : public UImage
 | **Set Brush Token** | `FGameplayTag NewToken` |  | Sets the brush token and re-applies the theme. |
 | **Set Color Token** | `FGameplayTag NewToken` |  | Sets the color token and re-applies the theme. |
 | **Apply Theme** |  |  | Applies the tokens of the current theme. |
+| **Set State Colors** | `const FGameplayStateColorTokens& NewStateColors` |  | Changes the colors of the states. |
+| **Set Covered Color** | `const FGameplayCoveredColor& NewCoveredColor` |  | Changes the second color and what covers the widget with it. |
+| **Set Cover Amount** | `float NewCoverAmount` |  | Changes how much of the button or control is covered, from 0 to 1 (Covered Color with a parameter). |
 
 ## UGameplayThemedTextBlock
 
-Common text block whose text style and color come from the active UI theme (empty tokens keep the designer values). Shown in the editor as **Themed Text**.
+Common text block whose text style and color come from the active UI theme (empty tokens keep the designer values), with a color for each state of the button or row it is in. Shown in the editor as **Themed Text**.
 
 ```cpp no-numbers
 #include "Widgets/GameplayThemedTextBlock.h"   // module GameplayCommonUI
@@ -990,8 +1530,11 @@ class UGameplayThemedTextBlock : public UCommonTextBlock
 
 | Property | Type | Default | Description |
 |---|---|---|---|
+| `ChangeMotion` | `FGameplayTextChangeMotion` |  | How the text moves when it changes on screen. |
 | `TextStyleToken` | `FGameplayTag` |  | Text style token (font, size, default color). |
 | `ColorToken` | `FGameplayTag` |  | Color token applied over the text style color. |
+| `StateColors` | `FGameplayStateColorTokens` |  | Colors of the text while the button or row it is in is hovered, focused, pressed... |
+| `CoveredColor` | `FGameplayCoveredColor` |  | Second color, for the part that a Selection Highlight or a growing fill covers. |
 
 **Blueprint functions**
 
@@ -1000,6 +1543,70 @@ class UGameplayThemedTextBlock : public UCommonTextBlock
 | **Set Text Style Token** | `FGameplayTag NewToken` |  | Sets the text style token and re-applies the theme. |
 | **Set Color Token** | `FGameplayTag NewToken` |  | Sets the color token and re-applies the theme. |
 | **Apply Theme** |  |  | Applies the tokens of the current theme. |
+| **Set State Colors** | `const FGameplayStateColorTokens& NewStateColors` |  | Changes the colors of the states. |
+| **Set Covered Color** | `const FGameplayCoveredColor& NewCoveredColor` |  | Changes the second color and what covers the widget with it. |
+| **Set Cover Amount** | `float NewCoverAmount` |  | Changes how much of the button or control is covered, from 0 to 1 (Covered Color with a parameter). |
+| **Set Change Direction** | `float NewDirection` |  | Sets the side the next texts come from: 1 is the side of the offset, -1 the opposite one (the player pressed left). |
+
+## UGameplayThemedWidget
+
+Shows the widget that the active theme uses for a tag, and replaces it when the theme changes. The tags are the ones of your project (Primary Button, Inventory Slot...): each theme says which of your widgets goes there (Widget Classes in the theme). One screen made with it changes completely with the theme. Shown in the editor as **Themed Widget**.
+
+```cpp no-numbers
+#include "Widgets/GameplayThemedWidget.h"   // module GameplayCommonUI
+class UGameplayThemedWidget : public UWidget
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `WidgetTag` | `FGameplayTag` |  | Tag of the widget in the theme, or in the widgets registered in the project settings. |
+| `FallbackWidgetClass` | `TSubclassOf<UUserWidget>` |  | Widget used when neither the theme nor the project settings have the tag. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Widget Tag** | `FGameplayTag NewTag` |  | Shows the widget of another tag. |
+| **Get Themed Widget** |  | `UUserWidget*` | Returns the widget shown now; it is another one after a change of theme. |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnThemedWidgetCreated` | `UUserWidget* Widget` | Fired when the widget was created, also after a change of theme: set it up here. |
+
+## UGameplayThemedButton
+
+Themed Widget for buttons: keeps the text, the action and the click when the theme changes the button. Shown in the editor as **Themed Button**.
+
+```cpp no-numbers
+#include "Widgets/GameplayThemedWidget.h"   // module GameplayCommonUI
+class UGameplayThemedButton : public UGameplayThemedWidget
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `ButtonText` | `FText` |  | Text of the button. |
+| `ButtonTooltipText` | `FText` |  | Text for description panels. |
+| `TriggeringInputAction` | `UInputAction*` |  | Input action that also clicks the button. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Button Text** | `const FText& NewText` |  | Changes the text of the button. |
+| **Set Button Tooltip Text** | `const FText& NewTooltipText` |  | Changes the text for description panels. |
+| **Get Themed Button** |  | `UGameplayButtonBase*` | Returns the button shown now; it is another one after a change of theme. |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnClicked` | `UGameplayButtonBase* Button` | Fired when the button is clicked, whatever the theme is. |
 
 ## UGameplayResponsivePanel
 
@@ -1024,7 +1631,7 @@ class UGameplayResponsivePanel : public UPanelWidget
 
 ## UGameplaySubtitleDisplay
 
-Shows the subtitles of the engine, of videos and of the Gameplay Subtitles Subsystem, with the look that the subsystem holds. See [Subtitles](/docs/gameplay-common-ui/subtitles).
+UWidget wrapper for displaying subtitles in UMG Synchronizes with the GameplaySubtitlesSubsystem to automatically display subtitle text. Supports dynamic styling via FGameplaySubtitleFormat and UGameplaySubtitleDisplayOptions.
 
 ```cpp no-numbers
 #include "Widgets/GameplaySubtitleDisplay.h"   // module GameplayCommonUI

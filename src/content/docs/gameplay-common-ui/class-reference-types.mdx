@@ -73,6 +73,7 @@ struct FGameplayConfirmationDialogAction
 |---|---|---|---|
 | `DialogResult` | `EGameplayConfirmationResult` | `EGameplayConfirmationResult::Unknown` | The result that will be broadcast if this button is clicked |
 | `ButtonDisplayText` | `FText` |  | The localized text displayed on the button |
+| `bIsDestructive` | `bool` | `false` | The answer deletes or loses something: the button has the look the dialog gives to those. |
 
 ### FGameplayTabDescriptor
 
@@ -198,10 +199,10 @@ struct FGameplayActivatableWidgetActionBindingArgs
 
 ### FGameplayButtonAnimationState
 
-Drives a single interactive state (hovered/pressed/disabled/selected/clicked) as a 0..1 blend.
+Drives one state of a widget (hovered, pressed...) from 0 to 1 and back. It moves at a constant speed and gives the value through an easing curve, or it follows a spring when Spring Frequency is not 0. A state that reverses by itself (clicks) goes up and down once.
 
 ```cpp no-numbers
-#include "Widgets/GameplayButtonBase.h"   // module GameplayCommonUI
+#include "Animation/GameplayVisualState.h"   // module GameplayCommonUI
 struct FGameplayButtonAnimationState
 ```
 
@@ -209,12 +210,154 @@ struct FGameplayButtonAnimationState
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `EasingFunction` | `TEnumAsByte<EEasingFunc::Type>` | `EEasingFunc::Linear` | Easing curve applied to the linear progress when producing the blend alpha. |
-| `InterpolationSpeed` | `float` | `3.0f` | Rate (per second) at which progress moves toward its target. 1.0 == full transition in one second. |
-| `BlendExponent` | `float` | `2.0f` | Exponent used by the Ease/Expo curves; ignored by Linear/Sinusoidal/Circular/Step. |
-| `bAutoReverse` | `uint8` | `false` | When set, the state auto-returns to 0 after reaching the peak — a one-shot pulse (used by clicks). |
-| `bIsActive` | `uint8` | `false` | Whether this state is currently targeted (the button is hovered/pressed/disabled/selected, or mid-pulse). |
-| `Progress` | `float` | `0.0f` | Linear 0..1 progress toward the active (1) / inactive (0) target. |
+| `EasingFunction` | `TEnumAsByte<EEasingFunc::Type>` | `EEasingFunc::Linear` | Easing curve of the value. |
+| `InterpolationSpeed` | `float` | `3.0f` | Speed of the way to 1, per second: 1 takes one second, 10 takes a tenth of a second. |
+| `ReturnSpeed` | `float` | `0.0f` | Speed of the way back to 0; 0 uses the same speed. |
+| `BlendExponent` | `float` | `2.0f` | Exponent of the Ease and Expo curves; the others ignore it. |
+| `SpringFrequency` | `float` | `0.0f` | Oscillations per second of a spring that follows the state; 0 uses the easing curve instead. |
+| `SpringDamping` | `float` | `0.7f` | Damping of the spring: 1 stops without passing the target, less than 1 bounces. |
+| `bAutoReverse` | `uint8` | `false` | The state goes back to 0 by itself after it reaches 1 (clicks). |
+| `bIsActive` | `uint8` | `false` | The state is going to 1, or stays there. |
+| `Progress` | `float` | `0.0f` | Progress of the state at a constant speed, without the curve. |
+
+### FGameplayVisualState
+
+What the player is doing with a widget, as blends from 0 to 1. Material images, themed texts and themed images draw themselves with it.
+
+```cpp no-numbers
+#include "Animation/GameplayVisualState.h"   // module GameplayCommonUI
+struct FGameplayVisualState
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Hovered` | `float` | `0.0f` | The pointer is over the widget. |
+| `Focused` | `float` | `0.0f` | The keyboard or a gamepad is on the widget. |
+| `Pressed` | `float` | `0.0f` | The widget is held down. |
+| `Selected` | `float` | `0.0f` | The widget is the chosen one of its group. |
+| `Disabled` | `float` | `0.0f` | The widget can't be used. |
+| `Clicked` | `float` | `0.0f` | Goes up and down once after a click. |
+| `Hold` | `float` | `0.0f` | Progress of a button that has to be held. |
+| `Highlighted` | `float` | `0.0f` | The row or panel that contains the widget is the focused one (the arrows inside a focused setting). |
+| `Denied` | `float` | `0.0f` | Goes up and down once when the player tries something that isn't allowed. |
+
+### FGameplayStateColorTokens
+
+Theme colors a text or an image takes in each state; an empty token keeps the color of the state under it.
+
+```cpp no-numbers
+#include "Animation/GameplayVisualState.h"   // module GameplayCommonUI
+struct FGameplayStateColorTokens
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Hovered` | `FGameplayTag` |  | Color while the pointer is over the widget. |
+| `Selected` | `FGameplayTag` |  | Color of the chosen one of a group. |
+| `Highlighted` | `FGameplayTag` |  | Color while the row or panel around the widget is the focused one. |
+| `Focused` | `FGameplayTag` |  | Color while the keyboard or a gamepad is on the widget. |
+| `Pressed` | `FGameplayTag` |  | Color while the widget is held down. |
+| `Disabled` | `FGameplayTag` |  | Color of a widget that can't be used. |
+
+### FGameplayStateMotion
+
+Where the content of a button moves in each state, in units. Reduce Motion keeps it still.
+
+```cpp no-numbers
+#include "Animation/GameplayVisualState.h"   // module GameplayCommonUI
+struct FGameplayStateMotion
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Hovered` | `FVector2D` | `FVector2D::ZeroVector` | Offset while the pointer is over the button. |
+| `Selected` | `FVector2D` | `FVector2D::ZeroVector` | Offset of the chosen one of a group. |
+| `Focused` | `FVector2D` | `FVector2D::ZeroVector` | Offset while the keyboard or a gamepad is on the button. |
+| `Pressed` | `FVector2D` | `FVector2D::ZeroVector` | Offset while the button is held down. |
+| `Disabled` | `FVector2D` | `FVector2D::ZeroVector` | Offset of a button that can't be used. |
+| `DeniedShake` | `float` | `0.0f` | How far the content shakes to each side when something isn't allowed. |
+
+### FGameplayCoveredColor
+
+Second color of a text or an image, for the part of it that a sliding block or a growing fill covers.
+
+```cpp no-numbers
+#include "Animation/GameplayVisualState.h"   // module GameplayCommonUI
+struct FGameplayCoveredColor
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Source` | `EGameplayCoverSource` | `EGameplayCoverSource::None` | What covers it. |
+| `ColorToken` | `FGameplayTag` |  | Color of the covered part. |
+| `Parameter` | `FName` | `TEXT("Hold")` | State or number that says how much is covered, from 0 to 1. Set Cover Amount works with any name. |
+| `Direction` | `FVector2D` | `FVector2D(1.0, 0.0)` | Direction the fill grows in: (1, 0) from the left, (0, 1) from above, (0, -1) from below. |
+
+### FGameplayButtonLook
+
+Look of a button that a child Blueprint can change without touching the widgets of its parent. Everything that is empty stays as the widgets have it.
+
+```cpp no-numbers
+#include "Widgets/GameplayButtonBase.h"   // module GameplayCommonUI
+struct FGameplayButtonLook
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `FieldMaterial` | `UMaterialInterface*` |  | Material of Image_Field, the Material Image behind the content. |
+| `FieldColors` | `TMap<FName, FGameplayTag>` |  | Colors of the theme for the material of Image_Field, by the name of the parameter. |
+| `TextStyleToken` | `FGameplayTag` |  | Text style of Text_Button. |
+| `ContentColorToken` | `FGameplayTag` |  | Color of Text_Button and Image_Icon. |
+| `ContentStateColors` | `FGameplayStateColorTokens` |  | Colors of Text_Button and Image_Icon in each state. |
+| `IconSize` | `FVector2D` | `FVector2D::ZeroVector` | Size of Image_Icon, so any picture fits the button; 0 uses the size of the picture. |
+| `ContentCoveredColor` | `FGameplayCoveredColor` |  | Second color of Text_Button and Image_Icon, where a sliding block or a growing fill covers them. |
+
+### FGameplayTextChangeMotion
+
+How a text moves when it changes: it comes in from a side, or it grows for a moment.
+
+```cpp no-numbers
+#include "Widgets/GameplayThemedTextBlock.h"   // module GameplayCommonUI
+struct FGameplayTextChangeMotion
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Offset` | `FVector2D` | `FVector2D::ZeroVector` | Where the new text comes from, in units (0 keeps it in place). |
+| `PopScale` | `float` | `1.0f` | Size of the text in the middle of the animation (1.08 grows a little and comes back). |
+| `bFadeIn` | `bool` | `false` | The new text fades in. |
+| `Duration` | `float` | `0.0f` | Seconds the animation takes; 0 changes the text at once. |
+
+### FGameplayWidgetOption
+
+One option of a dropdown, a segmented control or a list of choices.
+
+```cpp no-numbers
+#include "Widgets/GameplayOptionButton.h"   // module GameplayCommonUI
+struct FGameplayWidgetOption
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Id` | `FName` |  | Name of the option for the code (optional). |
+| `Text` | `FText` |  | Text of the option. |
+| `Description` | `FText` |  | Longer text, for cards and description panels. |
+| `Icon` | `FSlateBrush` | `FSlateNoResource()` | Picture of the option. |
+| `bIsEnabled` | `bool` | `true` | The player can choose the option. |
 
 ### FGameplayRadialMenuItem
 
@@ -734,6 +877,26 @@ What a settings screen does with unapplied changes when the player leaves it.
 | `ApplyChanges` | Applies and saves the changes. |
 | `PromptIfDirty` | Asks whether to apply them, discard them or stay. |
 | `DiscardChanges` | Discards the changes. |
+
+### EGameplayHighlightReason
+
+Why a widget is highlighted.
+
+| Value | Meaning |
+|---|---|
+| `Focus` | The keyboard or a gamepad is on it. |
+| `Hover` | The pointer is over it. |
+| `Selection` | It is the chosen one of its group (the open tab). |
+
+### EGameplayCoverSource
+
+What covers a text or an image with another color.
+
+| Value | Meaning |
+|---|---|
+| `None` | Nothing. |
+| `SelectionHighlight` | The Selection Highlight of the same panel, also while it slides. |
+| `Parameter` | A fill that grows over the button or control from one side, as much as a state (Hold, Hovered) or a number the control sends to its materials (PressProgress, Value). |
 
 ### EGameplayActivatableInputMode
 
