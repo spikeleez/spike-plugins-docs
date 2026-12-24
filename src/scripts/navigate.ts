@@ -126,7 +126,9 @@ function exchange(next: Document) {
   document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((dialog) => dialog.close());
   for (const current of document.querySelectorAll<HTMLElement>('[data-part]')) {
     const fresh = part(current.dataset.part!, next)!;
-    current.replaceChildren(...[...fresh.childNodes].map((node) => document.adoptNode(node)));
+    // Copies, not the parsed nodes themselves: a <video> made outside a page is refused by the browser
+    // before it gets here, and stays broken
+    current.replaceChildren(...[...fresh.childNodes].map((node) => document.importNode(node, true)));
     revive(current);
   }
   const article = document.querySelector<HTMLElement>('.docs-article')!;
