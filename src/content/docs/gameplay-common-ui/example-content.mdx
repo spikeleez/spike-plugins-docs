@@ -7,6 +7,7 @@ order: 9
 updatedAt: 2026-12-24
 ---
 import Callout from '@components/docs/Callout.astro';
+import MediaGallery from '@components/media/MediaGallery';
 
 The plugin comes with two complete looks. Each one has every widget and screen, made only with the C++ bases, materials and a theme, so you can use them as they are,
 restyle them or read them as references.
@@ -15,6 +16,15 @@ restyle them or read them as references.
 |---|---|
 | **Minimalist** | Dark and quiet: thin type, fine lines, and one light block that slides to what is selected. |
 | **Vibrant** | Bold and friendly: round shapes that sink like real keys, and one strong color for what matters. |
+
+<MediaGallery
+  client:visible
+  columns={2}
+  items={[
+    { src: '/media/gameplay-common-ui/menu-screen-minimalist.jpg', alt: 'Main menu of the Minimalist set', caption: 'Minimalist' },
+    { src: '/media/gameplay-common-ui/menu-screen.jpg', alt: 'Main menu of the Vibrant set', caption: 'Vibrant' },
+  ]}
+/>
 
 Everything is under `/GameplayCommonUI/`, named with the prefixes of Epic (`WBP_`, `DA_`, `IA_UI_`...) and the name of the set: `WBP_Minimalist_Button_Primary`,
 `DA_Vibrant_Theme`.

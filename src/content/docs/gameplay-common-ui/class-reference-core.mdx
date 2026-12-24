@@ -121,6 +121,7 @@ class UGameplayActivatableWidget : public UCommonActivatableWidget
 | `MouseCaptureMode` | `EMouseCaptureMode` |  | How the mouse should be captured when in a Game-related input mode |
 | `bHidesCursorDuringViewportCapture` | `uint8` |  | Whether to hide the mouse cursor while it's captured in the viewport |
 | `bUseMenuInputMapping` | `bool` | `true` | Turns the menu keys of the project settings on while the widget is active. Only widgets in Menu mode or with a back action do it: the others leave the keys to the game. |
+| `bKeepNavigationInside` | `bool` | `true` | The arrows, the directional pad and Tab move only between the widgets of this screen, and stop at its edges. Off lets the focus go to the nearest widget of the game window, even in the menu under this one. |
 | `SuppressedLayersWhileActive` | `FGameplayTagContainer` |  | Layers suppressed (faded / made non-interactive) while this widget is the displayed widget of its layer. |
 | `SuppressionWhileActive` | `FGameplayLayerSuppression` |  | Treatment applied to SuppressedLayersWhileActive. |
 | `IntroTransition` | `UGameplayWidgetTransition*` |  | Transition played when the widget activates (empty = the policy default for its layer, if any). |

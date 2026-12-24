@@ -67,6 +67,10 @@ changes:
   - type: fixed
     text: 'Packaged games could crash when a widget waited for the primary layout, for example a notification host.'
   - type: fixed
+    text: 'Closing the game during a busy indicator, a screen fade or a transition could crash.'
+  - type: fixed
+    text: 'Clicks no longer get lost when the content moves under the pointer: `Gameplay Scroll Box` follows only the keyboard and the gamepad, and the rows of the settings wait for the release.'
+  - type: fixed
     text: 'Input could stay locked when the layout was destroyed while a widget was loading, and widgets opened in Begin Play could disappear.'
   - type: fixed
     text: 'Subtitles: the text is no longer half transparent, long lines wrap instead of leaving the screen, closing a video removes its line, and Dialogue Waves show their text on 5.8 and 5.9.'

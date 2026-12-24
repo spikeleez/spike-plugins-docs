@@ -11,13 +11,13 @@ import ScreenshotFrame from '@components/media/ScreenshotFrame';
 import VideoShowcase from '@components/media/VideoShowcase';
 import Callout from '@components/docs/Callout.astro';
 
-Every widget here is a C++ base: you create a Widget Blueprint from it, add the bind names it asks for and style it your way. The captures show the plugin's own examples running in the editor, with a custom [theme](/docs/gameplay-common-ui/themes).
+Every widget here is a C++ base: you create a Widget Blueprint from it, add the bind names it asks for and style it your way. The captures show the [Vibrant set](/docs/gameplay-common-ui/example-content) of the plugin running in the editor. The Minimalist set has the same widgets, and each set has a gallery screen (`WBP_<Set>_Screen_Gallery`) with every widget to try.
 
 ## Menu screen
 
-Title, back button, background blur and an optional game pause. The example adds tabs, a rotator and a description panel. Derive from **Gameplay Menu Screen**.
+Title, back button, background blur and an optional game pause. The example adds tabs, the player and a menu over a picture. Derive from **Gameplay Menu Screen**.
 
-<ScreenshotFrame client:visible src="/media/gameplay-common-ui/menu-screen.jpg" alt="Example menu screen with tabs, a rotator and a description panel" windowTitle="Gameplay Menu Screen" />
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/menu-screen.jpg" alt="Main menu with tabs, a list of buttons and a picture" windowTitle="Gameplay Menu Screen" />
 
 ## Radial menu
 
@@ -46,7 +46,7 @@ Logo sequences the player can skip, and credits written as data that scroll on t
   columns={2}
   items={[
     { src: '/media/gameplay-common-ui/splash.jpg', alt: 'Splash screen showing a logo', caption: 'Gameplay Splash Screen' },
-    { src: '/media/gameplay-common-ui/credits.jpg', alt: 'Credits scrolling over the level', caption: 'Gameplay Credits Screen' },
+    { src: '/media/gameplay-common-ui/credits.jpg', alt: 'Credits that scroll beside a picture', caption: 'Gameplay Credits Screen' },
   ]}
 />
 
@@ -68,7 +68,7 @@ Confirmation, error and text input, pushed on the Modal layer. See [Dialogs](/do
 
 Toasts tinted by severity, with progress and action buttons. See [Notifications](/docs/gameplay-common-ui/notifications).
 
-<ScreenshotFrame client:visible src="/media/gameplay-common-ui/notifications.jpg" alt="Four notifications stacked on the right side of the screen" windowTitle="Gameplay Notification Host" />
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/notifications.jpg" alt="Notifications stacked on the side of the screen" windowTitle="Gameplay Notification Host" />
 
 ## Settings menu
 
@@ -79,9 +79,9 @@ A complete options menu with sliders, choices, key bindings and a detail panel, 
   client:visible
   columns={3}
   items={[
-    { src: '/media/gameplay-common-ui/settings-top-tabs.jpg', alt: 'Settings screen with tabs at the top', caption: 'Top Tabs' },
-    { src: '/media/gameplay-common-ui/settings-page-cards.jpg', alt: 'Settings screen with a card for each page', caption: 'Page Cards' },
-    { src: '/media/gameplay-common-ui/settings-quick-settings.jpg', alt: 'Five settings in a drawer over the game', caption: 'Quick Settings' },
+    { src: '/media/gameplay-common-ui/settings-top-tabs-vibrant.jpg', alt: 'Settings screen with tabs at the top', caption: 'Top Tabs' },
+    { src: '/media/gameplay-common-ui/settings-page-cards-vibrant.jpg', alt: 'Settings screen with a card for each page', caption: 'Page Cards' },
+    { src: '/media/gameplay-common-ui/settings-quick-settings-vibrant.jpg', alt: 'Six settings in a panel over the game', caption: 'Quick Settings' },
   ]}
 />
 

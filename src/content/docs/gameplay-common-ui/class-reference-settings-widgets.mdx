@@ -30,6 +30,7 @@ class UGameplaySettingScreen : public UGameplayActivatableWidget
 | `bHideTabsWhileSearching` | `bool` | `false` | Collapses Tabs_Pages while the player searches, because the results come from every page. |
 | `ReturnBehavior` | `EGameplaySettingReturnBehavior` | `EGameplaySettingReturnBehavior::ApplyChanges` | What happens to the unapplied changes when the player leaves. |
 | `ConfirmationTimeout` | `float` | `15.0f` | Seconds the player has to keep the settings that need confirmation. |
+| `bShowApplyActionsInActionBar` | `bool` | `true` | Shows the apply and cancel actions in the action bar while there are changes. Turn it off when their keys are already beside the buttons. |
 | `ApplyAction` | `UInputAction*` |  | Applies the changes; it is shown in the action bar only while there are changes. |
 | `CancelAction` | `UInputAction*` |  | Discards the changes; it is shown in the action bar only while there are changes. |
 | `ReturnAction` | `UInputAction*` |  | Goes back; it replaces the Back action of Common UI. |
@@ -416,6 +417,7 @@ class UGameplaySettingListEntry_Choice : public UGameplaySettingListEntry
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `bWrapOptions` | `bool` | `true` | Goes from the last option to the first one, and back. |
+| `bStepWithNavigation` | `bool` | `true` | The arrows and the directional pad change the option. Off, they only move the focus and the control changes the option when it is clicked: for tiles in a grid. |
 | `StepOrientation` | `TEnumAsByte<EOrientation>` | `Orient_Horizontal` | Keys that change the option when the entry itself has the focus. Vertical is for settings side by side: up is the next option, and left and right move between them. |
 
 **Bind names**
@@ -444,6 +446,12 @@ Entry of a slider. Shown in the editor as **Gameplay Setting List Entry (Slider)
 #include "Widgets/GameplaySettingListEntries.h"   // module GameplayCommonSettings
 class UGameplaySettingListEntry_Slider : public UGameplaySettingListEntry
 ```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `StepOrientation` | `TEnumAsByte<EOrientation>` | `Orient_Horizontal` | Keys that change the value. Vertical is for settings side by side: up is more, and left and right move between them. The mouse always drags the slider along its bar. |
 
 **Bind names**
 

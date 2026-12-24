@@ -30,6 +30,7 @@ class UGameplayButtonBase : public UCommonButtonBase
 | `ButtonIcon` | `FSlateBrush` | `FSlateNoResource()` | Icon shown in Image_Icon; without an image it is hidden. |
 | `ContentMotion` | `FGameplayStateMotion` |  | Where Panel_Content moves in each state (a key that sinks takes its text with it). |
 | `PreviewState` | `FGameplayVisualState` |  | State shown in the designer, to see how the button looks hovered, pressed... The game never uses it. |
+| `bExclusiveSelection` | `bool` | `false` | Selecting the button deselects the other buttons of the same panel that also have this on: one row or card is chosen at a time, without a button group. |
 | `HoveredAnimationState` | `FGameplayButtonAnimationState` |  | Hover animation (0 = idle, 1 = hovered). |
 | `FocusedAnimationState` | `FGameplayButtonAnimationState` |  | Focus animation (0 = idle, 1 = the keyboard or a gamepad is on the button). A click with the mouse doesn't start it. |
 | `PressedAnimationState` | `FGameplayButtonAnimationState` |  | Press animation (0 = released, 1 = pressed). |
@@ -55,7 +56,7 @@ class UGameplayButtonBase : public UCommonButtonBase
 | **Set Button Text** | `const FText& NewText` |  | Sets and refreshes the main localized text shown on the button |
 | **Get Button Text** |  | `FText` | Returns the currently set main localized text for the button |
 | **Get Button Tooltip Text** |  | `FText` | Returns the text shown by description panels while the button is hovered or focused. |
-| **Set Button Tooltip Text** | `const FText& NewTooltipText` |  | Sets the tooltip text broadcast to description panels (updates the shown description while hovered). |
+| **Set Button Tooltip Text** | `const FText& NewTooltipText` |  | Sets the tooltip text broadcast to description panels (updates the shown description while hovered or focused). |
 | **Get Hold Progress** |  | `float` | Returns the hold progress (0..1) of a button that requires holding. |
 | **Set Displayed Input Action** | `UInputAction* InInputAction` |  | Shows an Enhanced Input action's key in the Input Action Widget (its icon for the current keyboard or gamepad) without binding it: whoever owns the button answers the action (a notification's action keys). The button's own Triggering Input Action, when set, wins. Null hides it. |
 | **Get Displayed Input Action** |  | `UInputAction*` | The action shown by Set Displayed Input Action, if any. |
@@ -663,6 +664,7 @@ class UGameplayButtonDescriptionPanel : public UCommonUserWidget
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `bHideWhenEmpty` | `bool` | `true` | Fades the panel out (and collapses it) while there is no description. |
+| `bKeepLastDescription` | `bool` | `false` | Keeps the last description when the pointer leaves the buttons. For a panel with the details of the row or card the player is on, with buttons below it: without this they move away when the pointer goes to them. |
 | `FadeDuration` | `float` | `0.15f` | Seconds of the show/hide fade. |
 | `bOnlyOwningPlayerButtons` | `bool` | `true` | Ignores buttons owned by other local players (split screen). |
 
@@ -1628,6 +1630,15 @@ class UGameplayResponsivePanel : public UPanelWidget
 | Node | Inputs | Returns | Description |
 |---|---|---|---|
 | **Add Child To Responsive Panel** | `UWidget* Content` | `UGameplayResponsivePanelSlot*` | Adds a child to the end of the panel. |
+
+## UGameplayScrollBox
+
+Scroll box for menus used with a mouse and with a gamepad: Scroll. When Focus Changes follows only the keyboard and the gamepad. The scroll box of the engine also scrolls when a click moves the focus. The content slides under the pointer between the press and the release, and the click is lost. Shown in the editor as **Gameplay Scroll Box**.
+
+```cpp no-numbers
+#include "Widgets/GameplayScrollBox.h"   // module GameplayCommonUI
+class UGameplayScrollBox : public UScrollBox
+```
 
 ## UGameplaySubtitleDisplay
 
