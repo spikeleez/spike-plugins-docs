@@ -3,7 +3,7 @@ title: 'Installation'
 description: 'Install the plugin and set up your project with one click.'
 manual: gameplay-common-ui
 section: getting-started
-order: 2
+order: 3
 updatedAt: 2026-12-24
 ---
 import Callout from '@components/docs/Callout.astro';
@@ -25,21 +25,21 @@ Coming from 2.x? Read [Upgrading](/docs/gameplay-common-ui/upgrading) before you
 
 ## 2. Set up the project
 
-CommonUI and Enhanced Input need a few project settings. When one is missing, a window opens with the editor and lists what it is
-going to change:
+CommonUI and Enhanced Input need a few project settings. While one of them is missing, the **Message Log** opens with the editor and has one
+message with one link:
 
-1. Press **Set up my project**.
-2. Press **Restart now** if it asks for it. Some of these settings are only read when the editor starts.
+1. Click **Set up this project**. The tooltip of the link lists what is going to change.
+2. Click **Restart now** if it asks for it. Some of these settings are only read when the editor starts.
 
-<ScreenshotFrame client:visible src="/media/gameplay-common-ui/project-setup.png" alt="The setup window with the list of project settings, and the same window after the click" windowTitle="Project setup · before and after" />
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/project-setup.png" alt="The message with the link in the Message Log, and the message after the click" windowTitle="Message Log · before and after" />
 
 It writes to the `Config` folder of your project, checks the files out from source control when it has to, and changes nothing else.
-Open it again at any time in *Tools → Gameplay Common UI → **Project Setup***: each setting has its own row, with a **Fix** button.
+Check again at any time in *Tools → Gameplay Common UI → **Check Project Settings***.
 
 <Callout variant="note" title="Your own classes are never replaced without asking">
 
-If your project already has its own viewport client, user settings or player input class, the row says so. Make your class a child of
-the one the plugin needs and the row turns green. **Replace** stops using yours.
+If your project already has its own viewport client, user settings or player input class, a message says so. Make your class a child of
+the one the plugin needs and the message is gone. The **replace it** link stops using yours, after a question.
 
 </Callout>
 
@@ -59,6 +59,7 @@ the one the plugin needs and the row turns green. **Replace** stops using yours.
 | recommended, for key rebinding | Engine → Enhanced Input → **Enable User Settings**, **User Settings Class** | On, `GameplayInputUserSettings` |
 | recommended | Engine → User Interface → **Render Focus Rule** | Never |
 | recommended | Game → Common UI Framework → **Common Button Accept Key Handling** | Trigger Click: Enter and Space click the focused button |
+| recommended | Game → Common UI Input Settings → **Input Actions** | adds `UI.Action.Escape`: Escape and the menu button of the gamepad open the pause menu of a [Game Layout](/docs/gameplay-common-ui/screens) |
 | recommended | Game → Asset Manager → **Primary Asset Types to Scan** | adds `GameFeatureData` |
 
 ## 3. C++ projects

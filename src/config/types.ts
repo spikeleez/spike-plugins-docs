@@ -161,6 +161,8 @@ export interface ManualProjectConfig {
   externalUrl?: string;
   /** Label of the button to `externalUrl` (default: "Get the plugin") */
   externalLabel?: string;
+  /** Page or download of a demo. The home page shows a "Try the demo" button for it. */
+  demoHref?: string;
 }
 
 export interface SocialLink {

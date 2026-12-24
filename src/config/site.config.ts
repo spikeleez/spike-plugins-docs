@@ -73,13 +73,13 @@ export const siteConfig: SiteConfig = {
         {
           src: '/media/gameplay-common-ui/showcase.mp4',
           poster: '/media/gameplay-common-ui/showcase.jpg',
-          alt: 'The features screen running in the editor',
-          caption: 'Features screen: every feature, one button each, running in your own project.',
+          alt: 'The Vibrant and Minimalist sets running in the editor',
+          caption: 'Two complete example sets, Vibrant and Minimalist, ready to copy into your project.',
         },
         {
           src: '/media/gameplay-common-ui/transitions.mp4',
           poster: '/media/gameplay-common-ui/transitions.jpg',
-          alt: 'Popups opening with slide, scale and custom transitions',
+          alt: 'A widget that enters and leaves with fade, slide and scale',
           caption: 'Transitions: fade, slide, scale, combined or your own.',
         },
         {
@@ -94,13 +94,13 @@ export const siteConfig: SiteConfig = {
           caption: 'Settings menu: video, audio, gameplay, controls and accessibility.',
         },
         {
-          src: '/media/gameplay-common-ui/settings-sidebar.jpg',
+          src: '/media/gameplay-common-ui/settings-sidebar-vibrant.jpg',
           alt: 'Settings menu with the pages in a column on the left',
           caption: 'Six example layouts share one catalog of settings. This one is Sidebar.',
         },
         {
-          src: '/media/gameplay-common-ui/settings-quick-settings.jpg',
-          alt: 'A small panel with five settings over the game',
+          src: '/media/gameplay-common-ui/settings-quick-settings-vibrant.jpg',
+          alt: 'A small panel with six settings over the game',
           caption: 'Quick Settings, for the pause menu.',
         },
         {
@@ -111,12 +111,13 @@ export const siteConfig: SiteConfig = {
         },
         {
           src: '/media/gameplay-common-ui/dialog-confirm.jpg',
-          alt: 'Confirmation dialog over a dimmed level',
+          alt: 'Confirmation dialog over a dimmed menu',
           caption: 'Dialogs: confirm, warn and ask for text with one node.',
         },
       ],
       externalUrl: 'https://www.fab.com/listings/57409a78-7021-4d09-8b92-9d0fae94e4a5',
       externalLabel: 'Get it on Fab',
+      demoHref: '/docs/gameplay-common-ui/demo',
     },
   ],
 
