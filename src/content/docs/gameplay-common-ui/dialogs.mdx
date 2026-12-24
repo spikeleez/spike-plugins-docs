@@ -67,6 +67,16 @@ Subclass **Gameplay Confirmation Dialog** and select it as *Dialog Confirmation 
 | `LazyImage_DialogIcon` | no | Common Lazy Image |
 | `Panel_Body` | no | Named Slot / panel (receives the Body Widget Class) |
 
+In *Class Defaults*:
+
+| Property | What it does |
+|---|---|
+| **Button Looks** | A [look](/docs/gameplay-common-ui/looks-with-materials) for the button of each answer, so the main one stands out. |
+| **Destructive Button Class**, **Destructive Button Look** | Another button, such as one that has to be held, or only another look, for the actions marked *Is Destructive*. |
+| **Focus First Answer** | The focus starts on the first answer instead of the last. A destructive answer never gets it by itself. |
+
+`Panel_Transition` and `Widget_Backdrop` separate the window from the veil behind it, as in [any screen](/docs/gameplay-common-ui/activatable-widgets).
+
 Events: *On Confirmation Dialog Button Clicked* (it closes the dialog: call the parent function if you override it), *On Timeout
 Tick*.
 

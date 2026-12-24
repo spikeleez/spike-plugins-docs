@@ -4,7 +4,7 @@ description: 'The base class for every screen — input modes, transitions, supp
 manual: gameplay-common-ui
 section: core
 order: 4
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 import Callout from '@components/docs/Callout.astro';
 import ScreenshotFrame from '@components/media/ScreenshotFrame';
@@ -33,7 +33,8 @@ activatable widget with input modes, transitions, layer suppression and simplifi
 | **Request Close** | Plays the outro and deactivates (or removes the widget from its layer if it's covered). The Back action uses it. |
 | Cancel Close | Cancels a pending close (plays the intro back). |
 | Is Closing / Is Playing Transition | State queries. |
-| **Get Transition Target** (override) | The widget animated by intro/outro. Return an inner panel to keep a background static. |
+| `Panel_Transition`, `Widget_Backdrop` (names in the designer) | The intro and the outro move only `Panel_Transition`, and `Widget_Backdrop` fades with the same timing: a window over a veil. |
+| **Get Transition Target** (override) | To choose the animated widget yourself. |
 | On Intro Finished / On Outro Finished | Events fired when the transitions end. |
 | **Register Bound Action Binding** | Binds a CommonUI input action (data table row) to a callback, with optional display name, action bar visibility and input consumption. Returns a handle. |
 | **Register Bound Enhanced Action Binding** | Same, with an Enhanced Input action. |

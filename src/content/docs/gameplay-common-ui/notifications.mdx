@@ -4,7 +4,7 @@ description: 'Queued toasts with channels, priority, progress and actions.'
 manual: gameplay-common-ui
 section: systems
 order: 2
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 import BlueprintGraph from '@components/docs/BlueprintGraph';
 import StepItem from '@components/docs/StepItem.astro';
@@ -46,10 +46,13 @@ Box). Set:
 * **Channels** (empty = default channel)
 * **Pause While Layers Active** (e.g. `Layer.Menu`, `Layer.Modal`)
 
+A text named `Text_QueueCount` shows how many wait ("3 more", see **Queue Format**), and `Panel_Queue` is collapsed when none does.
+
 </StepItem>
 <StepItem title="Place the host">
 
-Put the host in your **primary layout** above the layers (so it works in game and in menus), or inside any HUD.
+The default layout already shows the host of the active [theme](/docs/gameplay-common-ui/themes#widgets-that-change-with-the-theme). With your own layout, put the host above the
+layers (so it works in game and in menus), or inside any HUD.
 
 </StepItem>
 </Steps>
