@@ -1,0 +1,60 @@
+---
+title: 'Key icons'
+description: 'Icons for keyboard, mouse, Xbox and PlayStation, and for several keys together.'
+manual: gameplay-common-ui
+section: widgets
+order: 3.3
+updatedAt: 2026-12-24
+---
+import Callout from '@components/docs/Callout.astro';
+
+Common UI finds the icon of a key in a **Controller Data** asset: one for the keyboard and mouse, and one for each gamepad. Each example set
+of the plugin has all of them, already filled, in `Examples/<Set>/Input`.
+
+| Asset | Device |
+|---|---|
+| `ControllerData_<Set>_KeyboardMouse` | Keyboard and mouse |
+| `ControllerData_<Set>_XboxSeriesX`, `_XboxOne` | Xbox gamepads |
+| `ControllerData_<Set>_PS5`, `_PS4` | PlayStation gamepads |
+| `ControllerData_<Set>_Generic` | Any other gamepad |
+| `ControllerData_<Set>_Touch` | Touch screens |
+
+The ones that end in `_Light` are drawn for light backgrounds. Every icon also has a pressed and a disabled version among the textures, for tutorials.
+
+## Use them
+
+Put them in the **Input Icons** of a [theme](/docs/gameplay-common-ui/themes), so each theme has its own, or in *Project Settings → Common Input
+Settings → Controller Data* for the whole project. When both have an icon for a key, the one of the theme is used.
+
+## Several keys, one icon
+
+A Controller Data also has **Input Brush Key Sets**: one icon for several keys together. The ones of the plugin have:
+
+| Keyboard and mouse | Gamepad |
+|---|---|
+| W A S D | The four directions of the directional pad |
+| The four arrows | Up and down, left and right |
+| A D, W S, Q E, Z C | A stick in any direction, up and down, left and right |
+| Left and right arrow, up and down arrow | Both shoulders |
+| Moving the mouse, the wheel | Both triggers |
+
+Use the set of the four arrows to say "any arrow", instead of four icons in a row.
+
+## The Input Icon widget
+
+**Input Icon** (palette *Gameplay Common UI*) shows the icon of an Enhanced Input action or of the keys you list, for the device the player uses
+now. It changes by itself with the device, the theme and the keys the player chose.
+
+* With an **Input Action**, it looks for the biggest set whose keys all belong to the action. An action moved with W A S D shows the icon of the four keys.
+* With **Keyboard Keys** and **Gamepad Keys**, it shows those keys: together when there is a set for them, otherwise the first one with an icon.
+
+<Callout variant="note">
+
+The Common Action Widget of the engine shows only the first key of an action.
+
+</Callout>
+
+## Which gamepad is connected
+
+Windows says that an Xbox gamepad is connected, but not which model. PlayStation gamepads are recognized with the *Windows DualShock*
+plugin of the engine. To let the player choose, use the *Gamepad Models* option source in a setting.

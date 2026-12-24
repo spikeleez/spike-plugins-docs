@@ -1,0 +1,109 @@
+---
+title: 'Looks made with materials'
+description: 'Buttons, rows and controls send their state to materials, texts and images, so hover, focus and press need no graph.'
+manual: gameplay-common-ui
+section: widgets
+order: 3.1
+updatedAt: 2026-12-24
+---
+import Callout from '@components/docs/Callout.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+
+Every button, setting row and control of the plugin knows what the player is doing with it, as numbers that go smoothly from
+0 to 1. The widgets inside it draw themselves with those numbers. You make a look once, in a material, and no Blueprint graph is needed.
+
+| State | It is 1 when |
+|---|---|
+| **Hovered** | The pointer is over it |
+| **Focused** | The keyboard or a gamepad is on it. A mouse click does not count |
+| **Pressed** | It is held down |
+| **Selected** | It is the chosen one: an open tab, a switch that is on, a dropdown that is open |
+| **Disabled** | It can't be used |
+| **Clicked** | Goes up and down once after a click |
+| **Hold** | How much of a hold is done, on buttons with *Requires Hold* |
+| **Highlighted** | The row around it is the focused one (the arrows of a focused setting) |
+| **Denied** | Goes up and down once when something is not allowed (*Play Denied*) |
+
+## Make a button
+
+<Steps>
+<StepItem title="Create it">
+
+*Content Browser → Add → Gameplay Common UI → Widgets → **Button***.
+
+</StepItem>
+<StepItem title="Put a Material Image behind the text">
+
+The palette has **Material Image** under *Gameplay Common UI*. Let it fill the button and give it a user interface material. If the look
+goes outside of the button (a ring, a shadow), give it a negative padding.
+
+</StepItem>
+<StepItem title="Read the states in the material">
+
+Add scalar parameters named like the states (`Hovered`, `Focused`, `Pressed`...). The ones you don't add are ignored.
+
+</StepItem>
+<StepItem title="Set the speeds">
+
+In the class defaults of the button, *Button Settings* has one animation for each state: an easing curve with its speed, or a spring that
+goes a little past the end. *Interpolation Speed* is how many times per second it could go from 0 to 1: 10 takes a tenth of a second.
+
+</StepItem>
+</Steps>
+
+*Preview State*, in the same place, shows the button hovered, focused or pressed in the designer.
+
+## What the material receives
+
+| Parameter | Type | Value |
+|---|---|---|
+| The states above | Scalar | 0 to 1. A spring may go a little over 1 |
+| `WidgetSize` | Vector | Width and height of the widget. With it, corners and lines keep their size on a widget of any size |
+| `MotionScale` | Scalar | 0 when the player turned **Reduce Motion** on, otherwise 1. Multiply every movement by it |
+| Colors of the theme | Vector | The ones you list in *Color Parameters*: the name of the parameter and a color of the [theme](/docs/gameplay-common-ui/themes) |
+| Numbers of the theme | Scalar | The same for the metrics of the theme, in *Metric Parameters*: the thickness of a line, the radius of a corner |
+
+Some controls send more: a slider sends `Value` and `DefaultValue`, a progress bar `Value`, `Target`, `Ghost` and `NumSegments`, a rotator
+`OptionIndex` and `NumOptions`, a text field `HasError`. From a graph, use *Set Material Scalar* on the image or *Send Material Scalar* on
+the control.
+
+<Callout variant="tip">
+
+`Common/Materials` has material functions that draw boxes with round corners, circles, arcs, lines and shadows in units, with smooth
+edges at any screen scale. The materials of both example sets are made with them.
+
+</Callout>
+
+## Variants of a button
+
+A child Blueprint can't change the widgets of its parent, so the parts that a variant needs are in the class defaults of the button, in **Button Look**: the
+material and its colors, the text style, and the colors of the text and the icon. Name the widgets `Image_Field` (the Material Image), `Text_Button` and
+`Image_Icon`. A red button is then a child of the normal one with another look and nothing else. **Button Icon** fills `Image_Icon` and hides it when it is empty.
+
+## Texts and images
+
+**Themed Text** and **Themed Image** have *State Colors*: one color of the theme for each state. When several states are on, the last one
+wins, in this order: hovered, selected, highlighted, focused, pressed, disabled.
+
+A Themed Text can also move when it changes (*Change Motion*): the new text slides in from a side, fades in or grows for a moment.
+
+**Covered Color** gives a text or an image a second color, only for the part that something covers: the [sliding mark](#one-mark-that-slides) of a menu, or
+a fill that grows over the button (a hold, a cooldown, the value of a bar). The letters change exactly where the edge passes.
+
+`Panel_Content`, an optional widget of buttons and controls, moves as a whole in each state (*Content Motion*). A key that sinks takes its text with it.
+
+## One mark that slides
+
+A **Selection Highlight** is a single mark for a whole menu, list or tab bar. It slides from the old item to the new one instead of appearing
+under it. Put it in an Overlay, before the panel with the items, and let it fill the space.
+
+| Setting | What it does |
+|---|---|
+| Followed Reasons | Follows the focused item, the hovered one, the selected one, or several of them |
+| Travel Time, Travel Exponent | How long it takes and how softly it stops |
+| Stretch | How much it gets longer while it moves |
+| Outset | Space it takes beyond the item |
+
+It follows the buttons and setting rows inside the same Overlay by itself, also in lists that scroll. Its material gets `Travel`, from 0 to 1 while it moves,
+and the state of the item it is on, so the mark can sink when the item is pressed.

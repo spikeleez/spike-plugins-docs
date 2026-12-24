@@ -1,24 +1,29 @@
 ---
 title: 'Themes'
-description: 'Design tokens (colors, brushes, text styles, metrics) with live switching and high contrast.'
+description: 'Colors, text styles, widgets and key icons in one asset, switched while the game runs.'
 manual: gameplay-common-ui
 section: systems
 order: 4
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 import RenderPassViewer from '@components/media/RenderPassViewer';
 import ScreenshotFrame from '@components/media/ScreenshotFrame';
 import StepItem from '@components/docs/StepItem.astro';
 import Steps from '@components/docs/Steps.astro';
 
-A **Gameplay Common UI Theme** (`UGameplayCommonUITheme`) is a data asset of design tokens keyed by gameplay tags.
+A **UI Theme** (`UGameplayCommonUITheme`) is a data asset that says how everything looks. Each thing in it has a gameplay tag, and your
+widgets ask for the tag instead of a fixed color or a fixed class. Change the theme and the whole UI changes with it, while the game runs.
 
-| Token map | Tag root | Example |
+| In the theme | Tag root | What it holds |
 |---|---|---|
-| Colors | `GameplayCommonUI.Theme.Color` | Primary, Secondary, Accent, Background, Surface, Text, TextMuted, Success, Warning, Error (native tags) |
-| Brushes | `GameplayCommonUI.Theme.Brush` | your own: `...Brush.Button`, `...Brush.Panel` |
-| Text Styles | `GameplayCommonUI.Theme.Text` | your own: `...Text.Title`, `...Text.Body` |
-| Metrics | `GameplayCommonUI.Theme.Metric` | your own: `...Metric.Spacing` = 8 |
+| Colors | `GameplayCommonUI.Theme.Color` | Background, surfaces, text, buttons, the highlight, errors and more. The plugin has the tags, with a description of each one |
+| Text Styles | `GameplayCommonUI.Theme.Text` | Display, Title, Heading, Label, Label Strong, Body, Small, Caption |
+| Brushes | `GameplayCommonUI.Theme.Brush` | Your own: `...Brush.Button`, `...Brush.Panel` |
+| Metrics | `GameplayCommonUI.Theme.Metric` | Your own numbers: `...Metric.Spacing` = 8 |
+| **Widget Classes** | `GameplayCommonUI.Widget` | Which of your widgets goes where: a button, a slot, a dialog, a whole screen |
+| **Input Icons** | | The [key icons](/docs/gameplay-common-ui/key-icons) drawn in the style of the theme |
+
+Nothing in a theme depends on the widgets that come with the plugin: the tags can be yours, and so can everything behind them.
 
 A theme can have a **Parent Theme**: missing tokens are looked up in the parent. A high contrast theme, for example,
 only overrides a few colors.
@@ -38,7 +43,7 @@ only overrides a few colors.
 <Steps>
 <StepItem title="Create the asset">
 
-*Content Browser → Add → Gameplay Common UI → **Gameplay UI Theme***. Fill the tokens.
+*Content Browser → Add → Gameplay Common UI → **UI Theme***. Fill the tokens.
 
 </StepItem>
 <StepItem title="Select it">
@@ -68,3 +73,40 @@ Through the **Gameplay Common Theme Subsystem** (game instance) or the theme lib
 * **Set Active Theme** / **Get Active Theme**
 * **Set High Contrast Enabled** — the **High Contrast** setting of the Accessibility page drives it. The option is hidden until there is
   a *High Contrast Theme*.
+
+## Widgets that change with the theme
+
+One screen can have a different button, slider or panel in each theme.
+
+<Steps>
+<StepItem title="Name the pieces">
+
+Add gameplay tags under `GameplayCommonUI.Widget`, one for each piece: `...Widget.Button.Primary`, `...Widget.Inventory.Slot`.
+
+</StepItem>
+<StepItem title="Fill the themes">
+
+In the *Widget Classes* of each theme, say which widget goes with each tag. A tag that isn't there uses the widget registered in the
+[project settings](/docs/gameplay-common-ui/project-settings).
+
+</StepItem>
+<StepItem title="Use them in a screen">
+
+Put a **Themed Widget** in the designer and choose the tag. For buttons, use a **Themed Button**: the text, the input action and *On Clicked*
+stay in your screen when the button changes. For anything else, set the widget up in *On Themed Widget Created*, which also runs after a change of theme.
+
+</StepItem>
+</Steps>
+
+The plugin itself looks for these tags, so a theme can also have its own dialogs and overlays:
+
+| Tag | Widget |
+|---|---|
+| `GameplayCommonUI.Widget.Dialog.Confirmation`, `.Error`, `.TextInput` | Dialogs |
+| `GameplayCommonUI.Widget.Overlay.Fade`, `.Busy` | Screen fade and busy overlay |
+| `GameplayCommonUI.Widget.Screen.ControllerDisconnected` | Controller disconnected screen |
+
+## Screens that change with the theme
+
+A screen opened by its tag (*Push Activatable Widget By Tag*) also comes from the theme. If the theme changes while it is open, the screen of the new theme takes
+its place in the same layer. To keep what the player was doing, implement the *Gameplay Layer Transfer Interface* on the screen: *On Layer Transfer* receives the old one.

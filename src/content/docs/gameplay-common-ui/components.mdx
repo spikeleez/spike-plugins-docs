@@ -4,27 +4,50 @@ description: 'Buttons, tabs, progress bars, carousels, radial menus and other bu
 manual: gameplay-common-ui
 section: widgets
 order: 3
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 import Callout from '@components/docs/Callout.astro';
 
-Like the screens, every component is a **C++ base** with optional/required bind names; the look is yours.
+Like the screens, every component is a **C++ base** with optional/required bind names; the look is yours. The logic, the focus, the keyboard
+and the gamepad are done. *Content Browser → Add → Gameplay Common UI → Widgets* creates one of them.
+
+All of them send their state to the materials, texts and images inside them: see [Looks made with materials](/docs/gameplay-common-ui/looks-with-materials).
+
+## Controls
 
 | Widget | What it does | Binds | Key settings |
 |---|---|---|---|
-| **Gameplay Button Base** | Text button with hover, press, disable, click and select animation states, tooltip broadcast and hold progress. | `Text_Button`, `ProgressBar_Hold` | Button Text, Button Tooltip Text (*Set Button Tooltip Text* at runtime refreshes a description panel showing it), the five *Animation States*; events *On Button Text Changed*, *On Button Style Changed*, *On Animation State Updated* |
+| **Gameplay Toggle Button** | Switch, checkbox, mute button. | `Text_State` | Is On, On Text, Off Text; *Set Is On*, *On Value Changed* |
+| **Gameplay Option Group** | Options with one of them chosen: a segmented control, radio buttons, cards. | `Panel_Options` (required, any panel), `Button_Previous`, `Button_Next` | Options, Option Button Class, Fill Space, Select On Focus; *Select Next Option*, *On Option Selected* |
+| **Gameplay Option Button** | One option of a group or a dropdown. | `Text_Button`, `Text_Description`, `Image_Icon` | — |
+| **Gameplay Dropdown** | Button that opens a list. Closes with the back key, a click outside or a choice. | `MenuAnchor_Options` (required), `Text_Value` | Options, Menu Class (an Option Group), Placeholder Text; *On Option Selected* |
+| **Gameplay Slider** | A number between two limits. Without `Slider_Value` it is a stepper that left and right change. | `Slider_Value`, `Text_Value`, `Button_Decrease`, `Button_Increase` | Min, Max, Step, Default Value, Num Decimals, Unit; *On Value Changed* while it moves, *On Value Committed* at the end |
+| **Gameplay Text Field** | Field with hint, limit, counter, password and error. | `EditableText_Input` (required), `Text_Error`, `Text_Counter`, `Button_Clear`, `Button_ShowPassword` | Hint Text, Max Length, Is Password; override *Validate Text* |
+| **Gameplay Action Button** | Asks for more than one press, or rests after it is used. | `Text_Cooldown` | Required Presses, Next Press Time, Next Press Text, Confirmed Text, Cooldown Time; *On Action Confirmed* |
+| **Gameplay Card Button** | Picture, title and a line under it. The picture is loaded when the card is shown. | `Image_Picture`, `Text_Subtitle`, `Text_Count` | Picture, Subtitle, Count |
+| **Number Text** | A number that counts to its new value. | — (it's a text widget) | Count Duration, Num Decimals, Highest Shown Number ("99+"), Hide Zero, Prefix, Suffix; *Set Number* |
+| **Input Icon** | The icon of a key, of several keys or of an action. See [Key icons](/docs/gameplay-common-ui/key-icons). | — | Input Action, Keyboard Keys, Gamepad Keys, Icon Height |
+| **Selection Highlight**, **Material Image** | See [Looks made with materials](/docs/gameplay-common-ui/looks-with-materials). | — | |
+
+A row of a [settings list](/docs/gameplay-common-ui/customizing-entries) can use them too: the choice row accepts a rotator, a toggle, a dropdown or an option group.
+
+## Other widgets
+
+| Widget | What it does | Binds | Key settings |
+|---|---|---|---|
+| **Gameplay Button Base** | Text button with hover, press, disable, click and select animation states, tooltip broadcast and hold progress. | `Text_Button`, `ProgressBar_Hold` | Button Text, Button Tooltip Text (*Set Button Tooltip Text* at runtime refreshes a description panel showing it), the *Animation States*, *Content Motion*; events *On Button Text Changed*, *On Button Style Changed*, *On Animation State Updated* |
 | **Set Displayed Input Action** *(on Gameplay Button Base)* | Shows the key of an Enhanced Input action on the button without binding it. A *Triggering Input Action*, when set, wins. Null hides it. | — | — |
 | Gameplay Tab Button Base / **Gameplay Tab List Widget Base** | Tabs from descriptors (id, name, icon, button and content classes), dynamic and hidden tabs. | `LazyImage_Icon` (tab button) | Preregistered Tab Info Array; *Register Dynamic Tab*, *Set Tab Hidden State* |
 | Gameplay Bound Action Button | Action bar button with separate keyboard/gamepad styles. | — | Keyboard Style, Gamepad Style |
 | **Gameplay Button Description Panel** | Shows the hovered button's tooltip text. | `Text_Description` or `RichText_Description` | Hide When Empty, Fade Duration, Only Owning Player Buttons |
-| **Gameplay Animated Progress Bar** | Eased fill, "ghost" bar for recent losses, segments, value text. | `ProgressBar_Fill` (required), `ProgressBar_Ghost`, `HBox_Segments`, `Text_Value` | Fill Duration/Easing, Ghost Delay/Duration, Num Segments; *Set Percent* |
+| **Gameplay Animated Progress Bar** | Eased fill, "ghost" bar for recent losses, segments, value text. | `ProgressBar_Fill`, `ProgressBar_Ghost` (or a Material Image), `HBox_Segments`, `Text_Value` | Fill Duration/Easing, Ghost Delay/Duration, Num Segments; *Set Percent* |
 | **Gameplay Carousel** | Pages with auto-advance, indicators, buttons and input actions. | `Carousel_Pages` (required), `Panel_Indicators`, `Button_Previous`, `Button_Next` | Auto Advance Interval, Pause On Hover, Wrap, Indicator Class, Previous/Next Page Input Action |
 | **Gameplay Radial Menu** + Item Widget | Weapon/emote wheel with stick or mouse-angle selection. | `Canvas_Items` (required), `Image_Pointer`; item: `Text_Label`, `Image_Icon` | Items, Radius, Start Angle, Selection Stick, dead zones; *Set Selection Direction*, *Confirm Selection*; *On Item Highlighted/Selected* |
 | **Countdown Text** | A text block that counts down. | — (it's a text widget) | Format (m:ss, h:mm:ss, seconds, tenths), Use Real Time, Finished Text; *Start/Pause/Resume/Stop Countdown*, *On Countdown Finished* |
 | Gameplay Rotator | Option rotator with *Set Selected Option By Text*. | — | |
 | Gameplay Video Card Widget | A card button that previews a video on hover and expands. | `VideoDisplay` | Default Media Source, Play On Hover, Looping…; *Set Media Source* can be called before the card is constructed |
-| Gameplay Subtitle Display | Renders subtitles using the player's subtitle settings. | — | Subtitle Options (a *Gameplay Subtitle Display Options* asset), wrap width, preview |
-| Themed Border / Image / Text | Theme-driven widgets. See [Themes](/docs/gameplay-common-ui/themes). | — | tokens |
+| Gameplay Subtitle Display | Renders subtitles using the player's subtitle settings. | — | Subtitle Options (a *Subtitle Style* asset), wrap width, preview |
+| Themed Border / Image / Text / **Widget** / **Button** | Widgets that follow the theme. See [Themes](/docs/gameplay-common-ui/themes). | — | tokens |
 | **Gameplay Responsive Panel** | Shows its children side by side, and stacks them on physically small screens such as phones. | — | Can Stack Vertically |
 | **Gameplay Setting** | A single setting anywhere: pause menu, HUD, lobby. See [A few settings, anywhere](/docs/gameplay-common-ui/settings-screen#a-few-settings-anywhere). | — | Setting Name, Apply Immediately |
 | Gameplay Notification Host / Widget | See [Notifications](/docs/gameplay-common-ui/notifications). | | |
