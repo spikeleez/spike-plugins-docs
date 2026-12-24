@@ -26,6 +26,7 @@ class UGameplayButtonBase : public UCommonButtonBase
 |---|---|---|---|
 | `ButtonText` | `FText` |  | The primary localized label text for this button |
 | `ButtonTooltipText` | `FText` |  | Secondary descriptive text, often broadcast to subsystems for tooltip display |
+| `DisplayedInputAction` | `UInputAction*` |  | Action whose key shows in the Input Action Widget, without binding it. The Triggering Input Action, when set, wins. |
 | `ButtonLook` | `FGameplayButtonLook` |  | Look of the button. A child Blueprint makes a variant (primary, danger) by changing only this. |
 | `ButtonIcon` | `FSlateBrush` | `FSlateNoResource()` | Icon shown in Image_Icon; without an image it is hidden. |
 | `ContentMotion` | `FGameplayStateMotion` |  | Where Panel_Content moves in each state (a key that sinks takes its text with it). |
@@ -702,7 +703,7 @@ class UGameplayMenuScreen : public UGameplayActivatableWidget
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `Title` | `FText` |  | Title shown by Text_Title. |
-| `bPauseGameWhileActive` | `bool` | `false` | Pauses a standalone game while this menu is the active widget of its layer. |
+| `bPauseGameWhileActive` | `bool` | `false` | Pauses a standalone game while this menu is open, also under another screen of its layer (its settings). |
 | `bShowBackButton` | `bool` | `true` | Shows Button_Back (which closes the menu like the back action). |
 | `BackgroundBlurStrength` | `float` | `10.0f` | Strength applied to BackgroundBlur. |
 
@@ -1024,7 +1025,7 @@ class UGameplayCarousel : public UCommonUserWidget
 |---|---|---|---|
 | `bWrap` | `bool` | `true` | Going past the last page shows the first one (and the other way around). |
 | `AutoAdvanceInterval` | `float` | `6.0f` | Seconds between automatic page changes (0 disables auto-advance). |
-| `bPauseOnHover` | `bool` | `true` | Pauses auto-advance while the mouse is over the carousel. |
+| `bPauseOnHover` | `bool` | `true` | Pauses auto-advance while the mouse, or the focus of a keyboard or gamepad, is on the carousel. |
 | `IndicatorClass` | `TSubclassOf<UCommonButtonBase>` |  | Button created in Panel_Indicators for every page (selected = current page; clicking it shows that page). |
 | `PreviousPageInputAction` | `UInputAction*` |  | Input action that shows the previous page (e.g. left bumper). |
 | `NextPageInputAction` | `UInputAction*` |  | Input action that shows the next page (e.g. right bumper). |
@@ -1093,6 +1094,7 @@ class UGameplayRadialMenu : public UCommonUserWidget
 | **Get Items** |  | `const TArray<FGameplayRadialMenuItem>&` | Returns the items. |
 | **Set Selection Direction** | `FVector2D Direction` |  | Highlights the item in a stick-like direction (x right, y down, length 0..1); feed it from gameplay input when the menu has no focus. |
 | **Set Highlighted Index** | `int32 NewIndex` |  | Highlights an item directly (INDEX_NONE clears). |
+| **Step Highlight** | `int32 Direction` |  | Highlights the next item around the circle (1) or the previous one (-1). |
 | **Confirm Selection** |  | `bool` | Selects the highlighted item; returns false when nothing (or a disabled item) is highlighted. |
 | **Get Highlighted Index** |  | `int32` | Returns the highlighted item index (INDEX_NONE when none). |
 
@@ -1354,6 +1356,7 @@ class UGameplayVideoCardWidget : public UGameplayButtonBase
 | Event | Inputs | Returns | Description |
 |---|---|---|---|
 | **On Card State Changed** | `EGameplayVideoCardState NewState` |  | Called on every state transition; use to drive visual feedback. |
+| **On Player Opened** | `UGameplayVideoPlayerWidget* PlayerWidget` |  | Called before the screen of Player Class shows, to give it a title or anything else it needs. |
 | **On Play State Changed** | `bool bIsPlaying` |  | Called when play state changes; use to swap play/pause icon. |
 
 **Event dispatchers**
@@ -1779,6 +1782,15 @@ Scroll box for menus used with a mouse and with a gamepad: Scroll. When Focus Ch
 ```cpp no-numbers
 #include "Widgets/GameplayScrollBox.h"   // module GameplayCommonUI
 class UGameplayScrollBox : public UScrollBox
+```
+
+## UGameplayScaleBox
+
+Scale box that can have texts inside. The one of the engine gives its content a scale of zero while it has no size, as in the first frame of a screen. Texts report that as an error since Unreal 5.9. Shown in the editor as **Gameplay Scale Box**.
+
+```cpp no-numbers
+#include "Widgets/GameplayScaleBox.h"   // module GameplayCommonUI
+class UGameplayScaleBox : public UScaleBox
 ```
 
 ## UGameplaySubtitleDisplay

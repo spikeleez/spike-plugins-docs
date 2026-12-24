@@ -11,7 +11,7 @@ changes:
   - type: added
     text: 'A `UI Theme` also says which widgets, screens, dialogs and key icons are used. `Themed Widget` and `Themed Button` change with it, and so do the screens opened by tag.'
   - type: added
-    text: 'New widgets: toggle, option group, dropdown, slider and stepper, text field, card, action button with several presses or a cooldown, number text and input icon.'
+    text: 'New widgets: toggle, option group, dropdown, slider and stepper, text field, card, action button with several presses or a cooldown, number text, input icon and a scale box that is safe for texts.'
   - type: added
     text: 'Looks made with materials: `Material Image` sends hover, focus, press, selection, hold and progress to a material, and `Selection Highlight` slides one block over a list. `Button Look` changes the look of a button without a new class.'
   - type: added
@@ -84,6 +84,14 @@ changes:
     text: 'The video player and the video card had no sound and ignored the material of their image. A click on the card can open the player with its video.'
   - type: changed
     text: 'With the mouse, no button looks focused: `Hide Focus While Using Mouse` in the project settings. The first key or gamepad button shows the focus.'
+  - type: changed
+    text: 'Screens give the focus back to the control the player was on (`Auto Restore Focus` is on by default), also when the player changes between the mouse and a gamepad.'
+  - type: fixed
+    text: 'A button that was hidden by another screen played its old click when it was shown again.'
+  - type: fixed
+    text: 'With `Newest First`, a new notification was still drawn below the others.'
+  - type: fixed
+    text: 'The game stays paused while a settings screen is open over the pause menu.'
   - type: fixed
     text: 'The selected option is highlighted in the detail panel.'
   - type: fixed
