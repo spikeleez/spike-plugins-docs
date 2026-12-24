@@ -1,5 +1,5 @@
 ---
-/** Expands in place to list every registered manual. Hidden for a single manual. */
+/** Expands in place to list every registered manual. */
 import { siteConfig } from '@config/site';
 import { getDocCounts, getManualHref } from '@utils/docs';
 import { withBase } from '@utils/url';
@@ -15,16 +15,16 @@ const counts = await getDocCounts();
 const manuals = await Promise.all(
   siteConfig.manuals.map(async (manual) => ({ ...manual, href: await getManualHref(manual) }))
 );
-const plural = (n: number) => `${n} ${n === 1 ? 'doc' : 'docs'}`;
+const plural = (n: number) => `${n} ${n === 1 ? 'page' : 'pages'}`;
 ---
 
 <details class="switcher" data-switcher>
-  <summary aria-label={active ? `Switch manual, current: ${active.name}` : 'Choose a manual'}>
+  <summary aria-label={active ? `Switch plugin, current: ${active.name}` : 'Choose a plugin'}>
     <span class="accent-dot" aria-hidden="true"></span>
     <span class="switcher-text">
-      <strong>{active?.name ?? 'Choose a manual'}</strong>
+      <strong>{active?.name ?? 'Choose a plugin'}</strong>
       <small>
-        {active ? `v${active.version} · ${active.category}` : `${siteConfig.manuals.length} manuals`}
+        {active ? `v${active.version} · ${active.category}` : `${siteConfig.manuals.length} available`}
       </small>
     </span>
     <Icon name="chevrons" size={15} />
@@ -53,8 +53,8 @@ const plural = (n: number) => `${n} ${n === 1 ? 'doc' : 'docs'}`;
       }
     </ul>
     <a href={withBase('/hub')} class="switcher-foot">
-      <span>Open {siteConfig.site.hubLabel}</span>
-      <code>/hub</code>
+      <span>{siteConfig.site.hubLabel}</span>
+      <span aria-hidden="true">→</span>
     </a>
   </div>
 </details>

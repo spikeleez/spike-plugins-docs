@@ -14,7 +14,7 @@ export interface BlueprintGraphProps {
   title?: string;
   /** Optional footer caption */
   caption?: string;
-  /** Viewport height in pixels */
+  /** Viewport height in px at a 16px root: it grows with the text */
   height?: number;
   /** Load remote blueprintue.com iframe immediately instead of click facade */
   autoLoadEmbed?: boolean;
@@ -215,7 +215,7 @@ export default function BlueprintGraph({
           )}
           {isRemote && (
             <a href={remotePageHref} target="_blank" rel="noopener noreferrer" className="copy-btn">
-              Open source <ExternalLink size={11} />
+              Open source <ExternalLink size="0.6875rem" />
             </a>
           )}
           <button type="button" className="copy-btn" aria-pressed={expanded} onClick={toggleFullscreen}>
@@ -234,7 +234,7 @@ export default function BlueprintGraph({
         </div>
       </div>
 
-      <div className="bp-graph-stage" style={expanded ? undefined : { height }}>
+      <div className="bp-graph-stage" style={expanded ? undefined : { height: `${height / 16}rem` }}>
         {isRemote ? (
           embedLoaded ? (
             <iframe
@@ -250,7 +250,7 @@ export default function BlueprintGraph({
                 className="btn btn-primary"
                 onClick={() => setEmbedLoaded(true)}
               >
-                <Play size={14} fill="currentColor" />
+                <Play size="0.875rem" fill="currentColor" />
                 Load graph
               </button>
             </div>

@@ -45,6 +45,8 @@ const changelog = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: `./${contentRoot}/changelog` }),
   schema: z.object({
     version: z.string(),
+    /** Manual ID the release belongs to. Omitted or unknown ids use the first manual. */
+    manual: z.string().optional(),
     title: z.string(),
     date: z.coerce.date(),
     engineVersions: z.array(z.string()).default([]),

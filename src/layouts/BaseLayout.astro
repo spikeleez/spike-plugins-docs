@@ -1,6 +1,7 @@
 ---
-import '@fontsource-variable/inter/opsz.css';
-import '@fontsource-variable/inter/opsz-italic.css';
+// With the optical size axis: small text gets wider spacing and sturdier shapes by itself
+import '@fontsource-variable/google-sans/opsz.css';
+import '@fontsource-variable/google-sans/opsz-italic.css';
 import '@fontsource-variable/jetbrains-mono';
 import '@styles/index.css';
 import {
@@ -17,6 +18,8 @@ import MobileNav from '@components/core/MobileNav.astro';
 import SearchModal from '@components/core/SearchModal';
 import SiteFooter from '@components/core/SiteFooter.astro';
 import PageTransitions from '@components/motion/PageTransitions.astro';
+import PluginScene from '@components/theme/PluginScene.astro';
+import { getThemeCss, PLUGIN_ACCENT } from '@utils/theme';
 import WorkspaceBar from '@components/core/WorkspaceBar.astro';
 
 interface Props {
@@ -66,6 +69,9 @@ const motionFeatures = still
 const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
 const origin = Astro.site ?? Astro.url.origin;
 const canonicalUrl = new URL(Astro.url.pathname, origin);
+// The pages of a plugin with a theme wear it: colors, shapes and the scene behind them
+const pluginTheme = manual?.theme;
+const pageAccent = pluginTheme ? PLUGIN_ACCENT : accent;
 const searchScopes = siteConfig.manuals.map(({ id, name }) => ({ id, name }));
 ---
 
@@ -74,8 +80,9 @@ const searchScopes = siteConfig.manuals.map(({ id, name }) => ({ id, name }));
   lang={site.lang}
   data-theme={theme.defaultMode === 'light' ? 'light' : 'dark'}
   data-theme-mode={theme.defaultMode}
-  data-accent={accent}
-  data-page-accent={accent}
+  data-accent={pageAccent}
+  data-page-accent={pageAccent}
+  data-plugin={pluginTheme && manual.id}
   data-copy-code-disabled={features.copyCode ? undefined : ''}
   data-keyboard-nav={String(features.keyboardNav)}
   data-smooth-scroll={String(features.smoothScroll)}
@@ -87,6 +94,7 @@ const searchScopes = siteConfig.manuals.map(({ id, name }) => ({ id, name }));
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- Before any stylesheet: it has to be listening when the page is first drawn -->
     {motion.pageTransitions && <PageTransitions />}
+    <style is:inline set:html={getThemeCss(siteConfig.manuals)} />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
@@ -147,6 +155,8 @@ const searchScopes = siteConfig.manuals.map(({ id, name }) => ({ id, name }));
   </head>
   <body>
     <a href="#main-content" class="skip-link">Skip to content</a>
+
+    {pluginTheme?.scene && <PluginScene scene={pluginTheme.scene} />}
 
     <CommandRail />
 

@@ -3,6 +3,7 @@ import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import { siteConfig } from '@config/site';
 import {
+  docHref,
   formatDate,
   getDocManualId,
   getDocsNavigation,
@@ -33,6 +34,8 @@ const { prev, next } = features.prevNext
 
 const section = groups.find((group) => group.id === doc.data.section)?.label ?? doc.data.section;
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+/** First page of the manual: with a theme, it opens on the scene of the plugin */
+const isEntry = Boolean(manual) && (await getManualHref(manual!)) === docHref(doc.id);
 const showToc = features.toc && !doc.data.hideToc && tocHeadings.length > 0;
 const accent = manual?.accent ?? theme.accent;
 const engineVersions = doc.data.engineVersions ?? manual?.engineVersions ?? engine.versions;
@@ -41,6 +44,12 @@ const editUrl = getEditUrl(doc);
 const issueUrl = engine.repositoryUrl
   ? `${engine.repositoryUrl.replace(/\/+$/, '')}/issues/new?title=${encodeURIComponent(`Docs: ${doc.data.title}`)}`
   : undefined;
+const { support } = siteConfig.site;
+const cta = editUrl
+  ? { label: 'Edit on GitHub', href: editUrl, external: true }
+  : manual?.externalUrl
+    ? { label: manual.externalLabel ?? 'Get the plugin', href: manual.externalUrl, external: true }
+    : undefined;
 // Escaped so a literal "</script>" in the page can never close the JSON tag early
 const markdownSource = JSON.stringify(`# ${doc.data.title}\n\n${doc.data.description}\n\n${doc.body ?? ''}`)
   .replaceAll('<', '\\u003c');
@@ -61,7 +70,7 @@ const crumbs = [
   engineVersions={engineVersions}
   manual={manual}
   still={doc.data.still}
-  cta={editUrl ? { label: 'Edit on GitHub', href: editUrl, external: true } : undefined}
+  cta={cta}
 >
   {
     features.scrollProgress && (
@@ -71,7 +80,8 @@ const crumbs = [
     )
   }
 
-  <div class="docs-subbar mobile-only">
+  {/* `data-part` marks what changes from page to page: see `src/scripts/navigate.ts` */}
+  <div class="docs-subbar mobile-only" data-part="subbar">
     <span>{section} / <strong>{doc.data.title}</strong></span>
     {
       showToc && (
@@ -88,12 +98,12 @@ const crumbs = [
       <DocsNav manualId={manual?.id} />
     </aside>
 
-    <article class="docs-article">
+    <article class="docs-article" tabindex="-1" data-entry={isEntry ? (manual?.theme?.titles ?? '') : undefined}>
       <div
         data-pagefind-body
         data-pagefind-filter={manual ? `manual:${manual.id}` : undefined}
       >
-        <header class="doc-header" data-enter>
+        <header class="doc-header" data-enter data-part="header">
           <p class="eyebrow" data-pagefind-ignore>
             {section}{isHubMode && manual ? ` · ${manual.name}` : ''}
           </p>
@@ -110,11 +120,14 @@ const crumbs = [
           }
         </header>
 
-        <div class="prose" data-enter="late">
-          <slot />
+        <div class="doc-panel">
+          <div class="prose" data-enter="late" data-part="text">
+            <slot />
+          </div>
         </div>
       </div>
 
+      <div data-part="tail">
       <footer class="doc-footer">
         {
           doc.data.updatedAt && (
@@ -153,9 +166,11 @@ const crumbs = [
           </nav>
         )
       }
+      </div>
     </article>
 
     <aside class="inspector desktop-only" aria-label="Page tools" data-lenis-prevent>
+      <div class="inspector-tools" data-part="tools">
       {
         showToc && (
           <nav aria-label="On this page">
@@ -167,11 +182,9 @@ const crumbs = [
 
       {
         manual && (
-          <dl class="inspector-card">
-            <div>
-              <dt>Manual</dt>
-              <dd>{manual.name}</dd>
-            </div>
+          <div class="inspector-card">
+            <strong>{manual.name}</strong>
+            <dl>
             <div>
               <dt>Version</dt>
               <dd>
@@ -183,7 +196,8 @@ const crumbs = [
               <dt>Engine</dt>
               <dd>{formatEngineRange(engineVersions)}</dd>
             </div>
-          </dl>
+            </dl>
+          </div>
         )
       }
 
@@ -208,10 +222,24 @@ const crumbs = [
             </a>
           )
         }
+        {
+          support && (
+            <a
+              href={withBase(support.href)}
+              target={support.external ? '_blank' : undefined}
+              rel={support.external ? 'noopener noreferrer' : undefined}
+            >
+              <Icon name="help" size={15} />
+              {support.label}
+            </a>
+          )
+        }
+      </div>
       </div>
     </aside>
   </div>
 
+  <div data-part="extras">
   {
     showToc && (
       <dialog id="toc-sheet" class="sheet" aria-label="On this page" data-lenis-prevent>
@@ -227,55 +255,11 @@ const crumbs = [
   }
 
   <script id="page-source" type="application/json" set:html={markdownSource} />
+  </div>
 
   <script>
-    const bar = document.getElementById('reading-progress');
-    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc]'));
-    const headings = [...new Set(links.map((link) => link.dataset.toc ?? ''))]
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-    let activeId = '';
-    let queued = false;
-
-    const update = () => {
-      queued = false;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
-
-      // Last heading above the reading line; the final one once the page bottoms out
-      const atEnd = max > 0 && window.scrollY >= max - 2;
-      const current = atEnd
-        ? headings.at(-1)
-        : (headings.findLast((el) => el.getBoundingClientRect().top <= 140) ?? headings[0]);
-      if (!current || current.id === activeId) return;
-      activeId = current.id;
-      links.forEach((link) => {
-        if (link.dataset.toc === activeId) link.setAttribute('aria-current', 'true');
-        else link.removeAttribute('aria-current');
-      });
-      // One marker slides along the inspector list instead of jumping between links
-      const marked = document.querySelector<HTMLElement>('.inspector [data-toc][aria-current]');
-      const list = marked?.closest<HTMLElement>('.toc');
-      if (marked && list) {
-        list.style.setProperty('--toc-y', `${marked.offsetTop}px`);
-        list.style.setProperty('--toc-h', `${marked.offsetHeight}px`);
-      }
-    };
-    const queue = () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener('scroll', queue, { passive: true });
-    window.addEventListener('resize', queue, { passive: true });
-
-    // Keep the current page visible when a manual has a long sidebar
-    const sidebar = document.querySelector<HTMLElement>('.docs-sidebar');
-    const activeLink = sidebar?.querySelector<HTMLElement>('.docs-nav [aria-current="page"]');
-    if (sidebar && activeLink && activeLink.offsetTop > sidebar.clientHeight - 80) {
-      sidebar.scrollTop = activeLink.offsetTop - sidebar.clientHeight / 2;
-    }
+    import '../scripts/toc';
+    import '../scripts/navigate';
+    import '../scripts/liquid';
   </script>
 </BaseLayout>

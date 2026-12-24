@@ -8,6 +8,11 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /*
+     * The scale of the whole site: text, icons, spacing and panels are all in rem. 17px on phones up to
+     * 20px from a 1000px window on. A percentage, so the reader's own browser setting still counts.
+     */
+    font-size: clamp(106.25%, 89% + 0.577vw, 125%);
     scroll-behavior: smooth;
   }
 

@@ -15,11 +15,11 @@
   /* A variable, never `border-radius: inherit`: an explicit `inherit` anywhere inside
    * makes the browser restyle every child each time the card moves. */
   [data-tilt] {
-    --card-radius: 12px;
+    --card-radius: 0.75rem;
     position: relative;
   }
   .doc-pager a {
-    --card-radius: 8px;
+    --card-radius: 0.5rem;
   }
   .frame {
     --card-radius: var(--radius-md);
@@ -40,7 +40,7 @@
   }
   [data-live]:not([data-tilt-plain])::after {
     background: radial-gradient(
-      420px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+      26.25rem circle at var(--glare-x, 50%) var(--glare-y, 50%),
       var(--glare-color),
       transparent 70%
     );
@@ -55,13 +55,13 @@
     transition: transform var(--duration-slow) var(--ease-out);
   }
   .feature-card[data-over] .eyebrow {
-    transform: translateZ(34px);
+    transform: translateZ(2.125rem);
   }
   .feature-card[data-over] h3 {
-    transform: translateZ(24px);
+    transform: translateZ(1.5rem);
   }
   .feature-card[data-over] p {
-    transform: translateZ(12px);
+    transform: translateZ(0.75rem);
   }
 
   /* ---- Hover and press ----------------------------------------------------- */
@@ -95,17 +95,14 @@
       .btn:hover::before {
         content: '';
         position: absolute;
-        inset: 0 0 -4px;
+        inset: 0 0 -0.25rem;
       }
       .rail-btn:hover > svg {
         scale: 1.16;
       }
-      .docs-nav a:hover > span {
-        translate: 4px 0;
-      }
       .text-link:hover,
       .manual-card:hover .manual-open {
-        translate: 4px 0;
+        translate: 0.25rem 0;
       }
     }
   }
@@ -120,7 +117,6 @@
       scale var(--duration-slow) var(--ease-out);
   }
   .rail-btn > svg,
-  .docs-nav a > span,
   :is(.text-link, .manual-open),
   :is(.icon-btn, .copy-btn, .pill) {
     transition:
@@ -151,7 +147,11 @@
     transition: opacity var(--duration-base);
   }
   .rail-nav::before {
-    border-radius: 8px;
+    border-radius: 0.5rem;
+  }
+  /* Only as wide as the pages, which sit further right than their category */
+  .docs-nav::before {
+    left: calc(var(--indent) + 0.625rem);
   }
   [data-theme='light'] .rail-nav::before {
     background: var(--bg-surface);
@@ -206,7 +206,7 @@
   .pill-tabs[data-marker]::before {
     top: 0;
     border: 1px solid var(--accent-border);
-    border-radius: 5px;
+    border-radius: 0.3125rem;
     background: var(--accent-soft);
   }
   .pill-tabs[data-marker] button[aria-selected='true'] {
@@ -222,7 +222,7 @@
     height: 0;
     overflow: clip;
     /* Keeps the shadow of the panel */
-    overflow-clip-margin: 10px;
+    overflow-clip-margin: 0.625rem;
     opacity: 0;
     transition:
       height 380ms cubic-bezier(0.4, 0, 0.2, 1),
@@ -230,6 +230,21 @@
       content-visibility 380ms allow-discrete;
   }
   .switcher[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+
+  /* ---- Categories of the sidebar fold the same way ---------------------------- */
+  .nav-group::details-content {
+    height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      height 320ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity var(--duration-base),
+      content-visibility 320ms allow-discrete;
+  }
+  .nav-group[open]::details-content {
     height: auto;
     opacity: 1;
   }
@@ -285,7 +300,7 @@
     }
   }
 
-  .lightbox[open] .lightbox-stage img {
+  .lightbox[open] .lightbox-stage > * {
     animation: zoom-in 460ms var(--ease-out);
   }
   /* Dialogs use transitions, not keyframes: closing halfway through opening, or opening
@@ -313,13 +328,13 @@
     pointer-events: none;
   }
   .search:not([open]) {
-    transform: translateY(-14px) scale(0.98);
+    transform: translateY(-0.875rem) scale(0.98);
   }
   .drawer:not([open]) {
-    transform: translateX(-40px);
+    transform: translateX(-2.5rem);
   }
   .sheet:not([open]) {
-    transform: translateY(48px);
+    transform: translateY(3rem);
   }
   @starting-style {
     :is(.search, .drawer, .sheet)[open],
@@ -327,13 +342,13 @@
       opacity: 0;
     }
     .search[open] {
-      transform: translateY(-14px) scale(0.98);
+      transform: translateY(-0.875rem) scale(0.98);
     }
     .drawer[open] {
-      transform: translateX(-40px);
+      transform: translateX(-2.5rem);
     }
     .sheet[open] {
-      transform: translateY(48px);
+      transform: translateY(3rem);
     }
   }
   .hotspot-card:not([hidden]) {
@@ -378,11 +393,27 @@
   @keyframes enter {
     from {
       opacity: 0;
-      translate: 0 28px;
+      translate: 0 1.75rem;
     }
   }
 
+  /* Inside a manual only the text changes: `navigate.ts` moves it as a whole */
+  [data-soft] :is(.doc-header, .prose) > * {
+    animation: none !important;
+  }
+
   /* ---- Page transitions ----------------------------------------------------- */
+  /* The highlight of the rail slides to the icon of the next page */
+  .rail-btn[aria-current='page'] {
+    view-transition-name: rail-active;
+  }
+  ::view-transition-group(rail-active) {
+    z-index: 4;
+    animation-duration: 560ms;
+  }
+  :is([data-vt='theme'], [data-vt='accent']) .rail-btn {
+    view-transition-name: none !important;
+  }
   /* The shell stays put while pages fly past behind it */
   .rail {
     view-transition-name: rail;
@@ -446,7 +477,7 @@
   @keyframes slide-from-left {
     from {
       opacity: 0;
-      transform: translateX(-32px);
+      transform: translateX(-2rem);
     }
   }
 

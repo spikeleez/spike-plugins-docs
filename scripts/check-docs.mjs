@@ -40,6 +40,16 @@ if (!example && /'Your Plugin'/.test(configText)) {
 }
 if (siteConfig.manuals.length === 0) errors.push(`${where(configFile)}  manuals[] needs at least one entry`);
 
+for (const manual of siteConfig.manuals) {
+  for (const item of [{ src: manual.coverImage }, { src: manual.theme?.scene?.image }, ...(manual.gallery ?? [])]) {
+    for (const path of [item.src, item.poster]) {
+      if (path?.startsWith('/') && !existsSync(join(root, 'public', path))) {
+        errors.push(`${where(configFile)}  ${manual.id}: missing file public${path}`);
+      }
+    }
+  }
+}
+
 const manualIds = new Set(siteConfig.manuals.map((manual) => manual.id));
 const sectionIds = new Set(siteConfig.sidebarSections.map((section) => section.id));
 
@@ -74,6 +84,10 @@ for (const file of [...docs, ...walk(join(contentDir, 'changelog'))]) {
   const report = (list, index, message) => list.push(`${where(file, lineOf(prose, index))}  ${message}`);
 
   for (const match of prose.matchAll(LEFTOVER)) report(errors, match.index, `placeholder text "${match[0]}"`);
+
+  if (!isDoc && field('manual') && !manualIds.has(field('manual'))) {
+    report(errors, 0, `unknown manual "${field('manual')}"`);
+  }
 
   if (isDoc) {
     for (const name of ['title', 'description']) if (!field(name)) report(errors, 0, `frontmatter needs "${name}"`);

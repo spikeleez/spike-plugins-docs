@@ -286,6 +286,12 @@ if (root.dataset.smoothScroll === 'true' && window.matchMedia('(pointer: fine)')
       prevent: () => document.querySelector('dialog[open]') !== null,
     });
   };
+  // The page is about to jump (`navigate.ts`): whatever is left of the last wheel turn stops here
+  document.addEventListener('ue-kit:jump', () => {
+    lenis?.stop();
+    lenis?.start();
+  });
+  document.addEventListener('ue-kit:page', () => lenis?.resize());
   onMotionChange(() => void sync());
   if ('requestIdleCallback' in window) window.requestIdleCallback(() => void sync());
   else setTimeout(() => void sync(), 300);

@@ -1,7 +1,8 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { siteConfig, type ManualProjectConfig } from '@config/site';
+import { siteConfig, type ManualMedia, type ManualProjectConfig } from '@config/site';
 
 export type DocEntry = CollectionEntry<'docs'>;
+export type ReleaseEntry = CollectionEntry<'changelog'>;
 
 export interface SidebarItem {
   id: string;
@@ -37,6 +38,43 @@ export function getDocManualId(doc: DocEntry): string {
   const { manual } = doc.data;
   if (manual && siteConfig.manuals.some((m) => m.id === manual)) return manual;
   return siteConfig.manuals[0]?.id ?? 'main';
+}
+
+/** Release notes, newest first. */
+export async function getReleases(): Promise<ReleaseEntry[]> {
+  return (await getCollection('changelog')).sort(
+    (a, b) =>
+      b.data.date.valueOf() - a.data.date.valueOf() ||
+      b.data.version.localeCompare(a.data.version, 'en', { numeric: true })
+  );
+}
+
+/** Manual a release belongs to. Same fallback as the docs: the first manual. */
+export function getReleaseManual(release: ReleaseEntry): ManualProjectConfig | undefined {
+  return getManualConfig(release.data.manual);
+}
+
+export interface LaunchedManual {
+  manual: ManualProjectConfig;
+  /** Newest release note of the manual */
+  release?: ReleaseEntry;
+}
+
+/** Every manual, the one with the newest release first. */
+export async function getManualsByRelease(): Promise<LaunchedManual[]> {
+  const releases = await getReleases();
+  return siteConfig.manuals
+    .map((manual) => ({
+      manual,
+      release: releases.find((release) => getReleaseManual(release)?.id === manual.id),
+    }))
+    .sort((a, b) => (b.release?.data.date.valueOf() ?? 0) - (a.release?.data.date.valueOf() ?? 0));
+}
+
+/** Cover and gallery of a manual, ready for the fullscreen viewer. */
+export function getManualMedia(manual: ManualProjectConfig): ManualMedia[] {
+  const cover = manual.coverImage ? [{ src: manual.coverImage, alt: `${manual.name} cover` }] : [];
+  return [...cover, ...(manual.gallery ?? [])];
 }
 
 /** Path of the source file relative to the `docs` folder, extension included. */

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { withBase } from '@utils/url';
+import FullscreenButton from './FullscreenButton';
 
 export interface HotspotItem {
   /** Horizontal position in percent (0-100) */
@@ -48,6 +49,7 @@ export default function ImageHotspots({
 
       <div className="hotspots">
         <img src={withBase(src)} alt={alt} loading="lazy" decoding="async" />
+        <FullscreenButton items={[{ src, alt, caption }]} title={windowTitle ?? alt} />
 
         {hotspots.map((spot, idx) => {
           const open = idx === active;

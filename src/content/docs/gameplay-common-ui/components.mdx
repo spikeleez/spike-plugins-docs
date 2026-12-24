@@ -12,7 +12,7 @@ Like the screens, every component is a **C++ base** with optional/required bind 
 
 | Widget | What it does | Binds | Key settings |
 |---|---|---|---|
-| **Gameplay Button Base** | Text button with hover/press/disable/click/select animation states, tooltip broadcast and hold progress. | `Text_Button`, `ProgressBar_Hold` | Button Text, Button Tooltip Text (*Set Button Tooltip Text* at runtime refreshes a description panel showing it), the five *Animation States*; events *On Button Text Changed*, *On Button Style Changed*, *On Animation State Updated* |
+| **Gameplay Button Base** | Text button with hover, press, disable, click and select animation states, tooltip broadcast and hold progress. | `Text_Button`, `ProgressBar_Hold` | Button Text, Button Tooltip Text (*Set Button Tooltip Text* at runtime refreshes a description panel showing it), the five *Animation States*; events *On Button Text Changed*, *On Button Style Changed*, *On Animation State Updated* |
 | **Set Displayed Input Action** *(on Gameplay Button Base)* | Shows the key of an Enhanced Input action on the button without binding it. A *Triggering Input Action*, when set, wins. Null hides it. | — | — |
 | Gameplay Tab Button Base / **Gameplay Tab List Widget Base** | Tabs from descriptors (id, name, icon, button and content classes), dynamic and hidden tabs. | `LazyImage_Icon` (tab button) | Preregistered Tab Info Array; *Register Dynamic Tab*, *Set Tab Hidden State* |
 | Gameplay Bound Action Button | Action bar button with separate keyboard/gamepad styles. | — | Keyboard Style, Gamepad Style |

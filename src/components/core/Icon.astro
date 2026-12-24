@@ -3,6 +3,7 @@ import { icons, type IconName } from '@config/icons';
 
 interface Props {
   name: IconName;
+  /** In px at a 16px root: it grows with the text */
   size?: number;
 }
 
@@ -10,8 +11,8 @@ const { name, size = 18 } = Astro.props;
 ---
 
 <svg
-  width={size}
-  height={size}
+  width={`${size / 16}rem`}
+  height={`${size / 16}rem`}
   viewBox="0 0 24 24"
   fill="none"
   stroke="currentColor"

@@ -1,0 +1,36 @@
+---
+/**
+ * The world behind the pages of a plugin: its picture, a veil that keeps text readable, and a canvas
+ * with its lights and particles (`src/scripts/scene.ts`). Decoration only. Without JavaScript, or with
+ * motion off, the picture stays, still.
+ */
+import type { ManualScene } from '@config/site';
+import { withBase } from '@utils/url';
+
+interface Props {
+  scene: ManualScene;
+}
+
+const { scene } = Astro.props;
+const [fx, fy] = scene.focus ?? [0.5, 0.5];
+const { image, ...data } = scene;
+---
+
+<div class="plugin-scene" style={`--quiet:${scene.quiet ?? 0.55}`} data-scene={JSON.stringify(data)} aria-hidden="true" data-pagefind-ignore>
+  <img
+    class="scene-image"
+    src={withBase(image)}
+    alt=""
+    width={scene.size[0]}
+    height={scene.size[1]}
+    fetchpriority="high"
+    style={`object-position:${fx * 100}% ${fy * 100}%`}
+  />
+  <div class="scene-veil"></div>
+  <canvas></canvas>
+  <div class="scene-shade"></div>
+</div>
+
+<script>
+  import '../../scripts/scene';
+</script>

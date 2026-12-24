@@ -1,7 +1,8 @@
 ---
 /**
- * Filterable manual catalog. Cards are static HTML: without JavaScript the full
- * list stays usable and only the toolbar is hidden.
+ * Filterable list of plugins. Cards are static HTML: without JavaScript the full
+ * list stays usable and only the toolbar is hidden. One plugin needs no filters, and
+ * its card takes the whole row.
  */
 import type { ManualProjectConfig } from '@config/site';
 import Icon from '@components/core/Icon.astro';
@@ -20,6 +21,7 @@ const engines = [...new Set(manuals.flatMap((m) => m.engineVersions))].sort((a, 
 ---
 
 <div data-hub>
+  {manuals.length > 1 && (
   <div class="hub-tools" hidden data-hub-tools>
     <div class="hub-cats" role="group" aria-label="Category">
       <button type="button" class="pill" data-filter="" aria-pressed="true">All</button>
@@ -33,7 +35,7 @@ const engines = [...new Set(manuals.flatMap((m) => m.engineVersions))].sort((a, 
     </div>
     <label class="filter-input hub-search">
       <Icon name="search" size={13} />
-      <input type="search" placeholder="Filter manuals" aria-label="Filter manuals" />
+      <input type="search" placeholder="Filter plugins" aria-label="Filter plugins" />
     </label>
     {
       engines.length > 1 && (
@@ -46,14 +48,15 @@ const engines = [...new Set(manuals.flatMap((m) => m.engineVersions))].sort((a, 
       )
     }
   </div>
+  )}
 
-  <div class="hub-grid">
+  <div class="hub-grid" data-count={manuals.length}>
     {manuals.map((manual) => <ManualCard manual={manual} docCount={docCounts[manual.id]} />)}
   </div>
 
   <div role="status">
     <p class="search-empty" hidden data-hub-empty>
-      No manual matches these filters.
+      No plugin matches these filters.
       <button type="button" class="copy-btn" data-hub-reset>Clear filters</button>
     </p>
   </div>
@@ -63,7 +66,8 @@ const engines = [...new Set(manuals.flatMap((m) => m.engineVersions))].sort((a, 
   import { rearrange } from '../../scripts/rearrange';
 
   document.querySelectorAll<HTMLElement>('[data-hub]').forEach((hub) => {
-    const tools = hub.querySelector<HTMLElement>('[data-hub-tools]')!;
+    const tools = hub.querySelector<HTMLElement>('[data-hub-tools]');
+    if (!tools) return;
     const input = tools.querySelector('input')!;
     const select = tools.querySelector('select');
     const pills = [...tools.querySelectorAll<HTMLButtonElement>('[data-filter]')];

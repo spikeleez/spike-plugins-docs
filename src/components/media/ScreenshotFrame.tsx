@@ -62,11 +62,11 @@ export default function ScreenshotFrame({
           type="button"
           className="frame-media"
           onClick={() => setOpen(true)}
-          aria-label={`Inspect fullscreen: ${alt}`}
+          aria-label={`View in full screen: ${alt}`}
         >
           {image}
           <span className="frame-hint" aria-hidden="true">
-            <Maximize2 size={12} /> Inspect
+            <Maximize2 size="0.875rem" /> Full screen
           </span>
         </button>
       ) : (
@@ -79,6 +79,7 @@ export default function ScreenshotFrame({
           items={[{ src, alt, caption, meta }]}
           index={0}
           onIndexChange={() => {}}
+          startFullscreen
           onClose={() => setOpen(false)}
         />
       )}

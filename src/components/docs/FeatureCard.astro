@@ -6,13 +6,21 @@ interface Props {
   description: string;
   eyebrow?: string;
   href?: string;
+  /** Opens in a new tab */
+  external?: boolean;
 }
 
-const { title, description, eyebrow, href } = Astro.props;
+const { title, description, eyebrow, href, external } = Astro.props;
 const Tag = href ? 'a' : 'div';
 ---
 
-<Tag href={href ? withBase(href) : undefined} class="feature-card" data-tilt>
+<Tag
+  href={href ? withBase(href) : undefined}
+  class="feature-card"
+  data-tilt
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+>
   {eyebrow && <span class="eyebrow">{eyebrow}</span>}
   <h3>{title}</h3>
   <p>{description}</p>

@@ -5,8 +5,6 @@
     font-family: var(--font-sans);
     font-size: var(--text-md);
     line-height: 1.6;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-    font-optical-sizing: auto;
     overflow-x: clip;
   }
 
@@ -23,17 +21,17 @@
   h1 {
     font-size: var(--text-4xl);
     line-height: 1.17;
-    letter-spacing: -0.028em;
+    letter-spacing: -0.02em;
   }
   h2 {
     font-size: var(--text-3xl);
     line-height: 1.22;
-    letter-spacing: -0.024em;
+    letter-spacing: -0.016em;
   }
   h3 {
     font-size: var(--text-xl);
     line-height: 1.36;
-    letter-spacing: -0.012em;
+    letter-spacing: -0.006em;
   }
   h4 {
     font-size: var(--text-base);
@@ -45,12 +43,21 @@
   }
 
   code,
-  kbd,
   samp,
   pre {
     font-family: var(--font-mono);
-    font-feature-settings: normal;
     font-variant-ligatures: contextual;
+  }
+
+  .type-name {
+    font-family: var(--font-mono);
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+  }
+
+  /* Keys are labels, not code */
+  kbd {
+    font-family: var(--font-sans);
   }
 
   ::selection {
@@ -65,19 +72,19 @@
 
   .skip-link {
     position: fixed;
-    top: -100px;
-    left: 12px;
+    top: -6.25rem;
+    left: 0.75rem;
     z-index: 200;
     background: var(--accent);
     color: var(--accent-ink);
-    padding: 9px 14px;
+    padding: 0.5625rem 0.875rem;
     border-radius: var(--radius-sm);
     font-weight: 600;
     font-size: var(--text-sm);
   }
 
   .skip-link:focus {
-    top: 8px;
+    top: 0.5rem;
   }
 
   * {

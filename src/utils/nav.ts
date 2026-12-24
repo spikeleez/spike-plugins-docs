@@ -1,8 +1,8 @@
 import { siteConfig, type NavItem } from '@config/site';
 import { isActivePath } from './url';
 
-/** True when 2+ manuals are registered: enables `/hub` and the Manual Switcher. */
-export const isHubMode = siteConfig.manuals.length > 1;
+/** The site is a catalog of plugins: enables `/hub` and the Manual Switcher. */
+export const isHubMode = siteConfig.site.hub === 'always' || siteConfig.manuals.length > 1;
 
 export function getNavItems(): NavItem[] {
   return siteConfig.nav.filter((item) => {

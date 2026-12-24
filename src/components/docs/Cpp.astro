@@ -1,0 +1,16 @@
+---
+/** Inline code, colored when it is C++. Markdown does the same by itself (`astro.config.mjs`). */
+import { isCpp, tokenizeCpp } from '@utils/cpp';
+
+interface Props {
+  code: string;
+  class?: string;
+  /** Color it even if it does not look like C++ by itself */
+  force?: boolean;
+}
+
+const { code, class: className, force = false } = Astro.props;
+const tokens = force || isCpp(code) ? tokenizeCpp(code) : [{ text: code, className: undefined }];
+---
+
+<code class={className}>{tokens.map((token) => (token.className ? <span class={token.className}>{token.text}</span> : token.text))}</code>

@@ -1,16 +1,20 @@
 /**
  * Spike Plugins documentation.
- * One entry in `manuals` per plugin. A second entry turns on the hub at `/hub` and the manual switcher.
+ * One entry in `manuals` per plugin: it appears in the list, in the switcher of the docs and, ordered by
+ * the date of its newest release note, in the carousel of the home page.
  * All options are described in `types.ts`; `examples/site.config.ts` shows every one filled in.
  */
 import type { SiteConfig } from './types';
+import { gameplayCommonUI } from './themes/gameplay-common-ui.ts';
 
 export const siteConfig: SiteConfig = {
   site: {
     name: 'Spike Plugins',
     mark: 'SP',
     hubLabel: 'All plugins',
-    tagline: 'Documentation for the Unreal Engine plugins by Spike Plugins',
+    hub: 'always',
+    support: { label: 'Get help on Discord', href: 'https://discord.gg/uwDHqK89ew', external: true },
+    tagline: 'Documentation for our Unreal Engine plugins',
     description:
       'Guides, Blueprint nodes, class reference and release notes for the Unreal Engine plugins published on Fab by Spike Plugins.',
     lang: 'en',
@@ -21,9 +25,7 @@ export const siteConfig: SiteConfig = {
     name: 'Unreal Engine',
     versions: ['UE 5.7', 'UE 5.8', 'UE 5.9'],
     platforms: ['Win64', 'Mac', 'Linux'],
-    marketplaceUrl: 'https://www.fab.com/listings/57409a78-7021-4d09-8b92-9d0fae94e4a5',
-    repositoryUrl: 'https://github.com/spikeleez/spike-plugins-docs',
-    editDocsBaseUrl: 'https://github.com/spikeleez/spike-plugins-docs/edit/main/src/content/docs',
+    // `repositoryUrl` and `editDocsBaseUrl` stay out on purpose: they would show the repository to every reader
   },
 
   theme: {
@@ -66,7 +68,46 @@ export const siteConfig: SiteConfig = {
       engineVersions: ['UE 5.7', 'UE 5.8', 'UE 5.9'],
       entryHref: '/docs/gameplay-common-ui/overview',
       coverImage: '/media/gameplay-common-ui/cover.jpg',
+      theme: gameplayCommonUI,
+      gallery: [
+        {
+          src: '/media/gameplay-common-ui/showcase.mp4',
+          poster: '/media/gameplay-common-ui/showcase.jpg',
+          alt: 'The Examples Showcase running in the editor',
+          caption: 'Examples Showcase: every feature, one button each, running in your own project.',
+        },
+        {
+          src: '/media/gameplay-common-ui/transitions.mp4',
+          poster: '/media/gameplay-common-ui/transitions.jpg',
+          alt: 'Popups opening with slide, scale and custom transitions',
+          caption: 'Transitions: fade, slide, scale, combined or your own.',
+        },
+        {
+          src: '/media/gameplay-common-ui/notifications.mp4',
+          poster: '/media/gameplay-common-ui/notifications.jpg',
+          alt: 'Notifications with progress and key-bound actions',
+          caption: 'Notifications: channels, priority, progress and actions bound to keys.',
+        },
+        {
+          src: '/media/gameplay-common-ui/settings.mp4',
+          poster: '/media/gameplay-common-ui/settings.jpg',
+          alt: 'The settings menu being used',
+          caption: 'Settings menu: video, audio, gameplay, controls and accessibility.',
+        },
+        {
+          src: '/media/gameplay-common-ui/radial-menu.mp4',
+          poster: '/media/gameplay-common-ui/radial-menu.jpg',
+          alt: 'Radial menu following the mouse',
+          caption: 'Radial menu, for mouse and gamepad.',
+        },
+        {
+          src: '/media/gameplay-common-ui/dialog-confirm.jpg',
+          alt: 'Confirmation dialog over a dimmed level',
+          caption: 'Dialogs: confirm, warn and ask for text with one node.',
+        },
+      ],
       externalUrl: 'https://www.fab.com/listings/57409a78-7021-4d09-8b92-9d0fae94e4a5',
+      externalLabel: 'Get it on Fab',
     },
   ],
 
@@ -89,14 +130,13 @@ export const siteConfig: SiteConfig = {
   ],
 
   socials: [
-    { label: 'Fab', href: 'https://www.fab.com/listings/57409a78-7021-4d09-8b92-9d0fae94e4a5' },
     { label: 'Discord', href: 'https://discord.gg/uwDHqK89ew' },
-    { label: 'GitHub', href: 'https://github.com/spikeleez' },
   ],
 
   footer: {
     note: 'Spike Plugins. Unreal Engine is a trademark of Epic Games, Inc.',
     links: [
+      { label: 'All plugins', href: '/hub' },
       { label: 'All pages', href: '/docs' },
       { label: 'Changelog', href: '/changelog' },
     ],

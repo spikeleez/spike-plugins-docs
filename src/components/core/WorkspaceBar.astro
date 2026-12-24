@@ -17,7 +17,7 @@ const trail: Crumb[] = [{ label: siteConfig.site.name, href: '/' }, ...crumbs];
 ---
 
 <header class="workspace-bar desktop-only">
-  <nav class="crumbs" aria-label="Breadcrumb">
+  <nav class="crumbs" aria-label="Breadcrumb" data-part="crumbs">
     <ol>
       {
         trail.map((crumb, idx) => {
@@ -42,7 +42,7 @@ const trail: Crumb[] = [{ label: siteConfig.site.name, href: '/' }, ...crumbs];
       siteConfig.features.search && (
         <button type="button" class="search-trigger" data-open-search>
           <Icon name="search" size={14} />
-          <span>Search docs, CVars, nodes…</span>
+          <span>Search the docs</span>
           <kbd class="kbd" data-search-kbd>Ctrl K</kbd>
         </button>
       )

@@ -302,7 +302,7 @@ export default function SearchModal({ basePath, scopes, activeScope }: SearchMod
       }}
     >
       <div className="search-field">
-        <Search size={17} aria-hidden="true" />
+        <Search size="1.0625rem" aria-hidden="true" />
         <input
           type="search"
           autoFocus
@@ -311,7 +311,7 @@ export default function SearchModal({ basePath, scopes, activeScope }: SearchMod
           aria-controls="search-results"
           aria-activedescendant={results.length > 0 ? `search-result-${selected}` : undefined}
           aria-label="Search documentation"
-          placeholder="Search docs, CVars, nodes…"
+          placeholder="Search guides, nodes and classes"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={onInputKeyDown}
@@ -325,7 +325,7 @@ export default function SearchModal({ basePath, scopes, activeScope }: SearchMod
 
       {hasScopes && (
         <div className="search-scopes" role="group" aria-label="Search in">
-          {[{ id: ALL, name: 'All manuals' }, ...scopes].map((item) => (
+          {[{ id: ALL, name: 'All plugins' }, ...scopes].map((item) => (
             <button
               key={item.id}
               type="button"
@@ -372,7 +372,7 @@ export default function SearchModal({ basePath, scopes, activeScope }: SearchMod
                 <>
                   {' '}
                   <button type="button" className="copy-btn" onClick={() => setScope(ALL)}>
-                    Search all manuals
+                    Search all plugins
                   </button>
                 </>
               )}
@@ -390,7 +390,7 @@ export default function SearchModal({ basePath, scopes, activeScope }: SearchMod
         </span>
         {hasScopes && (
           <span>
-            <kbd className="kbd">Tab</kbd> Switch manual
+            <kbd className="kbd">Tab</kbd> Switch plugin
           </span>
         )}
         <span>Offline index</span>

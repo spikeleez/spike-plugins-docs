@@ -1,4 +1,6 @@
 ---
+import Cpp from './Cpp.astro';
+
 export type BlueprintPinType =
   | 'exec'
   | 'bool'
@@ -81,5 +83,5 @@ const columns = [
     }
   </div>
 
-  {cppSignature && <pre class="bp-signature" tabindex="0"><code>{cppSignature}</code></pre>}
+  {cppSignature && <pre class="bp-signature" tabindex="0"><Cpp code={cppSignature} force /></pre>}
 </div>

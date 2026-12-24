@@ -50,7 +50,7 @@ export default function CVarTable({ items, title = 'Console variables' }: CVarTa
       <div className="cvars-bar">
         <strong>{title}</strong>
         <label className="filter-input">
-          <Search size={13} aria-hidden="true" />
+          <Search size="0.8125rem" aria-hidden="true" />
           <input
             type="search"
             value={query}

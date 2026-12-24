@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Maximize2 } from 'lucide-react';
 import { withBase } from '@utils/url';
 import Lightbox from './Lightbox';
 
@@ -25,18 +26,18 @@ export default function MediaGallery({ items, columns = 2 }: MediaGalleryProps) 
             type="button"
             className="frame-media"
             onClick={() => setIndex(idx)}
-            aria-label={`Inspect fullscreen: ${item.alt}`}
+            aria-label={`View in full screen: ${item.alt}`}
           >
             <img src={withBase(item.src)} alt={item.alt} loading="lazy" decoding="async" />
             <span className="frame-hint" aria-hidden="true">
-              {idx + 1} / {items.length}
+              <Maximize2 size="0.875rem" /> Full screen
             </span>
           </button>
           {item.caption && <figcaption className="frame-caption">{item.caption}</figcaption>}
         </figure>
       ))}
       {index !== null && (
-        <Lightbox items={items} index={index} onIndexChange={setIndex} onClose={() => setIndex(null)} />
+        <Lightbox items={items} index={index} onIndexChange={setIndex} onClose={() => setIndex(null)} startFullscreen />
       )}
     </div>
   );

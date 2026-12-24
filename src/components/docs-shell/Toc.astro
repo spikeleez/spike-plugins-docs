@@ -1,5 +1,6 @@
 ---
 import type { MarkdownHeading } from 'astro';
+import { breakPoints, isTypeName } from '@utils/cpp';
 
 interface Props {
   headings: MarkdownHeading[];
@@ -12,8 +13,8 @@ const { headings } = Astro.props;
   {
     headings.map((heading) => (
       <li>
-        <a href={`#${heading.slug}`} data-depth={heading.depth} data-toc={heading.slug}>
-          {heading.text}
+        <a href={`#${heading.slug}`} class:list={[{ 'type-name': isTypeName(heading.text) }]} data-depth={heading.depth} data-toc={heading.slug}>
+          {breakPoints(heading.text).map((part, idx) => (idx ? <><wbr />{part}</> : part))}
         </a>
       </li>
     ))

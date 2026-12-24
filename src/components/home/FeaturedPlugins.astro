@@ -1,0 +1,346 @@
+---
+/**
+ * Spotlight at the top of the home page: every plugin, the newest release first. With more than one
+ * it becomes a carousel (buttons, dots, arrow keys, swipe). It never moves on its own.
+ * Slides share one grid cell, so changing them never moves the page. Without JavaScript the
+ * first one stays visible. The scenes behind the slides are `[data-world]`, in `Home.astro`.
+ */
+import { siteConfig } from '@config/site';
+import Icon from '@components/core/Icon.astro';
+import FullscreenButton from '@components/media/FullscreenButton';
+import { formatDate, getManualHref, getManualMedia, type LaunchedManual } from '@utils/docs';
+import { PLUGIN_ACCENT } from '@utils/theme';
+import { withBase } from '@utils/url';
+
+interface Props {
+  launched: LaunchedManual[];
+}
+
+const { launched } = Astro.props;
+const slides = await Promise.all(
+  launched.map(async ({ manual, release }) => {
+    const docs = { label: 'Read the docs', href: await getManualHref(manual) };
+    const store = manual.externalUrl
+      ? { label: manual.externalLabel ?? 'Get the plugin', href: manual.externalUrl, external: true }
+      : undefined;
+    return { manual, release, docs, store, media: getManualMedia(manual) };
+  })
+);
+const many = slides.length > 1;
+---
+
+<section
+  class="spotlight"
+  data-spotlight
+  aria-roledescription={many ? 'carousel' : undefined}
+  aria-label="Latest plugins"
+>
+  <div class="spotlight-stage">
+    {
+      slides.map(({ manual, release, docs, store, media }, idx) => (
+        <article
+          class="spotlight-slide"
+          data-slide
+          data-active={idx === 0 ? '' : undefined}
+          inert={idx > 0}
+          data-plugin={manual.theme && manual.id}
+          data-accent={manual.theme ? PLUGIN_ACCENT : (manual.accent ?? siteConfig.theme.accent)}
+          aria-roledescription={many ? 'slide' : undefined}
+          aria-label={many ? `${idx + 1} of ${slides.length}: ${manual.name}` : undefined}
+        >
+          <div class="spotlight-text">
+            <p class="eyebrow">{idx === 0 ? 'Latest release' : manual.category}</p>
+            <h2>{manual.name}</h2>
+            <p class="lead">{manual.tagline}</p>
+            <div class="spotlight-actions">
+              <a href={withBase(docs.href)} class="btn btn-primary btn-lg">{docs.label}</a>
+              {store && (
+                <a href={store.href} class="btn btn-secondary btn-lg" target="_blank" rel="noopener noreferrer">
+                  {store.label}
+                  <Icon name="external" size={14} />
+                </a>
+              )}
+            </div>
+            <dl class="facts">
+              <div>
+                <dt>Version</dt>
+                <dd>{manual.version}</dd>
+              </div>
+              {release && (
+                <div>
+                  <dt>Released</dt>
+                  <dd>
+                    <time datetime={release.data.date.toISOString().slice(0, 10)}>{formatDate(release.data.date)}</time>
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt>Engine</dt>
+                <dd>{manual.engineVersions.map((version) => version.replace(/^\D+/, '')).join(', ')}</dd>
+              </div>
+            </dl>
+          </div>
+          {manual.coverImage && (
+            <div
+              class="spotlight-media frame"
+              data-tilt="4"
+              data-weight="0.2"
+              data-plugin-cover={manual.theme && manual.id}
+              data-docs={withBase(docs.href)}
+            >
+              <img
+                src={withBase(manual.coverImage)}
+                alt={`${manual.name} cover`}
+                width="1920"
+                height="1080"
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                fetchpriority={idx === 0 ? 'high' : undefined}
+              />
+              <FullscreenButton client:idle items={media} title={manual.name} actions={store ? [docs, store] : [docs]} cover />
+            </div>
+          )}
+        </article>
+      ))
+    }
+  </div>
+
+  {
+    many && (
+      <div class="spotlight-controls" data-spotlight-controls hidden>
+        <button type="button" class="icon-btn" aria-label="Previous plugin" data-step="-1">
+          <Icon name="back" />
+        </button>
+        <div class="spotlight-dots" role="group" aria-label="Choose a plugin">
+          {slides.map(({ manual }, idx) => (
+            <button type="button" aria-label={`Show ${manual.name}`} aria-current={idx === 0 ? 'true' : undefined} data-goto={idx}>
+              <span>{manual.name}</span>
+            </button>
+          ))}
+        </div>
+        <button type="button" class="icon-btn" aria-label="Next plugin" data-step="1">
+          <Icon name="next" />
+        </button>
+        <p class="sr-only" aria-live="polite" data-spotlight-status />
+      </div>
+    )
+  }
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-spotlight]').forEach((root) => {
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
+    const controls = root.querySelector<HTMLElement>('[data-spotlight-controls]');
+    if (!controls || slides.length < 2) return;
+    const dots = [...controls.querySelectorAll<HTMLButtonElement>('[data-goto]')];
+    const worlds = [...document.querySelectorAll<HTMLElement>('[data-world]')];
+    const status = controls.querySelector<HTMLElement>('[data-spotlight-status]')!;
+    let current = 0;
+
+    const show = (next: number) => {
+      const target = (next + slides.length) % slides.length;
+      if (target === current) return;
+      // Where the new slide comes from: the side the reader is moving to
+      root.style.setProperty('--dir', next > current ? '1' : '-1');
+      current = target;
+      slides.forEach((slide, idx) => {
+        slide.toggleAttribute('data-active', idx === current);
+        slide.inert = idx !== current;
+      });
+      worlds.forEach((world) => world.toggleAttribute('data-active', Number(world.dataset.world) === current));
+      dots.forEach((dot, idx) => {
+        if (idx === current) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+      status.textContent = slides[current].getAttribute('aria-label') ?? '';
+    };
+
+    controls.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLElement>('button');
+      if (button?.dataset.step) show(current + Number(button.dataset.step));
+      else if (button?.dataset.goto) show(Number(button.dataset.goto));
+    });
+    controls.addEventListener('keydown', (event) => {
+      const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+      if (!step) return;
+      event.preventDefault();
+      show(current + step);
+      // The focus follows on the dots, so the ring is always on the plugin being shown
+      if ((event.target as HTMLElement).dataset.goto) dots[current].focus();
+    });
+
+    // Swipe with a finger. The page keeps its vertical scroll (`touch-action: pan-y`).
+    let startX: number | undefined;
+    const stage = root.querySelector<HTMLElement>('.spotlight-stage')!;
+    stage.addEventListener('pointerdown', (event) => {
+      startX = event.pointerType === 'touch' ? event.clientX : undefined;
+    });
+    stage.addEventListener('pointerup', (event) => {
+      if (startX === undefined) return;
+      const moved = event.clientX - startX;
+      startX = undefined;
+      if (Math.abs(moved) > 48) show(current + (moved < 0 ? 1 : -1));
+    });
+    stage.addEventListener('pointercancel', () => (startX = undefined));
+
+    controls.hidden = false;
+  });
+</script>
+
+<style>
+  .spotlight-stage {
+    display: grid;
+    touch-action: pan-y;
+  }
+  .spotlight-slide {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.42fr);
+    align-items: center;
+    gap: clamp(2.25rem, 5vw, 5rem);
+    /* The old slide is gone before the new one is readable */
+    opacity: 0;
+    visibility: hidden;
+    translate: calc(var(--dir, 1) * 2.25rem) 0;
+    transition:
+      opacity 160ms ease-in,
+      visibility 0s 160ms,
+      translate 0s 160ms;
+  }
+  .spotlight-slide[data-active] {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition:
+      opacity 420ms ease-out 140ms,
+      visibility 0s 140ms,
+      translate 620ms var(--ease-out) 140ms;
+  }
+  :global([data-motion='off']) .spotlight-slide,
+  :global([data-motion='off']) .spotlight-slide[data-active] {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spotlight-slide,
+    .spotlight-slide[data-active] {
+      transition: none;
+    }
+  }
+  .spotlight h2 {
+    font-size: var(--text-hero);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+  .spotlight .lead {
+    margin-top: 1.25rem;
+    max-width: 48ch;
+    font-size: var(--text-lg);
+  }
+  .spotlight-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.25rem;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .facts dt {
+    font-size: var(--text-xs);
+    line-height: 1.25rem;
+    color: var(--text-muted);
+  }
+  .facts dd {
+    font-size: var(--text-md);
+    line-height: 1.5rem;
+    font-weight: 500;
+  }
+  .spotlight-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    background: #060709;
+  }
+  .spotlight-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+  .spotlight-dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+  .spotlight-dots button {
+    padding: 0.5rem 0.875rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    line-height: 1.25rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition:
+      color var(--duration-base),
+      background-color var(--duration-base);
+  }
+  .spotlight-dots button:hover {
+    color: var(--text-primary);
+  }
+  .spotlight-dots [aria-current] {
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    border-color: var(--border-default);
+  }
+  @media (max-width: 1139px) {
+    /* The next slide waits a little to the side, where phones have no margin to hide it */
+    .spotlight-stage {
+      overflow-x: clip;
+    }
+    .spotlight-slide {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      align-content: start;
+    }
+    .spotlight-media {
+      order: -1;
+    }
+  }
+  @media (max-width: 700px) {
+    .spotlight-actions .btn {
+      flex: 1 1 100%;
+    }
+    /* Names would wrap: plain dots with a comfortable touch target */
+    .spotlight-dots button {
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2.25rem;
+      padding: 0;
+      background: none;
+      border: 0;
+    }
+    .spotlight-dots span {
+      width: 0.5rem;
+      height: 0.5rem;
+      overflow: hidden;
+      border-radius: 50%;
+      background: var(--border-strong);
+      text-indent: 1.25rem;
+    }
+    .spotlight-dots [aria-current] {
+      background: none;
+    }
+    .spotlight-dots [aria-current] span {
+      background: var(--accent);
+    }
+  }
+</style>

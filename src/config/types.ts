@@ -44,6 +44,94 @@ export interface SidebarSectionConfig {
   order: number;
 }
 
+/** One picture or clip of a plugin, shown in the fullscreen viewer of its card. */
+export interface ManualMedia {
+  /** Path inside `public/`. `.mp4` and `.webm` files are played as video. */
+  src: string;
+  alt: string;
+  caption?: string;
+  /** Still shown before a video starts, and in the film strip */
+  poster?: string;
+}
+
+/** Colors of a plugin theme, for one mode. Any CSS color works. */
+export interface ThemePalette {
+  /** Behind everything; the scene fades into it */
+  canvas: string;
+  /** Panels that float over the scene (sidebar, text, page tools). Keep it at 85% opacity or more */
+  panel: string;
+  /** Solid surfaces: cards, menus, dialogs */
+  surface: string;
+  elevated: string;
+  inset: string;
+  text: string;
+  textSecondary: string;
+  textMuted: string;
+  /** Hairlines are mixed from this color */
+  line: string;
+  accent: string;
+  accentHover: string;
+  /** The accent as text: needs 4.5:1 on `surface` */
+  accentText: string;
+  /** Text on an accent fill */
+  accentInk: string;
+  /** How much the canvas covers the scene, 0 to 1 */
+  veil: number;
+}
+
+/** A point in the pixels of the scene image. */
+export type ScenePoint = [x: number, y: number];
+
+/** A light of the picture that comes alive: it switches on when the plugin opens, then breathes. */
+export type SceneLight =
+  | { kind: 'strip'; from: ScenePoint; to: ScenePoint; color: string; width: number }
+  | { kind: 'ring'; at: ScenePoint; radius: number; color: string; width: number }
+  | { kind: 'glow'; at: ScenePoint; radius: number; color: string };
+
+export interface SceneParticles {
+  /** `dust` floats everywhere, `embers` rise from the points in `from` */
+  kind: 'dust' | 'embers';
+  /** Number on a 1600x900 window */
+  count: number;
+  colors: string[];
+  from?: ScenePoint[];
+}
+
+export interface ManualScene {
+  /** Wide picture inside `public/`, without text or UI in it */
+  image: string;
+  /** Size of the picture that the points below are measured in */
+  size: [width: number, height: number];
+  /** Part of the picture that stays visible on every screen, 0 to 1 */
+  focus?: [x: number, y: number];
+  lights?: SceneLight[];
+  particles?: SceneParticles[];
+  /** Brightness of lights and particles while the page is read, 0 to 1 (default 0.5). The arrival is always bright. */
+  strength?: number;
+  /** How far the scene steps back behind a page of text, 0 to 1 (default 0.55). The first page shows more of it. */
+  quiet?: number;
+}
+
+/**
+ * Look of a plugin. Its pages take these colors, shapes and scene, and opening the plugin turns the
+ * site into it. Write one per plugin in `src/config/themes/`.
+ */
+export interface ManualTheme {
+  dark: ThemePalette;
+  light: ThemePalette;
+  shape: {
+    /** Corners of the large panels, in px */
+    panel: number;
+    /** Corners of cards, code and media, in px */
+    card: number;
+    /** Buttons, search and menu entries */
+    controls: 'pill' | 'soft' | 'sharp';
+  };
+  /** `caps` sets the title of the first page in capitals */
+  titles?: 'caps';
+  scene?: ManualScene;
+}
+
 export interface ManualProjectConfig {
   /** Unique ID referenced by `manual` in doc frontmatter */
   id: string;
@@ -61,12 +149,18 @@ export interface ManualProjectConfig {
   engineVersions: string[];
   /** Page that opens the manual. Defaults to its first page in the sidebar. */
   entryHref?: string;
-  /** Optional cover image inside `public/` */
+  /** Optional cover image inside `public/`. Drawn whole at 16:9, never cropped. */
   coverImage?: string;
+  /** Captures and clips for the fullscreen viewer, after the cover */
+  gallery?: ManualMedia[];
   /** Optional per-manual accent color override */
   accent?: AccentPreset;
+  /** Colors, shapes and animated scene of its pages. Wins over `accent`. */
+  theme?: ManualTheme;
   /** Optional Fab / Marketplace / Repo URL */
   externalUrl?: string;
+  /** Label of the button to `externalUrl` (default: "Get the plugin") */
+  externalLabel?: string;
 }
 
 export interface SocialLink {
@@ -84,6 +178,10 @@ export interface SiteConfig {
     badge?: string;
     /** Name of the multi-manual catalog at `/hub` */
     hubLabel: string;
+    /** `auto` opens the catalog from the second manual on, `always` from the first */
+    hub?: 'auto' | 'always';
+    /** Where readers get help. Shown in the page tools of every doc and on the home page. */
+    support?: LinkItem;
     /** Concise tagline for meta tags and hero defaults */
     tagline: string;
     /** Default SEO description */
@@ -105,10 +203,14 @@ export interface SiteConfig {
     platforms: string[];
     /** Optional link to Fab / Unreal Marketplace / Asset Store */
     marketplaceUrl?: string;
-    /** Optional GitHub repository URL for source / issues */
+    /**
+     * Optional GitHub repository URL for source / issues. PUBLIC: it adds "Report an issue"
+     * and "GitHub releases" links for every reader. Leave it out to keep the repository out of the site.
+     */
     repositoryUrl?: string;
     /**
-     * Optional base URL for "Edit this page on GitHub" links in docs.
+     * Optional base URL for "Edit this page on GitHub" links in docs. PUBLIC: every reader
+     * sees the button. Leave it out unless you want contributions from readers.
      * Example: "https://github.com/your-user/your-repo/edit/main/src/content/docs"
      */
     editDocsBaseUrl?: string;

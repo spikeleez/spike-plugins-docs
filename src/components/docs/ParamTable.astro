@@ -1,4 +1,6 @@
 ---
+import Cpp from './Cpp.astro';
+
 export interface ParamDefinition {
   name: string;
   type: string;
@@ -34,8 +36,8 @@ const { params, nameLabel = 'Property' } = Astro.props;
               <code>{item.name}</code>
               {item.required && <span class="param-required">required</span>}
             </th>
-            <td><code class="param-type">{item.type}</code></td>
-            <td>{item.default ? <code>{item.default}</code> : <span class="text-muted">—</span>}</td>
+            <td><Cpp code={item.type} class="param-type" /></td>
+            <td>{item.default ? <Cpp code={item.default} /> : <span class="text-muted">—</span>}</td>
             <td>{item.description}</td>
           </tr>
         ))

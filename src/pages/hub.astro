@@ -10,27 +10,22 @@ const docCounts = await getDocCounts();
 const pageCount = Object.values(docCounts).reduce((sum, count) => sum + count, 0);
 
 const stats = [
-  { value: String(manuals.length), label: manuals.length === 1 ? 'manual' : 'manuals' },
-  { value: String(pageCount), label: 'searchable pages' },
+  { value: String(manuals.length), label: manuals.length === 1 ? 'plugin' : 'plugins' },
+  { value: String(pageCount), label: 'pages' },
   { value: formatEngineRange(engine.versions), label: engine.name },
 ];
 ---
 
 <BaseLayout
   title={site.hubLabel}
-  description="Every plugin manual, tool and technical reference published in this hub."
+  description={site.description}
   version={site.badge}
-  cta={{ label: 'Add a manual', href: '/docs/configuration' }}
 >
   <div class="container page">
     <header class="hub-head" data-enter>
       <div>
-        <p class="eyebrow">{site.hubLabel}</p>
-        <h1>One repository. Unlimited public plugin manuals.</h1>
-        <p class="lead">
-          Pick a plugin to open its manual. Each one keeps its own sidebar, version, engine support
-          and accent color.
-        </p>
+        <h1>{site.hubLabel}</h1>
+        <p class="lead">{site.description}</p>
       </div>
       <dl>
         {
@@ -54,15 +49,15 @@ const stats = [
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 24px 48px;
-    margin-bottom: 32px;
+    gap: 1.5rem 3rem;
+    margin-bottom: 3rem;
   }
   .hub-head > div {
-    flex: 1 1 420px;
-    max-width: 640px;
+    flex: 1 1 26.25rem;
+    max-width: 40rem;
   }
   .lead {
-    margin-top: 12px;
+    margin-top: 0.75rem;
   }
   dl {
     display: flex;
@@ -73,28 +68,28 @@ const stats = [
   dl > div {
     display: flex;
     flex-direction: column-reverse;
-    padding: 12px 20px;
+    padding: 1rem 1.5rem;
   }
   dl > div + div {
     border-left: 1px solid var(--border-subtle);
   }
   dt {
-    font-size: var(--text-2xs);
+    font-size: var(--text-xs);
     color: var(--text-muted);
   }
   dd {
     font-size: 1.125rem;
-    line-height: 26px;
+    line-height: 1.625rem;
     font-weight: 600;
     white-space: nowrap;
   }
-  @media (max-width: 560px) {
+  @media (max-width: 640px) {
     dl {
       width: 100%;
     }
     dl > div {
       flex: 1;
-      padding-inline: 14px;
+      padding-inline: 0.875rem;
     }
   }
 </style>

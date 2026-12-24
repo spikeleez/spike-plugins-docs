@@ -5,6 +5,7 @@ import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
+import { breakPoints, isCpp, isTypeName, tokenizeCpp } from './src/utils/cpp.ts';
 
 /**
  * Automatically derives `site` and `base` for GitHub Pages deployments.
@@ -124,6 +125,7 @@ const LIGHT_CONTRAST = {
  * Zero-dependency Shiki transformer that renders every fence as an IDE window
  * at build time (no layout shift, works without JavaScript):
  * - `title="Source/MyPlugin/MyActor.h"` -> filename in the header
+ * - the language as a colored badge, next to the filename or on its own
  * - `{2,5-8}` -> highlighted lines
  * - line numbers on blocks of 3+ lines (`no-numbers` hides, `numbers` forces)
  * - `diff` fences, or `// [!code ++]` / `// [!code --]` markers -> added/removed lines
@@ -184,10 +186,12 @@ const ideCodeTransformer = {
       el('i', {}),
       el('i', {}),
     ]);
+    // Diagrams and console output have no language worth a badge
+    const badge = isPlain && label === 'Text' ? [] : [el('span', { class: 'code-lang', 'data-lang': label }, [label])];
     const header = el('div', { class: 'code-head', 'data-pagefind-ignore': '' }, [
       dots,
-      el('span', { class: title ? 'code-title' : 'code-title code-title-lang' }, [title ?? label]),
-      ...(title ? [el('span', { class: 'code-lang' }, [label])] : []),
+      ...badge,
+      el('span', { class: 'code-title' }, title ? [title] : []),
       el('button', { type: 'button', class: 'copy-btn', 'data-copy-code': '' }, ['Copy']),
     ]);
     root.children = [el('div', { class: 'code-window kit-block' }, [header, pre])];
@@ -208,6 +212,95 @@ const markdownBasePath = {
       if (!prefix || typeof url !== 'string' || !/^\/(?!\/)/.test(url)) return;
       if (url === prefix || url.startsWith(`${prefix}/`)) return;
       ctx.setProperty(node, key, prefix + url);
+    },
+  },
+};
+
+/**
+ * Colors C++ written as `inline code`, like the code windows do, and marks where long names may break.
+ * Only cells of tables that lack the room use those marks (`prose.css`).
+ */
+const inlineCpp = {
+  name: 'ue-kit-inline-cpp',
+  element: {
+    filter: ['code'],
+    visit(node, ctx) {
+      if (ctx.parent(node)?.tagName === 'pre' || node.children.some((child) => child.type !== 'text')) return;
+      const code = ctx.textContent(node);
+      const cpp = isCpp(code);
+      if (!cpp && breakPoints(code).length === 1) return;
+      ctx.setField(
+        node,
+        'children',
+        (cpp ? tokenizeCpp(code) : [{ text: code }]).flatMap(({ text, className }, idx, all) => {
+          const parts = breakPoints(text).flatMap((part, at) =>
+            at ? [el('wbr', {}), { type: 'text', value: part }] : [{ type: 'text', value: part }]
+          );
+          // `<` and `::` usually end a plain token, with the next name in a token of its own
+          const opens = /(?:<|::)$/.test(all[idx - 1]?.text ?? '') ? [el('wbr', {})] : [];
+          return [...opens, ...(className ? [el('span', { class: className }, parts)] : parts)];
+        })
+      );
+    },
+  },
+};
+
+/** Headings that are only the name of a class are code too. */
+const typeHeadings = {
+  name: 'ue-kit-type-headings',
+  element: {
+    filter: ['h2', 'h3', 'h4'],
+    visit(node, ctx) {
+      if (isTypeName(ctx.textContent(node))) ctx.setProperty(node, 'className', ['type-name']);
+    },
+  },
+};
+
+const isElement = (node, tagName) => node.type === 'element' && node.tagName === tagName;
+
+/**
+ * Reference tables (three columns and a "Description") do not fit next to a sidebar: the description
+ * goes under its row, over the whole width. Styled as `.ref-table` in `prose.css`. Every other table
+ * gets the names of its columns, for phones.
+ */
+const referenceTables = {
+  name: 'ue-kit-reference-tables',
+  element: {
+    filter: ['table'],
+    visit(node, ctx) {
+      const rows = (tag) =>
+        node.children
+          .filter((child) => isElement(child, tag))
+          .flatMap((part) => part.children.filter((child) => isElement(child, 'tr')));
+      const cells = (row, tag) => row.children.filter((child) => isElement(child, tag));
+      const [head] = rows('thead');
+      const labels = head ? cells(head, 'th').map((cell) => ctx.textContent(cell).trim()) : [];
+      if (labels.length === 4 && labels[3] === 'Description') ctx.setProperty(node, 'className', ['ref-table']);
+      else {
+        // Room every column needs to keep its names in one piece: 8px a letter, plus the padding
+        const need = labels.map((_, idx) =>
+          Math.max(
+            150,
+            ...rows('tbody').flatMap((row) => {
+              const cell = cells(row, 'td')[idx];
+              return (cell?.children ?? [])
+                .filter((child) => isElement(child, 'code'))
+                .flatMap((code) => ctx.textContent(code).split(/\s+/))
+                .map((word) => word.length * 8 + 54);
+            })
+          )
+        );
+        const total = need.reduce((sum, width) => sum + width, 0) + 60;
+        if (labels.length === 4 && total > 660) {
+          // Four columns of text: same layout, with the name of the last column in front of it
+          ctx.setProperty(node, 'className', ['ref-table']);
+          ctx.setProperty(node, 'data-name-last', '');
+        } else if (total > 560) ctx.setProperty(node, 'data-dense', total > 730 ? 'wide' : 'mid');
+      }
+      // Shown on phones, where the header row is gone and the cells are stacked
+      for (const row of rows('tbody')) {
+        cells(row, 'td').forEach((cell, idx) => ctx.setProperty(cell, 'data-label', labels[idx]));
+      }
     },
   },
 };
@@ -241,7 +334,7 @@ export default defineConfig({
     sitemap({ filter: (page) => !/\/dev\/?$/.test(page) }),
   ],
   markdown: {
-    processor: satteri({ hastPlugins: [markdownBasePath] }),
+    processor: satteri({ hastPlugins: [markdownBasePath, inlineCpp, typeHeadings, referenceTables] }),
     shikiConfig: {
       themes: {
         dark: 'one-dark-pro',

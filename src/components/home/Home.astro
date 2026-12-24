@@ -1,234 +1,198 @@
 ---
 /**
- * Home of Spike Plugins: the studio first, then every plugin of `siteConfig.manuals`.
- * A plugin with an entry in `showcase` gets its own tour below the catalog.
+ * Home of the studio: the newest plugins in a carousel, the list of all of them, the latest
+ * releases and where to go next. Everything comes from `siteConfig` and the content folders, so a
+ * new plugin only needs its entry in `manuals`. What one plugin does belongs in its own overview.
  */
-import { getCollection } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { siteConfig } from '@config/site';
-import EngineCompat from '@components/docs/EngineCompat.astro';
 import FeatureCard from '@components/docs/FeatureCard.astro';
-import ParticleField from '@components/fx/ParticleField';
-import ManualCard from '@components/hub/ManualCard.astro';
-import RenderPassViewer from '@components/media/RenderPassViewer';
-import VideoShowcase from '@components/media/VideoShowcase';
-import { formatDate, getDocCounts, getManualHref } from '@utils/docs';
+import HubCatalog from '@components/hub/HubCatalog.astro';
+import { formatDate, getDocCounts, getManualsByRelease, getReleaseManual, getReleases } from '@utils/docs';
 import { withBase } from '@utils/url';
+import FeaturedPlugins from './FeaturedPlugins.astro';
 
-const { site, manuals, features, engine } = siteConfig;
+const { site, engine } = siteConfig;
 const docCounts = await getDocCounts();
-const featured = manuals[0];
-const start = await getManualHref(featured);
-const releases = (await getCollection('changelog'))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 2);
-const media = '/media/gameplay-common-ui';
-const docs = '/docs/gameplay-common-ui';
-
-const tour = [
-  { eyebrow: 'Core', title: 'Screens on layers', description: 'Push a screen to a tagged layer. Focus, input, pooling and closing are handled.', href: `${docs}/pushing-widgets` },
-  { eyebrow: 'Core', title: 'Transitions as data', description: 'Fade, slide, scale or your own, set in the details panel. Reduce motion turns them off.', href: `${docs}/transitions` },
-  { eyebrow: 'System', title: 'Dialogs and toasts', description: 'Ask, warn and inform with one node, including timeouts, progress and key-bound actions.', href: `${docs}/dialogs` },
-  { eyebrow: 'System', title: 'Themes', description: 'Color, brush, text and metric tokens that restyle the whole UI live.', href: `${docs}/themes` },
-  { eyebrow: 'Module', title: 'A finished settings menu', description: '76 options across video, audio, gameplay, controls and accessibility, plus key rebinding.', href: `${docs}/settings-list` },
-  { eyebrow: 'Reference', title: 'Every node and class', description: 'Pins, defaults, bind names and events, taken from the plugin headers.', href: `${docs}/blueprint-nodes` },
-];
+const launched = await getManualsByRelease();
+const manuals = launched.map(({ manual }) => manual);
+const releases = (await getReleases()).slice(0, 4);
 ---
 
-<BaseLayout version={site.badge} cta={{ label: 'Read the docs', href: start }}>
-  <section class="hero" data-tilt-zone>
+<BaseLayout version={site.badge} cta={{ label: site.hubLabel, href: '/hub' }}>
+  <div class="home-hero">
+    {/* The scene of the plugin on show, faint, behind the carousel */}
     {
-      features.particles && (
-        <div class="hero-fx">
-          <ParticleField client:idle preset="dust" density={26} speed={0.6} opacity={0.4} interactive={false} />
-        </div>
+      launched.map(({ manual }, idx) =>
+        manual.theme?.scene && (
+          <img
+            class="home-world"
+            data-world={idx}
+            data-active={idx === 0 ? '' : undefined}
+            src={withBase(manual.theme.scene.image)}
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+            loading={idx === 0 ? 'eager' : 'lazy'}
+          />
+        )
       )
     }
-    <div class="container hero-grid">
-      <div data-enter data-recede="0.1">
-        <p class="eyebrow">{engine.name} plugins</p>
-        <h1>{site.name}</h1>
-        <p class="lead">
-          Tools that take care of the groundwork, so you can spend your time on the game. Here you will find the guides,
-          Blueprint nodes and class reference for every plugin we publish on Fab.
-        </p>
-        <div class="hero-actions">
-          <a href={withBase(start)} class="btn btn-primary">{featured.name} docs</a>
-          <a href={featured.externalUrl} class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Get it on Fab</a>
-        </div>
-        <EngineCompat />
-      </div>
-      <div data-enter data-recede="0.04">
-        <div class="frame" data-tilt="6" data-weight="0.2">
-          <img src={withBase(featured.coverImage!)} alt={`${featured.name} running in Unreal Engine`} width="1920" height="1080" fetchpriority="high" />
-        </div>
-      </div>
+    <div class="container home-top">
+    <header class="home-head" data-enter>
+      <h1>{site.name}</h1>
+      <p>{site.tagline}</p>
+    </header>
+    <div data-enter="late">
+      <FeaturedPlugins launched={launched} />
     </div>
-  </section>
+    </div>
+  </div>
 
-  <section class="section">
+  <section class="section" aria-labelledby="plugins">
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Catalog</p>
-          <h2>Pick a plugin</h2>
+          <h2 id="plugins">{site.hubLabel}</h2>
+          <p class="lead">Open a plugin to read its guides, {engine.name} nodes and class reference.</p>
         </div>
       </div>
-      <div class:list={['manual-row', { single: manuals.length === 1 }]}>
-        {manuals.map((manual) => <ManualCard manual={manual} docCount={docCounts[manual.id]} />)}
-        {
-          manuals.length === 1 && (
-            <div class="side">
-              <FeatureCard eyebrow="New here?" title="Quick start" description="Install the plugin, push your first screen to a layer and close it. It takes a few minutes." href={`${docs}/quick-start`} />
-              <FeatureCard eyebrow="See it first" title="Examples Showcase" description="One button per feature, running in your own project. Each one names the Blueprint nodes it uses." href={`${docs}/examples-showcase`} />
-              <a class="feature-card" data-tilt href="https://discord.gg/uwDHqK89ew" target="_blank" rel="noopener noreferrer">
-                <span class="eyebrow">Support</span>
-                <h3>Need a hand? Ask on Discord</h3>
-                <p>Questions, bug reports and news about the next releases.</p>
-              </a>
-            </div>
-          )
-        }
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">{featured.name}</p>
-          <h2>What it takes off your plate</h2>
-        </div>
-      </div>
-      <div class="card-grid">{tour.map((item) => <FeatureCard {...item} />)}</div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container media-grid">
-      <VideoShowcase
-        client:visible
-        src={`${media}/transitions.mp4`}
-        poster={`${media}/transitions.jpg`}
-        title="Popups opening with slide, scale and custom transitions"
-        windowTitle="Play In Editor · Transitions"
-        ambientLoop
-      />
-      <RenderPassViewer
-        client:visible
-        windowTitle="Play In Editor · Themes"
-        passes={[
-          { label: 'Dark', src: `${media}/theme-dark.jpg`, alt: 'Examples Showcase with the dark theme' },
-          { label: 'Light', src: `${media}/theme-light.jpg`, alt: 'Examples Showcase with the light theme' },
-          { label: 'High contrast', src: `${media}/theme-contrast.jpg`, alt: 'Examples Showcase with the high contrast theme' },
-        ]}
-      />
+      <HubCatalog manuals={manuals} docCounts={docCounts} />
     </div>
   </section>
 
   {
     releases.length > 0 && (
-      <section class="section">
+      <section class="section" aria-labelledby="releases">
         <div class="container">
           <div class="section-head">
-            <div>
-              <p class="eyebrow">Changelog</p>
-              <h2>Latest releases</h2>
-            </div>
+            <h2 id="releases">Latest releases</h2>
             <a href={withBase('/changelog')} class="text-link">All releases →</a>
           </div>
-          <div class="releases">
-            {releases.map(({ data }) => (
-              <a href={withBase('/changelog')} class="feature-card">
-                <span class="eyebrow">{formatDate(data.date)}</span>
-                <h3>{data.title}</h3>
-                <p>{data.summary}</p>
-              </a>
+          <ol class="release-list">
+            {releases.map((release) => (
+              <li>
+                <a href={withBase(`/changelog#${getReleaseManual(release)?.id}-${release.data.version}`)}>
+                  <span class="release-when">
+                    <time datetime={release.data.date.toISOString().slice(0, 10)}>{formatDate(release.data.date)}</time>
+                    <span class="tag">v{release.data.version}</span>
+                  </span>
+                  <span class="release-what">
+                    <strong>{release.data.title}</strong>
+                    <span>{release.data.summary}</span>
+                  </span>
+                </a>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
     )
   }
+
+  <section class="section" aria-labelledby="next">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="next">Find your way</h2>
+      </div>
+      <div class="card-grid">
+        <FeatureCard title="Browse every page" description="All guides and references, grouped by plugin and section." href="/docs" />
+        <FeatureCard title="See what changed" description="Release notes of every plugin, with what was added, changed, fixed and removed." href="/changelog" />
+        {site.support && <FeatureCard title={site.support.label} description="Ask a question, report a bug or hear about the next releases." href={site.support.href} external />}
+      </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
-  .hero {
+  .home-hero {
     position: relative;
-    overflow: hidden;
-    padding-block: clamp(48px, 7vw, 96px);
+    isolation: isolate;
+    overflow: clip;
   }
-  .hero-fx {
+  .home-world {
     position: absolute;
     inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+    opacity: 0;
+    mask-image: linear-gradient(180deg, #000 30%, transparent);
+    transition: opacity 700ms ease;
   }
-  .hero-grid {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-    align-items: center;
-    gap: clamp(32px, 4vw, 60px);
+  .home-world[data-active] {
+    opacity: 0.26;
   }
-  .hero h1 {
-    font-size: var(--text-hero);
-    line-height: 1.09;
-    letter-spacing: -0.034em;
+  .home-top {
+    padding-block: clamp(2.25rem, 4.4vw, 4rem) clamp(4rem, 7vw, 7rem);
   }
-  .hero .lead {
-    margin-top: 18px;
-    max-width: 54ch;
-    font-size: var(--text-lg);
-    line-height: 1.625;
-  }
-  .hero-actions {
+  .home-head {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-block: 26px;
+    align-items: baseline;
+    gap: 0.375rem 1rem;
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
   }
-  .hero .frame img {
-    display: block;
-    width: 100%;
-    height: auto;
+  .home-head h1 {
+    font-size: var(--text-2xl);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
   }
-  .manual-row {
+  .home-head p {
+    color: var(--text-secondary);
+  }
+  .release-list {
+    list-style: none;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .release-list a {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-    gap: 20px;
+    grid-template-columns: 13.125rem minmax(0, 1fr);
+    gap: 0.5rem 2.5rem;
+    padding-block: 1.75rem;
+    border-bottom: 1px solid var(--border-subtle);
   }
-  .manual-row.single {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  .release-when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: start;
+    gap: 0.5rem 0.75rem;
+    font-size: var(--text-sm);
+    line-height: 1.75rem;
+    color: var(--text-muted);
   }
-  .side {
+  .release-what {
     display: grid;
-    gap: 20px;
+    gap: 0.375rem;
+    max-width: 78ch;
   }
-  .media-grid,
-  .releases {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 20px;
+  .release-what strong {
+    font-size: var(--text-xl);
+    line-height: 1.75rem;
+    font-weight: 600;
   }
-  .media-grid > :global(astro-island) {
-    display: block;
-    min-width: 0;
+  .release-what > span {
+    color: var(--text-secondary);
+  }
+  .release-list a:hover strong {
+    text-decoration: underline;
+    text-decoration-color: var(--accent-border);
+    text-underline-offset: 0.3125rem;
   }
   .text-link {
-    font-size: var(--text-sm);
+    font-size: var(--text-md);
     font-weight: 600;
     color: var(--accent-text);
   }
   .text-link:hover {
     text-decoration: underline;
-    text-underline-offset: 4px;
+    text-underline-offset: 0.25rem;
   }
-  @media (max-width: 960px) {
-    .hero-grid,
-    .media-grid,
-    .manual-row.single,
-    .releases {
+  @media (max-width: 900px) {
+    .release-list a {
       grid-template-columns: minmax(0, 1fr);
     }
   }

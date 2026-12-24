@@ -1,6 +1,11 @@
 ---
-/** Manual Switcher + section links. Shared by the desktop sidebar and mobile drawer. */
+/**
+ * Plugin switcher + the pages of the current plugin, grouped in categories that fold. Shared by the
+ * desktop sidebar and the mobile drawer. Native <details>: works with the keyboard and without
+ * JavaScript. The category of the current page is always open; the rest is as the reader left it.
+ */
 import { siteConfig } from '@config/site';
+import Icon from '@components/core/Icon.astro';
 import { getDocsNavigation, getManualConfig } from '@utils/docs';
 import { isHubMode } from '@utils/nav';
 import { stripBase, withBase } from '@utils/url';
@@ -15,6 +20,7 @@ const { manualId } = Astro.props;
 const manual = manualId || !isHubMode ? getManualConfig(manualId) : undefined;
 const groups = manual || !isHubMode ? (await getDocsNavigation(manual?.id)).groups : [];
 const current = stripBase(Astro.url.pathname).replace(/\/+$/, '');
+const hasCurrent = groups.some((group) => group.items.some((item) => item.slug === current));
 ---
 
 {
@@ -24,7 +30,7 @@ const current = stripBase(Astro.url.pathname).replace(/\/+$/, '');
     manual && (
       <div class="manual-heading">
         <strong>{manual.name}</strong>
-        <code>v{manual.version}</code>
+        <span>v{manual.version}</span>
       </div>
     )
   )
@@ -32,22 +38,90 @@ const current = stripBase(Astro.url.pathname).replace(/\/+$/, '');
 
 {
   groups.length > 0 && (
-    <nav class="docs-nav" data-glider aria-label={`${manual?.name ?? siteConfig.site.name} sections`}>
-      {groups.map((group) => (
-        <div>
-          <h2 class="docs-nav-label">{group.label}</h2>
-          <ul>
-            {group.items.map((item) => (
-              <li>
-                <a href={withBase(item.slug)} aria-current={current === item.slug ? 'page' : undefined}>
-                  <span>{item.title}</span>
-                  {item.badge && <small>{item.badge}</small>}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+    <nav
+      class="docs-nav"
+      data-glider
+      data-docs-nav={manual?.id ?? 'main'}
+      aria-label={`${manual?.name ?? siteConfig.site.name} pages`}
+    >
+      <div class="docs-nav-head">
+        <span>Contents</span>
+        <button type="button" data-nav-toggle-all hidden>
+          Expand all
+        </button>
+      </div>
+      {groups.map((group, idx) => {
+        const active = group.items.some((item) => item.slug === current);
+        return (
+          <details class="nav-group" data-group={group.id} data-has-current={active ? '' : undefined} open={active || (!hasCurrent && idx === 0)}>
+            <summary>
+              <span>{group.label}</span>
+              <Icon name="chevron" size={16} />
+            </summary>
+            <ul>
+              {group.items.map((item) => (
+                <li>
+                  <a href={withBase(item.slug)} aria-current={current === item.slug ? 'page' : undefined}>
+                    <span>{item.title}</span>
+                    {item.badge && <small>{item.badge}</small>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        );
+      })}
     </nav>
   )
 }
+
+{/* Runs while the page is being read, so categories are in place before the first paint */}
+<script is:inline>
+  (function () {
+    var nav = document.currentScript.parentElement.querySelector('[data-docs-nav]');
+    if (!nav) return;
+    var key = 'spike-docs-nav:' + nav.dataset.docsNav;
+    var groups = Array.prototype.slice.call(nav.querySelectorAll('details'));
+    var all = nav.querySelector('[data-nav-toggle-all]');
+    var saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(key)) || {};
+    } catch (e) {}
+
+    groups.forEach(function (group) {
+      var state = saved[group.dataset.group];
+      if (typeof state === 'boolean' && !('hasCurrent' in group.dataset)) group.open = state;
+    });
+
+    function label() {
+      var closed = groups.some(function (group) {
+        return !group.open;
+      });
+      all.textContent = closed ? 'Expand all' : 'Collapse all';
+      all.dataset.open = String(closed);
+    }
+    function save() {
+      groups.forEach(function (group) {
+        saved[group.dataset.group] = group.open;
+      });
+      try {
+        localStorage.setItem(key, JSON.stringify(saved));
+      } catch (e) {}
+      label();
+    }
+
+    label();
+    all.hidden = false;
+    all.addEventListener('click', function () {
+      var open = all.dataset.open === 'true';
+      groups.forEach(function (group) {
+        group.open = open;
+      });
+      save();
+    });
+    // Only what the reader does is remembered, not what opens by itself on each page
+    nav.addEventListener('click', function (event) {
+      if (event.target.closest('summary')) setTimeout(save);
+    });
+  })();
+</script>

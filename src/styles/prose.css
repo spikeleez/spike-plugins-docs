@@ -1,56 +1,62 @@
 @layer prose {
   .doc-header {
-    margin-bottom: 26px;
-  }
-
-  .doc-header h1 {
-    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.125rem);
+    margin-bottom: 2.5rem;
   }
 
   .doc-header .lead {
-    margin-top: 12px;
-    max-width: 66ch;
+    margin-top: 1rem;
+    max-width: 62ch;
+    font-size: var(--text-lg);
+    line-height: 1.6;
   }
 
   .doc-header .compat {
-    margin-top: 18px;
+    margin-top: 1.375rem;
   }
 
   .prose {
     max-width: var(--prose-max);
     font-size: var(--text-base);
-    line-height: 1.7;
+    line-height: 1.75;
     color: var(--text-secondary);
     overflow-wrap: break-word;
+  }
+
+  .doc-panel {
+    container: article / inline-size;
   }
 
   /* Only Markdown's own lists: kit blocks space their inner lists themselves */
   .prose > * + *,
   .prose > :is(ul, ol):not(.kit-block) li > * + * {
-    margin-top: 16px;
+    margin-top: 1.25rem;
   }
 
   .prose :is(h2, h3, h4) {
-    scroll-margin-top: calc(var(--sticky-top) + 24px);
+    scroll-margin-top: calc(var(--sticky-top) + 1.5rem);
   }
 
   .prose h2 {
-    margin-top: 48px;
+    margin-top: 4rem;
     font-size: var(--text-2xl);
     line-height: 1.28;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.012em;
+  }
+
+  .prose h2.type-name {
+    font-size: 1.375rem;
   }
 
   .prose h3 {
-    margin-top: 32px;
+    margin-top: 2.75rem;
   }
 
   .prose h4 {
-    margin-top: 24px;
+    margin-top: 2rem;
   }
 
   .prose :is(h2, h3, h4) + * {
-    margin-top: 12px;
+    margin-top: 1rem;
   }
 
   .prose > :first-child {
@@ -79,11 +85,11 @@
   }
 
   .prose :is(ul, ol) {
-    padding-left: 22px;
+    padding-left: 1.5rem;
   }
 
   .prose li + li {
-    margin-top: 6px;
+    margin-top: 0.625rem;
   }
 
   .prose li::marker {
@@ -91,13 +97,13 @@
   }
 
   .prose blockquote {
-    padding-left: 18px;
+    padding-left: 1.125rem;
     border-left: 2px solid var(--border-strong);
     color: var(--text-primary);
   }
 
   .prose hr {
-    margin-block: 40px;
+    margin-block: 3.5rem;
     border: 0;
     border-top: 1px solid var(--border-subtle);
   }
@@ -108,12 +114,12 @@
 
   .prose :not(pre) > code,
   .inline-code {
-    padding: 2px 5px;
+    padding: 2px 0.375rem;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-xs);
     background: var(--bg-elevated);
     color: var(--text-primary);
-    font-size: 0.84em;
+    font-size: 0.86em;
   }
 
   /* Markdown tables scroll inside their own frame on small screens */
@@ -126,12 +132,12 @@
     background: var(--bg-surface);
     border-collapse: collapse;
     font-size: var(--text-sm);
-    line-height: 20px;
+    line-height: 1.375rem;
   }
 
   .prose :is(th, td) {
-    min-width: 140px;
-    padding: 11px 16px;
+    min-width: 9.375rem;
+    padding: 0.875rem 1.25rem;
     text-align: left;
     vertical-align: top;
     border-bottom: 1px solid var(--border-subtle);
@@ -152,22 +158,182 @@
     border-bottom: 0;
   }
 
+  /*
+   * A name in code stays in one piece: the column grows to fit it. Only where there is no room
+   * (reference tables, phones) it breaks, and then at the marks left by `astro.config.mjs`.
+   */
+  .prose td code {
+    overflow-wrap: break-word;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .prose code wbr {
+    display: none;
+  }
+
+  /* `data-dense` is worked out at build time from the longest names: 'wide' never fits in one piece,
+   * 'mid' only fits in a full-width article */
+  .prose table[data-dense='wide'] td:last-child {
+    width: auto;
+  }
+
+  .prose table[data-dense='wide'] code wbr {
+    display: inline;
+  }
+
+  @container article (max-width: 46.25rem) {
+    .prose table[data-dense] td:last-child {
+      width: auto;
+    }
+
+    .prose table[data-dense] code wbr {
+      display: inline;
+    }
+  }
+
+  .prose .ref-table code wbr {
+    display: inline;
+  }
+
+  /* Reference tables: name, type and default side by side, the description under them */
+  .prose .ref-table {
+    overflow: hidden;
+  }
+
+  .prose .ref-table :is(thead, tbody) {
+    display: block;
+  }
+
+  .prose .ref-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 0.5rem 1.5rem;
+    padding: 1.125rem 1.375rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .prose .ref-table thead tr {
+    padding-block: 0.6875rem;
+    background: var(--bg-elevated);
+  }
+
+  .prose .ref-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .prose .ref-table :is(th, td) {
+    min-width: 0;
+    width: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .prose .ref-table th:last-child {
+    display: none;
+  }
+
+  .prose .ref-table td:last-child {
+    grid-column: 1 / -1;
+    color: var(--text-secondary);
+  }
+
+  .prose .ref-table td {
+    overflow-wrap: anywhere;
+  }
+
+  .prose .ref-table[data-name-last] td:last-child::before {
+    content: attr(data-label);
+    margin-right: 0.625rem;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  .prose .ref-table td:last-child:empty {
+    display: none;
+  }
+
+  .prose .ref-table td:not(:last-child):empty::before {
+    content: '–';
+    color: var(--text-muted);
+  }
+
+  /* Narrow article (phones, small windows): every row becomes a small block, its first cell as the heading */
+  @container article (max-width: 35rem) {
+    .prose table,
+    .prose table :is(thead, tbody) {
+      display: block;
+      overflow: hidden;
+    }
+
+    .prose table thead {
+      display: none;
+    }
+
+    .prose table tr,
+    .prose .ref-table tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+      padding: 1.125rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .prose table tbody tr:last-child {
+      border-bottom: 0;
+    }
+
+    .prose table td {
+      min-width: 0;
+      width: auto;
+      padding: 0;
+      border: 0;
+    }
+
+    .prose table td:first-child {
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .prose table td:not(:first-child, :last-child) {
+      display: grid;
+      grid-template-columns: 5.25rem minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+
+    .prose table td:not(:first-child, :last-child)::before {
+      content: attr(data-label);
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+    }
+
+    .prose table td:empty,
+    .prose .ref-table td:not(:last-child):empty {
+      display: none;
+    }
+
+    .prose td code wbr {
+      display: inline;
+    }
+  }
+
   /* Kit blocks get more air than paragraphs, except when nested */
   .prose .kit-block {
-    margin-block: 24px;
+    margin-block: 2rem;
   }
 
   .prose .kit-block .kit-block {
-    margin-block: 14px 0;
+    margin-block: 1.125rem 0;
   }
 
   .doc-footer {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 12px;
+    gap: 0.75rem;
     max-width: var(--prose-max);
-    margin-top: 48px;
+    margin-top: 4.5rem;
     font-size: var(--text-xs);
     color: var(--text-muted);
   }
@@ -180,19 +346,19 @@
   .doc-pager {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px;
+    gap: 1.25rem;
     max-width: var(--prose-max);
-    margin-top: 16px;
-    padding-top: 24px;
+    margin-top: 1.25rem;
+    padding-top: 2rem;
     border-top: 1px solid var(--border-subtle);
   }
 
   .doc-pager a {
     display: grid;
-    gap: 4px;
-    padding: 15px 18px;
+    gap: 0.375rem;
+    padding: 1.25rem 1.5rem;
     border: 1px solid var(--border-default);
-    border-radius: 8px;
+    border-radius: 0.5rem;
     background: var(--bg-surface);
   }
 
@@ -212,12 +378,12 @@
 
   .doc-pager strong {
     font-size: var(--text-md);
-    line-height: 20px;
+    line-height: 1.375rem;
     font-weight: 600;
     color: var(--accent-text);
   }
 
-  @media (max-width: 560px) {
+  @media (max-width: 640px) {
     .doc-pager {
       grid-template-columns: 1fr;
     }

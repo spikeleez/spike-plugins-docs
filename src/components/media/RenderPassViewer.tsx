@@ -73,7 +73,7 @@ export default function RenderPassViewer({
           type="button"
           className="frame-media"
           onClick={() => setZoomed(true)}
-          aria-label={`Inspect fullscreen: ${current.alt}`}
+          aria-label={`View in full screen: ${current.alt}`}
         >
           {/* All passes stay mounted so switching never flashes an empty viewport */}
           <span ref={stackRef} className="pass-stack">
@@ -89,7 +89,7 @@ export default function RenderPassViewer({
             ))}
           </span>
           <span className="frame-hint" aria-hidden="true">
-            <Maximize2 size={12} /> Inspect
+            <Maximize2 size="0.875rem" /> Full screen
           </span>
         </button>
         {(current.description || current.meta) && (
@@ -110,6 +110,7 @@ export default function RenderPassViewer({
           }))}
           index={active}
           onIndexChange={setActive}
+          startFullscreen
           onClose={() => setZoomed(false)}
         />
       )}

@@ -3,6 +3,9 @@
  * Animated navigation between pages with native cross-document view transitions.
  * No client router: every page stays a normal page load, and browsers without support
  * simply navigate. Animations live in `src/styles/motion.css`.
+ *
+ * Opening a plugin with a theme is more than a page change: its cover grows into the scene behind the
+ * new page (`enter`), and shrinks back into the cover on the way out (`leave`). See `plugin.css`.
  */
 ---
 
@@ -17,6 +20,72 @@
   (function () {
     var root = document.documentElement;
     var KEY = 'ue-kit-direction';
+    var PLUGIN = 'ue-kit-plugin';
+    var ORIGIN = 'ue-kit-origin';
+    var SCROLL = 'ue-kit-scroll';
+    var SCENE = 'plugin-scene';
+
+    function load(key) {
+      try {
+        return sessionStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+    function save(key, value) {
+      try {
+        sessionStorage.setItem(key, value);
+      } catch (e) {}
+    }
+
+    /* ---- Opening a plugin ---- */
+    var plugin = root.dataset.plugin || '';
+    var before = load(PLUGIN) || '';
+    var origin = (load(ORIGIN) || '').split(' ');
+    if (origin.length === 2) {
+      root.style.setProperty('--from-x', origin[0] + '%');
+      root.style.setProperty('--from-y', origin[1] + '%');
+    }
+    // Read by `src/scripts/scene.ts`, which plays the arrival with or without a page transition
+    if (plugin && plugin !== before) root.dataset.arrive = '';
+
+    addEventListener('pagehide', function () {
+      save(PLUGIN, plugin);
+    });
+    addEventListener(
+      'click',
+      function (event) {
+        var link = event.target.closest && event.target.closest('a[href]');
+        if (!link) return;
+        var box = link.getBoundingClientRect();
+        // A key press on a link reports no position: start from the link itself
+        var x = event.clientX || box.left + box.width / 2;
+        var y = event.clientY || box.top + box.height / 2;
+        save(ORIGIN, ((x / innerWidth) * 100).toFixed(1) + ' ' + ((y / innerHeight) * 100).toFixed(1));
+      },
+      true
+    );
+
+    /** Cover of a plugin that is on screen: the one being used, or else the first. */
+    function coverOf(test) {
+      var covers = Array.from(document.querySelectorAll('[data-plugin-cover]')).filter(function (cover) {
+        var box = cover.getBoundingClientRect();
+        return test(cover) && !cover.closest('[inert]') && box.width > 0 && box.bottom > 0 && box.top < innerHeight;
+      });
+      return (
+        covers.find(function (cover) {
+          var card = cover.closest('article');
+          return card && (card.matches(':hover') || card.contains(document.activeElement));
+        }) || covers[0]
+      );
+    }
+    function lend(cover, transition) {
+      if (!cover) return;
+      cover.style.viewTransitionName = SCENE;
+      transition.finished.finally(function () {
+        cover.style.viewTransitionName = '';
+      });
+    }
 
     function path(url) {
       return new URL(url, location.href).pathname.replace(/\/+$/, '');
@@ -51,18 +120,35 @@
     addEventListener('pageswap', function (event) {
       if (!event.viewTransition || !event.activation) return;
       if (root.dataset.motion === 'off') return event.viewTransition.skipTransition();
-      try {
-        sessionStorage.setItem(KEY, direction(event.activation));
-      } catch (e) {}
+      save(KEY, direction(event.activation));
+      save(SCROLL, String(scrollY));
+      if (plugin) return;
+      var to = path(event.activation.entry.url) + '/';
+      lend(
+        coverOf(function (cover) {
+          return to.indexOf(path(cover.dataset.docs).replace(/[^/]+$/, '')) === 0;
+        }),
+        event.viewTransition
+      );
     });
 
     addEventListener('pagereveal', function (event) {
       if (!event.viewTransition) return;
       if (root.dataset.motion === 'off') return event.viewTransition.skipTransition();
-      var way = 'forward';
-      try {
-        way = sessionStorage.getItem(KEY) || way;
-      } catch (e) {}
+      var way = load(KEY) || 'forward';
+      // A page kept in memory runs nothing on its way back: ask again where the reader comes from
+      var from = load(PLUGIN) || '';
+      if (plugin && plugin !== from) way = 'enter';
+      else if (from && !plugin) {
+        way = 'leave';
+        lend(
+          coverOf(function (cover) {
+            return cover.dataset.pluginCover === from;
+          }),
+          event.viewTransition
+        );
+      }
+      root.style.setProperty('--page-shift', scrollY - (Number(load(SCROLL)) || 0) + 'px');
       root.dataset.vt = way;
       // `src/scripts/transition.ts` hands over clicks made meanwhile
       window.ueKitTransition = event.viewTransition;

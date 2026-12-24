@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { Maximize2, Pause, Play } from 'lucide-react';
 import { getMotionLevel } from '@utils/motion';
 import { withBase } from '@utils/url';
 import WindowDots from '@components/ui/WindowDots';
+import Lightbox from './Lightbox';
 
 export interface VideoShowcaseProps {
   /** Local MP4 / WebM path inside `public/` (e.g. `/media/demo.mp4`) */
@@ -37,6 +38,7 @@ export default function VideoShowcase({
 }: VideoShowcaseProps) {
   const [activated, setActivated] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
   /** Reader pressed pause: scrolling back must not restart the loop */
   const userPaused = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -111,15 +113,29 @@ export default function VideoShowcase({
             preload="metadata"
             aria-label={title}
           />
+          {/* A video with controls brings its own fullscreen button */}
           {ambientLoop && (
-            <button
-              type="button"
-              className="video-toggle"
-              onClick={toggleLoop}
-              aria-label={playing ? 'Pause loop' : 'Play loop'}
-            >
-              {playing ? <Pause size={14} /> : <Play size={14} />}
-            </button>
+            <div className="video-tools">
+              <button
+                type="button"
+                className="video-toggle"
+                onClick={toggleLoop}
+                aria-label={playing ? 'Pause loop' : 'Play loop'}
+              >
+                {playing ? <Pause size="0.9375rem" /> : <Play size="0.9375rem" />}
+              </button>
+              <button
+                type="button"
+                className="video-toggle"
+                onClick={() => {
+                  videoRef.current?.pause();
+                  setZoomed(true);
+                }}
+                aria-label={`View in full screen: ${title}`}
+              >
+                <Maximize2 size="0.9375rem" />
+              </button>
+            </div>
           )}
           </>
         ) : embedUrl && activated ? (
@@ -140,7 +156,7 @@ export default function VideoShowcase({
               <img src={resolvedPoster} alt="" loading="lazy" decoding="async" />
             )}
             <span className="video-play">
-              <Play size={14} fill="currentColor" />
+              <Play size="0.875rem" fill="currentColor" />
               {title}
             </span>
           </button>
@@ -148,6 +164,18 @@ export default function VideoShowcase({
       </div>
 
       {caption && <figcaption className="frame-caption">{caption}</figcaption>}
+      {zoomed && src && (
+        <Lightbox
+          items={[{ src, alt: title, caption, poster }]}
+          index={0}
+          onIndexChange={() => {}}
+          onClose={() => {
+            setZoomed(false);
+            if (!userPaused.current) videoRef.current?.play().catch(() => {});
+          }}
+          startFullscreen
+        />
+      )}
     </figure>
   );
 }

@@ -130,7 +130,7 @@ export default function ImageCompare({
 
         <div className="compare-divider" style={{ left: `${position}%` }}>
           <div className="compare-handle" aria-hidden="true">
-            <MoveHorizontal size={16} />
+            <MoveHorizontal size="1rem" />
           </div>
         </div>
       </div>

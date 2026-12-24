@@ -1,6 +1,9 @@
 ---
+/** One plugin of the catalog. The whole card opens its manual; its buttons sit above that link. */
 import { siteConfig, type ManualProjectConfig } from '@config/site';
-import { getManualHref } from '@utils/docs';
+import FullscreenButton from '@components/media/FullscreenButton';
+import { getManualHref, getManualMedia } from '@utils/docs';
+import { PLUGIN_ACCENT } from '@utils/theme';
 import { withBase } from '@utils/url';
 
 interface Props {
@@ -9,14 +12,19 @@ interface Props {
 }
 
 const { manual, docCount = 0 } = Astro.props;
-const href = withBase(await getManualHref(manual));
+const docs = { label: 'Read the docs', href: await getManualHref(manual) };
+const store = manual.externalUrl
+  ? { label: manual.externalLabel ?? 'Get the plugin', href: manual.externalUrl, external: true }
+  : undefined;
+const href = withBase(docs.href);
 const status = manual.status ? manual.status.charAt(0).toUpperCase() + manual.status.slice(1) : undefined;
 ---
 
 <article
   class="manual-card"
-  data-tilt
-  data-accent={manual.accent ?? siteConfig.theme.accent}
+  data-tilt="2.4"
+  data-plugin={manual.theme && manual.id}
+  data-accent={manual.theme ? PLUGIN_ACCENT : (manual.accent ?? siteConfig.theme.accent)}
   data-category={manual.category}
   data-engines={manual.engineVersions.join('|')}
   data-text={`${manual.name} ${manual.tagline} ${manual.category}`.toLowerCase()}
@@ -24,29 +32,35 @@ const status = manual.status ? manual.status.charAt(0).toUpperCase() + manual.st
   <a class="manual-hit" href={href} tabindex="-1" aria-hidden="true"></a>
   {
     manual.coverImage && (
-      <div class="manual-cover">
-        <img data-parallax src={withBase(manual.coverImage)} alt="" loading="lazy" decoding="async" />
-        <span>{manual.category}</span>
+      <div class="manual-cover" data-plugin-cover={manual.theme && manual.id} data-docs={href}>
+        <img src={withBase(manual.coverImage)} alt="" width="1920" height="1080" loading="lazy" decoding="async" />
+        <FullscreenButton
+          client:visible
+          items={getManualMedia(manual)}
+          title={manual.name}
+          actions={store ? [docs, store] : [docs]}
+        />
       </div>
     )
   }
   <div class="manual-body">
-    <header>
-      <h3><a href={href}>{manual.name}</a></h3>
-      <span class="tag">v{manual.version}{status && ` · ${status}`}</span>
-    </header>
-    <p>{manual.tagline}</p>
+    <p class="manual-category">{manual.category}</p>
+    <h3><a href={href}>{manual.name}</a></h3>
+    <p class="manual-tagline">{manual.tagline}</p>
     <div class="manual-meta">
+      <span class="tag">v{manual.version}{status && ` · ${status}`}</span>
       {manual.engineVersions.map((version) => <span class="tag">{version}</span>)}
-      <span>{docCount} {docCount === 1 ? 'page' : 'pages'}</span>
+    </div>
+    <div class="manual-foot">
+      <span class="manual-open" aria-hidden="true">Read the docs →</span>
+      <span class="manual-count">{docCount} {docCount === 1 ? 'page' : 'pages'}</span>
       {
-        manual.externalUrl && (
-          <a class="manual-external" href={manual.externalUrl} target="_blank" rel="noopener noreferrer">
-            Get the plugin
+        store && (
+          <a class="manual-external" href={store.href} target="_blank" rel="noopener noreferrer">
+            {store.label}
           </a>
         )
       }
-      <span class="manual-open" aria-hidden="true">Open manual →</span>
     </div>
   </div>
 </article>

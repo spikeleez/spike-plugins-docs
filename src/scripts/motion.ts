@@ -21,7 +21,8 @@ import { CARD_SPREAD, CASCADE, LEVEL_AMOUNT, MAX_TILT, MOTION_TARGETS, PHYSICS }
 import { getMotionLevel, onMotionChange } from '@utils/motion';
 
 const root = document.documentElement;
-const features = new Set((root.dataset.motionFeatures ?? '').split(' '));
+const readFeatures = () => new Set((root.dataset.motionFeatures ?? '').split(' ').filter(Boolean));
+let features = readFeatures();
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 /** How far outside the screen elements join and leave the simulation, in px */
@@ -581,30 +582,50 @@ function applyLevel() {
   wake();
 }
 
-if (features.size > 1 || !features.has('')) {
-  collect();
-  collectScenery();
+// Images, fonts, accordions and filters move things around: measure again before the next frame
+const layout = new ResizeObserver(() => (dirty = true));
+
+function begin() {
+  features = readFeatures();
+  if (features.size > 0) {
+    collect();
+    collectScenery();
+  }
   measure();
   applyLevel();
   hideBelowFold();
   if (amount) drawScenery(clamp(window.scrollY, 0, maxScroll));
   bodies.forEach((body) => whenReady(body.el, () => nearObserver.observe(body.el)));
-
-  onMotionChange(applyLevel);
-  window.addEventListener('scroll', wake, { passive: true });
-
-  // Images, fonts, accordions and filters move things around: measure again before the next frame
-  const layout = new ResizeObserver(() => (dirty = true));
-  layout.observe(document.body);
   for (const el of document.querySelectorAll('.prose, .card-grid, .hub-grid')) layout.observe(el);
-  window.addEventListener('resize', () => (dirty = true), { passive: true });
-
-  if (features.has('tilt') && finePointer) {
-    document.addEventListener('pointermove', onPointerMove, { passive: true });
-    root.addEventListener('pointerleave', release);
-  }
-  // Printing shows the whole page, including what was never scrolled into view
-  window.addEventListener('beforeprint', () => {
-    for (const body of bodies.values()) if (body.hidden) show(body);
-  });
 }
+
+/** The content was exchanged (`navigate.ts`): forget the old elements and look at the new ones. */
+function restart() {
+  cancelAnimationFrame(frame);
+  frame = velocity = 0;
+  lastScroll = window.scrollY;
+  hovered = undefined;
+  nearObserver.disconnect();
+  revealObserver.disconnect();
+  layout.disconnect();
+  layout.observe(document.body);
+  bodies.clear();
+  stack = [];
+  scenery = [];
+  begin();
+}
+
+layout.observe(document.body);
+begin();
+onMotionChange(applyLevel);
+document.addEventListener('ue-kit:page', restart);
+window.addEventListener('scroll', wake, { passive: true });
+window.addEventListener('resize', () => (dirty = true), { passive: true });
+if (finePointer) {
+  document.addEventListener('pointermove', onPointerMove, { passive: true });
+  root.addEventListener('pointerleave', release);
+}
+// Printing shows the whole page, including what was never scrolled into view
+window.addEventListener('beforeprint', () => {
+  for (const body of bodies.values()) if (body.hidden) show(body);
+});

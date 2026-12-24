@@ -24,10 +24,12 @@ The brief and the state of this site. The steps are explained in `AGENTS.md`, se
 
 ## 3. Adding another plugin
 
-1. Add an entry to `manuals` in `src/config/site.config.ts`. The second entry turns on the hub at `/hub`.
+1. Add an entry to `manuals` in `src/config/site.config.ts`: name, tagline, category, version, 16:9 cover, `gallery` (captures and clips for full screen) and the Fab link. It appears by itself in the plugin list, the switcher of the docs and the carousel of the home page. Filters show up from the second plugin on.
+   Give it a look of its own in `src/config/themes/<plugin-id>.ts` (copy the one of Gameplay Common UI) and set it as `theme`.
 2. Put its pages in `src/content/docs/<plugin-id>/`, with `manual: <plugin-id>` in the frontmatter.
 3. Put its media in `public/media/<plugin-id>/` and its graphs in `public/blueprints/<plugin-id>/`.
-4. Run `npm run verify` and push to `main`: GitHub Actions publishes the site.
+4. Write its release note in `src/content/changelog/` with `manual: <plugin-id>`. The plugin with the newest release opens the carousel.
+5. Run `npm run verify` and push to `main`: GitHub Actions publishes the site.
 
 ## 4. Pages of Gameplay Common UI
 

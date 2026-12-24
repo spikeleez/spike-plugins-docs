@@ -7,7 +7,7 @@ document.querySelectorAll<HTMLElement>('[data-glider]').forEach((menu) => {
 
   menu.addEventListener('pointerover', (event) => {
     if (event.pointerType === 'touch' || !(event.target instanceof Element)) return;
-    const item = event.target.closest<HTMLElement>('a, button');
+    const item = event.target.closest<HTMLElement>('a, button:not([data-nav-toggle-all])');
     if (!item || !menu.contains(item)) return;
     // The current page has its own highlight
     if (item.getAttribute('aria-current') === 'page') return leave();

@@ -18,6 +18,10 @@ export const icons = {
   copy: '<rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   flag: '<path d="M5.5 21V4M5.5 5h12l-2.5 4 2.5 4h-12"/>',
+  back: '<path d="m14.5 6-6 6 6 6"/>',
+  next: '<path d="m9.5 6 6 6-6 6"/>',
+  help: '<path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.4-4.7A7.5 7.5 0 1 1 20 11.5z"/>',
+  collapse: '<path d="m7 4.5 5 4.5 5-4.5M7 19.5l5-4.5 5 4.5"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
 } as const;
 
