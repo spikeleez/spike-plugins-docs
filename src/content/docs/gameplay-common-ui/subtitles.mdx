@@ -1,0 +1,160 @@
+---
+title: 'Subtitles'
+description: 'Show the lines of your sounds, videos and dialogues, and let the player choose how they look.'
+manual: gameplay-common-ui
+section: systems
+order: 7
+updatedAt: 2026-12-24
+---
+import BlueprintNode from '@components/docs/BlueprintNode.astro';
+import Callout from '@components/docs/Callout.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+import RenderPassViewer from '@components/media/RenderPassViewer';
+
+With the default layout and the example catalog there is nothing to set up: write a subtitle in a Sound Wave, play it, and the line is
+on screen with the size, color, border and background the player chose.
+
+<RenderPassViewer
+  client:visible
+  windowTitle=""
+  passes={[
+    { label: 'Default', src: '/media/gameplay-common-ui/subtitles-default.jpg', alt: 'Two lines of white text on a half transparent background at the bottom of the screen' },
+    { label: 'Extra large', src: '/media/gameplay-common-ui/subtitles-extra-large.jpg', alt: 'The same lines in the largest size, yellow, on a solid background' },
+    { label: 'Outline', src: '/media/gameplay-common-ui/subtitles-outline.jpg', alt: 'The same lines with a black outline and without a background' },
+    { label: 'Long line', src: '/media/gameplay-common-ui/subtitles-long-line.jpg', alt: 'A long sentence that goes on in a second and a third row' },
+  ]}
+/>
+
+## The pieces
+
+| Piece | What it does |
+|---|---|
+| **Gameplay Subtitle Display** | The widget that shows the lines. |
+| `WBP_SubtitlesHost` | A display ready to use: bottom center, inside the safe zone. |
+| **Gameplay Subtitles Subsystem** | Holds the look the player chose, and shows lines that have no sound. |
+| **Gameplay Subtitles Media Player** | Keeps the lines of a video in time with it. |
+| **Gameplay Subtitle Display Options** | Data asset with the font, the sizes, the colors and the background. |
+| Five settings of the example catalog | *Audio → Subtitles*: on or off, size, color, border and background. |
+
+## Put them on screen
+
+**Default layout:** `WBP_PrimaryLayout` already has the host, over the HUD and under the menus.
+
+**Your own layout:** drag `WBP_SubtitlesHost` into the Overlay of your layout, between the stack of the game menus and the stack of the
+menus, with both alignments on *Fill*. You can also put it in a HUD, or add it to the viewport.
+
+<Callout variant="note" title="Never twice">
+
+While a display is on screen, Unreal stops drawing its own subtitles. Without one, Unreal draws them in its small font: the player can
+turn them on and off, but the size, the color and the background do nothing.
+
+</Callout>
+
+## Where the lines come from
+
+| Source | What you do |
+|---|---|
+| **Sound Wave** | Fill in *Subtitles* in the asset. No nodes. |
+| **Dialogue Wave** | Fill in *Spoken Text*, or *Subtitle Override*. No nodes. |
+| **Your dialogue system** or a message | Call [Show Subtitle](#your-own-lines). |
+| **Video** | Import an `.srt` file and create a [Subtitles Media Player](#videos). |
+
+### Sounds
+
+* A sound with several lines needs **Single Line**. With it, each line appears at its *Time*; without it, all of them appear together.
+* When two sounds talk at once, the one with the higher **Subtitle Priority** is shown. The other comes back if it is still playing.
+* The line leaves the screen when the sound stops, also when the level changes.
+
+### Your own lines
+
+Get the **Gameplay Subtitles Subsystem** and call **Show Subtitle**.
+
+<BlueprintNode
+  title="Show Subtitle"
+  subtitle="Target is Gameplay Subtitles Subsystem"
+  inputs={[{ name: 'Exec', type: 'exec' }, { name: 'Target', type: 'object' }, { name: 'Subtitle', type: 'string', defaultValue: 'Ana: Come here.' }, { name: 'Duration', type: 'float', defaultValue: '3.0' }]}
+  outputs={[{ name: 'Then', type: 'exec' }]}
+/>
+
+* A new line replaces the last one. With a *Duration* of 0, the line stays until **Hide Subtitle**.
+* The time stops while the game is paused.
+* If the subtitles are off, nothing appears: you don't have to check it.
+
+```cpp title="From C++"
+#include "Subsystems/GameplaySubtitlesSubsystem.h"
+
+UGameplaySubtitlesSubsystem* Subtitles = GetGameInstance()->GetSubsystem<UGameplaySubtitlesSubsystem>();
+Subtitles->ShowSubtitle(LineText, VoiceSound->GetDuration());
+```
+
+### Videos
+
+<Steps>
+<StepItem title="Import the lines">
+
+Drag the `.srt` file into the Content Browser. It becomes a **Basic Overlays** asset. For several languages, create a **Localized
+Overlays** asset and choose one Basic Overlays for each.
+
+</StepItem>
+<StepItem title="Create the player of the subtitles">
+
+In the widget of your video, add **Construct Object from Class** → *Gameplay Subtitles Media Player*, and **promote the result to a
+variable**. Without the variable, the engine may destroy it in the middle of the video.
+
+</StepItem>
+<StepItem title="Connect it">
+
+Call **Set Subtitle** (your asset), **Bind To Media Player** and **Play Subtitle**. In a *Gameplay Video Player Widget*, the media player
+comes from **Get Media Player**. The lines follow the video when it pauses, jumps or ends.
+
+</StepItem>
+<StepItem title="Show them over the video">
+
+A video on the *Menu* layer covers the display of the layout. Put a `WBP_SubtitlesHost` in the widget of the video, over the image.
+Call **Stop Subtitle** when the widget closes.
+
+</StepItem>
+</Steps>
+
+## The options of the player
+
+The five settings are in the example catalog, saved with the profile of the player. They act at once, before the player applies them,
+and again every time the game starts. The details of each one show a preview.
+
+In your own catalog, copy them from the example, or add:
+
+| Setting | Kind | Effect | Values |
+|---|---|---|---|
+| `Subtitles` | Toggle | **Control Feature** → *Subtitles* | |
+| `SubtitlesTextSize` | Choice | **Subtitle Style** | `ExtraSmall`, `Small`, `Medium`, `Large`, `ExtraLarge` |
+| `SubtitlesTextColor` | Choice | **Subtitle Style** | `White`, `Yellow`, `Cyan`, `Magenta`, `Red`, `Black`, `Blue`, `Green` |
+| `SubtitlesTextBorder` | Choice | **Subtitle Style** | `None`, `Outline`, `DropShadow` |
+| `SubtitlesBackgroundOpacity` | Choice | **Subtitle Style** | `Clear`, `Low`, `Medium`, `High`, `Solid` |
+
+The *Value* of each option must be one of these names. With other setting names, write yours in the effect.
+
+Without the settings module, call **Set Subtitle Display Format** on the subsystem and save the values yourself.
+
+## Change the look
+
+1. Duplicate `DA_SubtitlePreview` (in `Settings/Extensions`). Change the font, the five sizes, the colors, the borders and the
+   background.
+2. Duplicate `WBP_SubtitlesHost`, choose your asset in **Subtitle Options** and move the text where you want it.
+3. Use your copy in your layout.
+4. For the preview of the settings menu, duplicate `WBP_SettingExtension_Subtitles` too, and choose it in your
+   [visual data](/docs/gameplay-common-ui/customizing-entries).
+
+A line wraps at **Subtitle Wrap Text At**, 1200 by default, and before that when the screen of the player is narrower. *Subtitle Format*
+only changes what you see in the designer.
+
+## Limits
+
+* The look is one for the whole game. In split screen every player sees the same lines, and the first player chooses how they look.
+* There is no field for who speaks: write the name in the text.
+* Text only. Tags such as `<i>`, common in `.srt` files, appear as they are written: remove them from the file. The position of the
+  lines is ignored too.
+* While a sound with *Single Line* plays, it takes the place of the lines of videos and of *Show Subtitle*.
+* The optional plugin **Subtitles and Closed Captions** of Unreal has its own widget. Its lines don't reach this display. From 5.8 on it
+  also takes the lines of the Dialogue Waves: with that plugin enabled, set `au.UseNewSubtitles=0` in `DefaultEngine.ini`, under
+  `[ConsoleVariables]`, to keep them here.

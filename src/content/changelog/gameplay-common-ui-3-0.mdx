@@ -28,6 +28,8 @@ changes:
     text: '`Menu Input Mapping` in the project settings: open menus turn their own keys on over the keys of the game.'
   - type: added
     text: '`On Failed` output on the Push Activatable Widget nodes.'
+  - type: added
+    text: 'Subtitles are on screen in the default layout, and `Show Subtitle` shows the lines of your own dialogues.'
   - type: changed
     text: 'Performance stats and NVIDIA Reflex were rewritten: low latency modes, latency stats, stats of your own, and frame rate limits in menus, in the background and on battery. Open menus are detected.'
   - type: changed
@@ -46,6 +48,8 @@ changes:
     text: 'Packaged games could crash when a widget waited for the primary layout, for example a notification host.'
   - type: fixed
     text: 'Input could stay locked when the layout was destroyed while a widget was loading, and widgets opened in Begin Play could disappear.'
+  - type: fixed
+    text: 'Subtitles: the text is no longer half transparent, long lines wrap instead of leaving the screen, closing a video removes its line, and Dialogue Waves show their text on 5.8 and 5.9.'
   - type: fixed
     text: 'The selected option is highlighted in the detail panel.'
   - type: fixed
