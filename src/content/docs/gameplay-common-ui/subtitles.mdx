@@ -155,4 +155,6 @@ only changes what you see in the designer.
 * Text only. Tags such as `<i>`, common in `.srt` files, appear as they are written: remove them from the file. The position of the
   lines is ignored too.
 * While a sound with *Single Line* plays, it takes the place of the lines of videos and of *Show Subtitle*.
-* The optional plugin **Subtitles and Closed Captions** of Unreal has its own widget. Its lines don't reach this display.
+* The optional plugin **Subtitles and Closed Captions** of Unreal has its own widget. Its lines don't reach this display. From 5.8 on it
+  also takes the lines of the Dialogue Waves: with that plugin enabled, set `au.UseNewSubtitles=0` in `DefaultEngine.ini`, under
+  `[ConsoleVariables]`, to keep them here.
