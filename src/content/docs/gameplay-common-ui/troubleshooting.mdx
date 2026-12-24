@@ -49,6 +49,15 @@ Add the plugin's input modifiers to your Input Actions — see
 
 Create an Audio Settings Handler and implement *Apply Volume* — see [Audio Settings](/docs/gameplay-common-ui/audio-settings).
 
+### The subtitle options do nothing, or the text is tiny.
+
+There is no **Gameplay Subtitle Display** on screen, so Unreal draws its own text. Your layout needs a `WBP_SubtitlesHost`: see
+[Subtitles](/docs/gameplay-common-ui/subtitles#put-them-on-screen).
+
+### Every line of a sound appears at the same time.
+
+Tick **Single Line** in the *Subtitles* category of the Sound Wave.
+
 ### My setting is not in the menu.
 
 * The catalog must be listed in *Project Settings → Gameplay Common Settings → **Catalogs***, or included by one that is. Press **Set as

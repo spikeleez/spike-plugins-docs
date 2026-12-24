@@ -1024,7 +1024,7 @@ class UGameplayResponsivePanel : public UPanelWidget
 
 ## UGameplaySubtitleDisplay
 
-UWidget wrapper for displaying subtitles in UMG Synchronizes with the GameplaySubtitlesSubsystem to automatically display subtitle text. Supports dynamic styling via FGameplaySubtitleFormat and UGameplaySubtitleDisplayOptions.
+Shows the subtitles of the engine, of videos and of the Gameplay Subtitles Subsystem, with the look that the subsystem holds. See [Subtitles](/docs/gameplay-common-ui/subtitles).
 
 ```cpp no-numbers
 #include "Widgets/GameplaySubtitleDisplay.h"   // module GameplayCommonUI
@@ -1035,9 +1035,9 @@ class UGameplaySubtitleDisplay : public UWidget
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `SubtitleFormat` | `FGameplaySubtitleFormat` |  | Specific formatting settings (size, color, border) for this display |
+| `SubtitleFormat` | `FGameplaySubtitleFormat` |  | Look of the text in the designer; in the game the subtitles subsystem decides it. |
 | `SubtitleOptions` | `UGameplaySubtitleDisplayOptions*` |  | Data asset containing the mapping of format enums to actual visual parameters |
-| `SubtitleWrapTextAt` | `float` | `0.0f` | Maximum width before the text wraps to the next line |
+| `SubtitleWrapTextAt` | `float` | `1200.0f` | Width at which the text goes on in the next line, never wider than the screen of the player; 0 doesn't wrap. |
 | `bSubtitlePreviewMode` | `bool` | `false` | If true, displays the SubtitlePreviewText in the editor even when no subtitles are active |
 | `SubtitlePreviewText` | `FText` |  | Text to show in the editor for layout purposes when preview mode is on |
 

@@ -48,6 +48,8 @@ would miss their options, stay on 2.x until you can plan it.
    `PerfStatGraph`.
 8. **Controller disconnected screen.** A Game Layout no longer has its own. Choose it in *Project Settings → Gameplay Common UI
    Settings → **Controller Disconnected Screen Class***.
+9. **Subtitles.** The default layout now shows them. If you use it and already had a `WBP_SubtitlesHost` in your HUD, remove yours. If you
+   have your own layout, [add the host to it](/docs/gameplay-common-ui/subtitles#put-them-on-screen).
 9. **Split screen.** If your project has its own player input class, make it a child of `GameplayPlayerInput`, so each player keeps
    their own keys.
 10. **Compile every Blueprint** and look for errors. Nodes that were removed are listed below.

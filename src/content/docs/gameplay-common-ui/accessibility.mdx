@@ -26,7 +26,7 @@ The example catalog has an **Accessibility** page, and every example screen show
 | **Reduce Motion** | Makes every [transition](/docs/gameplay-common-ui/transitions) instant. |
 | **High Contrast** | Uses the **High Contrast Theme**. Hidden until you choose one in the project settings (see [Themes](/docs/gameplay-common-ui/themes)). |
 | **Color Blind Mode** and **Strength** | Corrects the colors of the picture for deuteranopia, protanopia or tritanopia. |
-| **Subtitles** | On or off, with size, color, border and background. |
+| **Subtitles** | On or off, with size, color, border and background. See [Subtitles](/docs/gameplay-common-ui/subtitles). |
 
 They are saved with the player's profile. With [cloud saves](/docs/gameplay-common-ui/settings-storage#cloud-saves), they reach the
 player's other computers too. The brightness and safe zone options are on the **Video** page.
@@ -49,7 +49,8 @@ their size, the interface scale, the color blind mode and reduce motion. Show it
   animation.
 * Entries of the settings list tell a screen reader their name, their value and if they are unavailable. Override **Get Screen
   Reader Text** to change it.
-* Show subtitles with **Gameplay Subtitle Display**: it follows the options of the player.
+* Show subtitles with **Gameplay Subtitle Display**: it follows the options of the player. The default layout already has one, and
+  [Show Subtitle](/docs/gameplay-common-ui/subtitles#your-own-lines) shows the lines of your own dialogues.
 
 To react to any of them, use [Listen For Setting Change](/docs/gameplay-common-ui/custom-settings#read-the-setting-in-your-game) with
 its name: `ReduceMotion`, `HighContrast`, `ColorBlindMode`...

@@ -383,3 +383,46 @@ HUD actor that registers with the Game Framework Component Manager, so the Add W
 class AGameplayCommonHUD : public AHUD
 ```
 
+## UGameplaySubtitleDisplayOptions
+
+Data asset with the look of each subtitle option: the font, one size, color, border and opacity for each choice of the player, and the background. Shown in the editor as **Gameplay Subtitle Display Options**. See [Subtitles](/docs/gameplay-common-ui/subtitles#change-the-look).
+
+```cpp no-numbers
+#include "Misc/GameplaySubtitleDisplayOptions.h"   // module GameplayCommonUI
+class UGameplaySubtitleDisplayOptions : public UPrimaryDataAsset
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `SubtitleFont` | `FSlateFontInfo` |  | The base font information used for all subtitles |
+| `SubtitleTextSizes` | `int32[]` |  | One font size for each value of `EGameplaySubtitleDisplayTextSize` |
+| `SubtitleTextColors` | `FLinearColor[]` |  | One color for each value of `EGameplaySubtitleDisplayTextColor` |
+| `SubtitleBorderSizes` | `float[]` |  | One thickness for each value of `EGameplaySubtitleDisplayTextBorder`; it grows with the text size |
+| `SubtitleBackgroundOpacities` | `float[]` |  | One opacity for each value of `EGameplaySubtitleDisplayBackgroundOpacity` |
+| `SubtitleBackgroundBrush` | `FSlateBrush` |  | The brush used to render the background box behind the subtitle text |
+
+## UGameplaySubtitlesMediaPlayer
+
+Shows the lines of an Overlays asset in time with a media player. Keep it in a variable while the video plays. See [Subtitles](/docs/gameplay-common-ui/subtitles#videos).
+
+```cpp no-numbers
+#include "Misc/GameplaySubtitlesMediaPlayer.h"   // module GameplayCommonUI
+class UGameplaySubtitlesMediaPlayer : public UObject, public FTickableGameObject
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `SourceSubtitles` | `UOverlays*` |  | The data source containing the subtitle overlay frames |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Play Subtitle** |  |  | Begins processing and displaying the currently set subtitles |
+| **Stop Subtitle** |  |  | Stops the subtitle playback and clears any active overlays |
+| **Set Subtitle** | `UOverlays* Subtitles` |  | Sets the overlay asset to use for subtitles |
+| **Bind To Media Player** | `UMediaPlayer* InMediaPlayer` |  | Binds this subtitle player to a media player to automatically synchronize timing |
