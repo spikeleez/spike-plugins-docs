@@ -1,130 +1,95 @@
 ---
-title: 'Examples Showcase'
-description: 'An in-game hub with one button per feature — see what the plugin can do, then rebuild it in Blueprint.'
+title: 'Features screen'
+description: 'An in-game screen with one button per feature. See what the plugin can do, then rebuild it in Blueprint.'
 manual: gameplay-common-ui
 section: getting-started
 order: 4
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 import Callout from '@components/docs/Callout.astro';
 import ImageHotspots from '@components/media/ImageHotspots';
-import VideoShowcase from '@components/media/VideoShowcase';
 
-The **Examples Showcase** is a screen with one button per Gameplay Common UI feature: transitions, screen fades,
-notifications, dialogs, layers, themes, the ready-made widgets, video, menus and tabs, UI extensions and the settings
-module. Use it to see every feature running in your own project before you build anything.
+The **features screen** has one button per feature of Gameplay Common UI: transitions, screen fades, notifications, dialogs, layers, themes, video, menus and tabs,
+UI extensions and the settings module. Use it to see every feature running in your own project before you build anything.
 
 <Callout variant="tip">
 
-**Everything in the showcase is Blueprint-exposed.** Hover any button: the description panel at the bottom tells you
-which Blueprint nodes and widget bases reproduce that example in a Widget Blueprint.
+Hover any button: the panel at the bottom says which Blueprint nodes and widget bases do the same.
 
 </Callout>
 
-<VideoShowcase client:visible src="/media/gameplay-common-ui/showcase.mp4" poster="/media/gameplay-common-ui/showcase.jpg" title="Notifications, transitions and dialogs fired from the showcase" windowTitle="Play In Editor · Examples Showcase" ambientLoop />
-
 ## Open it
 
-1. Make sure your primary layout registers the **Menu** and **Modal** layers (the example layout does), and
-   **GameMenu** for the "move between layers" example.
-2. Play in the editor (PIE).
-3. Open the console (`` ` ``) and run:
+1. Play in the editor.
+2. Open the console (`` ` ``) and run:
 
 ```text title="Console"
 GameplayCommonUI.Examples
 ```
 
-You can also call the **Open Example Showcase** node (e.g. from your level Blueprint), or pass the object path of your
-own Blueprint child of the showcase to the command:
+You can also call the **Open Example Showcase** node, for example from your level Blueprint. With your own layout, make sure that it registers the **Menu** and **Modal**
+layers, and **GameMenu** for the "move between layers" example.
 
-```text title="Console"
-GameplayCommonUI.Examples /Game/UI/BP_MyShowcase.BP_MyShowcase_C
-```
-
-Back / Escape closes the showcase. Everything it changed (theme, game pause, performance stats, notification channel
-pause, UI extensions) is restored when it closes.
+The back button of a gamepad closes it. [Escape stops Play In Editor](/docs/gameplay-common-ui/installation#check-that-it-works) instead, unless you play as a *Standalone Game*.
 
 <ImageHotspots
   client:visible
   src="/media/gameplay-common-ui/showcase.jpg"
-  alt="The Examples Showcase over a level"
-  windowTitle="Examples Showcase"
+  alt="The features screen"
+  windowTitle="Features"
   hotspots={[
-    { x: 32, y: 24, title: 'Feature buttons', description: 'Twelve sections, one button per feature. Click to run it.' },
-    { x: 38, y: 93, title: 'Description panel', description: 'Names the Blueprint nodes that reproduce the hovered example.' },
-    { x: 86, y: 14, title: 'Live area', description: 'The target of the widget transitions, the progress bar, the countdown and the last result.' },
-    { x: 86, y: 40, title: 'Notification host', description: 'Notifications of the default channel stack here.' },
+    { x: 32, y: 26, title: 'Features', description: 'Twelve sections, one button per feature. Click to run it.' },
+    { x: 32, y: 93, title: 'Description', description: 'Names the Blueprint nodes that do the same as the hovered button.' },
+    { x: 87, y: 14, title: 'Live area', description: 'The target of the widget transitions, the progress bar, the countdown and the last result.' },
   ]}
 />
+
+The screen follows the active [theme](/docs/gameplay-common-ui/themes): its buttons, texts and colors come from it, and so do the dialogs and notifications it opens.
 
 ## What's inside
 
 | Section | What you can try | Built with |
 |---|---|---|
-| 1. Activatable widget transitions | Popups with Fade, Slide, Scale, Composite, a custom transition, a delayed fade and the policy's layer default; *Close* plays the outro, *Close then Cancel Close* reverts it midway | Intro / Outro Transition, Request Close, Cancel Close, Get Transition Target |
+| 1. Activatable widget transitions | Popups with Fade, Slide, Scale, Composite, a custom transition, a delayed fade and the policy's layer default; *Close* plays the outro, *Close then Cancel Close* reverts it midway | Intro / Outro Transition, Request Close, Cancel Close, `Panel_Transition` |
 | 2. Transitions on any widget | Slide, pop and fade a widget in place; toggle **reduce motion** | Play Widget Transition, Fade Widget, Set Reduce Motion Enabled |
 | 3. Screen fade & busy indicator | Fade to black / white and back; one or two (reference-counted) busy requests | Fade Screen, Push / Pop Busy Indicator |
 | 4. Notifications | Severities, actions, a progress (download) toast, sticky toasts, dedupe keys, priorities, channel pause, dismiss all, history | Make Simple Notification, Show Notification, Update Notification Progress |
 | 5. Dialogs | Yes/No with a 5 s timeout, two dialogs asked for at once, error dialog, text input | Make Confirmation Descriptor, Show Confirmation…, Show Text Input Dialog |
-| 6. Layers, async push & game pause | Move a popup between layers keeping its state, push a streamed (soft) class, suppress a layer, request a game pause; the HUD (Game layer) is dimmed while the showcase is open | Move Widget To Layer, Gameplay Layer Transfer Interface, Push Activatable Widget To Layer, Push Layer Suppression, Add / Remove Game Pause Request, Suppressed Layers While Active |
-| 7. Theme | Dark and light themes, high contrast, restore — every themed border and text restyles live | Set Active Theme, Set High Contrast Enabled, Themed Border / Text |
+| 6. Layers, async push & game pause | Move a popup between layers keeping its state, push a streamed (soft) class, suppress a layer, request a game pause; the HUD (Game layer) is dimmed while the screen is open | Move Widget To Layer, Gameplay Layer Transfer Interface, Push Activatable Widget To Layer, Push Layer Suppression, Add / Remove Game Pause Request, Suppressed Layers While Active |
+| 7. Theme | The [theme switch example](/docs/gameplay-common-ui/themes#the-example) and the high contrast theme | Set Active Theme, Set High Contrast Enabled, Themed Widget, Themed Button |
 | 8. Widgets | Radial menu, carousel, splash sequence, credits, animated progress bar, countdown text | Gameplay Radial Menu, Carousel, Splash Screen, Credits Screen, Animated Progress Bar, Countdown Text |
 | 9. Video cards & player | Cards that preview their video on hover and open a full-screen player on click | Gameplay Video Card Widget, Gameplay Video Player Widget |
 | 10. Menu screen, tabs, rotator & descriptions | A menu screen with blur, back button and game pause, a tab list (one tab registered at runtime), a rotator and a button description panel | Gameplay Menu Screen, Gameplay Tab List, Register Dynamic Tab, Gameplay Rotator, Gameplay Button Description Panel |
 | 11. UI extensions | Register / unregister widgets on an extension point | Register Extension (Widget), Unregister Extension, Gameplay Extension Point |
-| 12. Gameplay Common Settings | The example settings screen, the brightness editor, FPS / ping performance stats | Gameplay Setting Screen, Gameplay Brightness Editor, Set Stat Display Mode |
+| 12. Gameplay Common Settings | The settings screen and the brightness editor of the theme, FPS / ping performance stats | Gameplay Setting Screen, Gameplay Brightness Editor, Set Stat Display Mode |
 
-The **Live area** on the right shows the transition target, the progress bar, the countdown, the current input method
-(*Wait For Input Method Changed*), the extension point, the performance stats and a status line with the result of
-the last action. The **Notification Host** under it displays the notifications.
+To see every **widget** with its states instead, open the gallery of a set: `WBP_Minimalist_Screen_Gallery` or `WBP_Vibrant_Screen_Gallery`, also in the
+[theme switch example](/docs/gameplay-common-ui/themes#the-example).
 
 ## Optional setup
 
 | Example | Needs |
 |---|---|
-| High contrast | A **High Contrast Theme** in the project settings. |
 | Layer default transition | **Default Layer Transitions** for the Modal layer in your UI Policy (otherwise the popup appears instantly). |
 | Video cards | `.mp4` files in `Content/Movies` (your project's or the plugin's). Without videos, the cards explain where to put them. |
 | Settings screen | A catalog in the project settings. The [project setup](/docs/gameplay-common-ui/installation#2-set-up-the-project) adds the example one. |
 
 <Callout variant="note">
 
-If a layer uses widget intro/outro transitions, set that layer container's own transition duration to 0 — otherwise
-the container's fade and the widget's intro play together.
+If a layer uses widget intro/outro transitions, set that layer container's own transition duration to 0. Otherwise the container's fade and the widget's intro play
+together.
 
 </Callout>
 
 ## The GameplayCommonUIExtras module
 
-The showcase and its widgets live in a separate module, **GameplayCommonUIExtras**, so they never mix with the
-runtime framework:
+The features screen lives in a separate module, **GameplayCommonUIExtras**, so it never mixes with the runtime framework:
 
-* It is **UncookedOnly**: it is loaded in the editor and PIE, and is **never compiled into a packaged game**. Nothing in
-  the runtime modules depends on it.
-* Its classes are prefixed `GameplayExample` (C++) / *Gameplay Example* (Blueprint) and are all `Blueprintable`.
+* It is **UncookedOnly**: it is loaded in the editor and PIE, and is **never compiled into a packaged game**. Nothing in the runtime modules depends on it.
+* Its classes are prefixed `GameplayExample` (C++) / *Gameplay Example* (Blueprint). They build their widgets in C++, which makes them short examples of how to use
+  each base from code.
+* `UGameplayExampleSettingRegistry` shows [settings written in C++](/docs/gameplay-common-ui/custom-settings), and `UGameplayExampleWidgetTransition_Pop` a
+  [custom transition](/docs/gameplay-common-ui/transitions).
 * Its tags (`GameplayCommonUI.Example.*`) are declared in `Config/Tags/GameplayCommonUIExtrasTags.ini`.
 
-| Class | Base | What it shows |
-|---|---|---|
-| Gameplay Example Showcase Screen | Gameplay Activatable Widget | The hub. *Class Defaults* let you swap every example class for your own Blueprint. |
-| Gameplay Example Popup Screen | Gameplay Activatable Widget + Layer Transfer Interface | Intro / outro on an inner panel (static backdrop), moving between layers with state hand-over. |
-| Gameplay Example Menu Screen | Gameplay Menu Screen | Blur, back button, game pause, tab list, rotator, description panel. |
-| Gameplay Example Tab List / Tab Page | Gameplay Tab List Widget Base / Common User Widget | Laying out tab buttons, filling pages in *On Tab Content Created*. |
-| Gameplay Example Rotator | Gameplay Rotator | Option selector. |
-| Gameplay Example Description Panel | Gameplay Button Description Panel | Shows the hovered button's tooltip. |
-| Gameplay Example Notification Host / Widget | Gameplay Notification Host / Widget | Toast stack and a toast tinted by severity. |
-| Gameplay Example Radial Menu / Item | Gameplay Radial Menu / Item Widget | A weapon wheel. |
-| Gameplay Example Carousel | Gameplay Carousel | Three auto-advancing pages. |
-| Gameplay Example Splash Screen | Gameplay Splash Screen | Skippable logos and a non-skippable last one. |
-| Gameplay Example Credits Screen / Line | Gameplay Credits Screen / Line Widget | Data-driven credits. |
-| Gameplay Example Animated Progress Bar | Gameplay Animated Progress Bar | Health bar with a ghost bar. |
-| Gameplay Example Video Card / Video Player Screen | Gameplay Video Card Widget / Video Player Widget | Video previews and playback. |
-| Gameplay Example Extension Point / Widget | Gameplay Extension Point / Common User Widget | A UI extension point and a widget registered on it. |
-| Example Pop | Gameplay Widget Transition | A custom transition (scale overshoot + rotation) — see [Transitions](/docs/gameplay-common-ui/transitions). |
-
-### Restyling an example
-
-Every example builds its widget tree in code **only when it has no designer tree**. Create a Widget Blueprint child of
-an example class, add your own designer widgets **with the same names** (for example `Border_Panel`, `Text_Title`,
-`Text_Description`, `Button_Close` on the popup), and the example uses yours — exactly like the framework's own bind
-names.
+For your own widgets, start from the [example sets](/docs/gameplay-common-ui/example-content): they are Widget Blueprints made with the same bases.

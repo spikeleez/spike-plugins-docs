@@ -4,7 +4,7 @@ description: 'The root widget of a player''s UI and the tagged layers inside it.
 manual: gameplay-common-ui
 section: core
 order: 2
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 import Callout from '@components/docs/Callout.astro';
 
@@ -34,8 +34,9 @@ container with it.
    play their own intro/outro (see [Transitions](/docs/gameplay-common-ui/transitions)).
 5. Select the layout in your UI Policy (**Primary Layout Class**).
 
-`WBP_PrimaryLayout` also has a `WBP_SubtitlesHost` between the game menus and the menus. Add one to your layout to keep the
-[subtitles](/docs/gameplay-common-ui/subtitles#put-them-on-screen).
+`WBP_PrimaryLayout` (in `/GameplayCommonUI/Common/Layouts`) also has two [Themed Widgets](/docs/gameplay-common-ui/themes#widgets-that-change-with-the-theme), which show the
+[subtitles](/docs/gameplay-common-ui/subtitles#put-them-on-screen) and the [notifications](/docs/gameplay-common-ui/notifications) of the active theme. Add them to your
+layout, or put your own hosts there.
 
 <Callout variant="warning">
 

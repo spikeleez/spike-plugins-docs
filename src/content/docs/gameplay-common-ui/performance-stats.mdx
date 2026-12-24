@@ -4,7 +4,7 @@ description: 'Show FPS, frame times, ping and latency, limit the frame rate, and
 manual: gameplay-common-ui
 section: settings
 order: 10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 import Callout from '@components/docs/Callout.astro';
 import StepItem from '@components/docs/StepItem.astro';
@@ -17,7 +17,7 @@ Players choose how to see each stat on the **Performance Stats** page (inside *V
 <Steps>
 <StepItem title="Place a panel">
 
-Put `/GameplayCommonUI/Performance/WBP_PerformanceStats_Text` in your HUD, and `WBP_PerformanceStats_Graphs` where the graphs go. They
+Put `WBP_<Set>_PerformanceStats_Text` (in `/GameplayCommonUI/Examples/<Set>/HUD`, where the set is Minimalist or Vibrant) in your HUD, and `WBP_<Set>_PerformanceStats_Graphs` where the graphs go. They
 follow the choice of the player, and show nothing until a stat is turned on.
 
 </StepItem>

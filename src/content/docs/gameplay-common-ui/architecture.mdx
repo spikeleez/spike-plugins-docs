@@ -4,7 +4,7 @@ description: 'The subsystems, objects and widgets that make up the framework, an
 manual: gameplay-common-ui
 section: getting-started
 order: 5
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 import Callout from '@components/docs/Callout.astro';
 
@@ -24,7 +24,7 @@ ULocalPlayer
   ├─ Gameplay Common Notification Subsystem  notification queue, history, channels
   └─ Gameplay Settings Subsystem              (settings module) settings of the player: registry, profile, saving
 UWorld
-  └─ Gameplay Common Extension Subsystem  UI extension points (Lyra style)
+  └─ Gameplay Common Extension Subsystem  UI extension points
 Game Features
   └─ Add Widgets action (+ Gameplay Common HUD)   layouts on layers + widgets on extension points
 ```
@@ -36,7 +36,7 @@ Game Features
 | **GameplayCommonUI** | Runtime | Everything above except the settings. |
 | **GameplayCommonSettings** | Runtime | The settings module (depends on GameplayCommonUI). |
 | **GameplayCommonUIEditor** | Editor | Project setup, assets of the *Add* menu, layout picker and catalog tools. |
-| **GameplayCommonUIExtras** | UncookedOnly (editor / PIE) | The [Examples Showcase](/docs/gameplay-common-ui/examples-showcase) and its `GameplayExample` widgets. Nothing depends on it. |
+| **GameplayCommonUIExtras** | UncookedOnly (editor / PIE) | The [features screen](/docs/gameplay-common-ui/examples-showcase) and its `GameplayExample` widgets. Nothing depends on it. |
 
 ## Startup order
 

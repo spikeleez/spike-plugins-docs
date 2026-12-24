@@ -4,7 +4,7 @@ description: 'Moving a project from 2.x to 3.0: what has to be recreated, what c
 manual: gameplay-common-ui
 section: help
 order: 3
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 import Callout from '@components/docs/Callout.astro';
 
@@ -48,11 +48,11 @@ would miss their options, stay on 2.x until you can plan it.
    `PerfStatGraph`.
 8. **Controller disconnected screen.** A Game Layout no longer has its own. Choose it in *Project Settings → Gameplay Common UI
    Settings → **Controller Disconnected Screen Class***.
-9. **Subtitles.** The default layout now shows them. If you use it and already had a `WBP_SubtitlesHost` in your HUD, remove yours. If you
-   have your own layout, [add the host to it](/docs/gameplay-common-ui/subtitles#put-them-on-screen).
-9. **Split screen.** If your project has its own player input class, make it a child of `GameplayPlayerInput`, so each player keeps
+9. **Subtitles and notifications.** The default layout now shows them. If you use it and already had a subtitles or notification host in your HUD, remove
+   yours. If you have your own layout, [add them to it](/docs/gameplay-common-ui/subtitles#put-them-on-screen).
+10. **Split screen.** If your project has its own player input class, make it a child of `GameplayPlayerInput`, so each player keeps
    their own keys.
-10. **Compile every Blueprint** and look for errors. Nodes that were removed are listed below.
+11. **Compile every Blueprint** and look for errors. Nodes that were removed are listed below.
 
 ### What behaves differently
 
@@ -111,24 +111,29 @@ the include of each class.
 
 ### Example assets with a new name
 
-Every example asset has a prefix now: `ExampleButton` is `WBP_Button`, `ExampleSettingsScreen` is `WBP_SettingsScreen_TopTabs`,
-`BackAction` is `IA_UI_Back`. Your Blueprints and config files keep finding them. Only paths written as **text** in your own code
-need a change.
+The example content is new: every widget was made again, in two sets, [Minimalist and Vibrant](/docs/gameplay-common-ui/example-content). The old ones are gone, with the fonts,
+materials, pictures and key icons they used.
+
+Blueprints and config files that point at an old asset now find the same piece of the Minimalist set, so a button is still a button, but **it looks different**. To keep the old look,
+copy the old assets from 2.x into your project before you update. If you copied one before, your copy doesn't change, except for the fonts, materials and textures of the plugin
+that it uses: copy those too.
 
 | Before | Now |
 |---|---|
-| `/GameplayCommonUI/ExamplePrimaryLayout` | `Layouts/WBP_PrimaryLayout` |
-| `Components/Buttons/ExampleButton`, `...BoundAction`, `...Tab`, `...WithIcon` | `Components/Buttons/WBP_Button`, `..._BoundAction`, `..._Tab`, `..._Icon` |
-| `Components/Dialogs/ExampleDialogDefaultScreen`, `...ErrorScreen`, `...TextInputScreen` | `Components/Dialogs/WBP_Dialog_Confirmation`, `..._Error`, `..._TextInput` |
-| `Components/Navigation/ExampleBoundActionBar`, `ExampleTabHorizontal` | `Components/Navigation/WBP_BoundActionBar`, `WBP_TabList_Horizontal` |
-| `Components/Settings`, `Components/Panels/Settings`, settings screens in `Screens` | `Settings/` |
-| `Components/Settings/ExampleRegistrySettingsVisual` | `Settings/DA_SettingVisuals` |
-| `Components/Panels/Performance` | `Performance/` |
-| `Art/Platform/ExampleCommonInputData` | `Input/BP_CommonInputData` |
-| `Input/UserInterfaceMappingContext` | `Input/IMC_UserInterface` |
-| Rich text tables `ExampleCommonRichTextData`, `ExampleRichTextIconData`, `ExampleRichTextSettingDescription` | `Styles/RichText/DT_RichText_...` |
+| `/GameplayCommonUI/ExamplePrimaryLayout` | `Common/Layouts/WBP_PrimaryLayout` |
+| `Components/Buttons/ExampleButton`, `...BoundAction`, `...Tab`, `...WithIcon` | `Examples/Minimalist/Buttons/WBP_Minimalist_Button`, `..._BoundAction`, `..._Tab`, `..._Icon` |
+| `Components/Dialogs/ExampleDialogDefaultScreen`, `...ErrorScreen`, `...TextInputScreen` | `Examples/Minimalist/Dialogs/WBP_Minimalist_Dialog_Confirmation`, `..._Error`, `..._TextInput` |
+| `Components/Navigation/ExampleBoundActionBar`, `ExampleTabHorizontal` | `Examples/Minimalist/Containers/WBP_Minimalist_ActionBar`, `..._TabList` |
+| `Components/Settings`, `Components/Panels/Settings`, settings screens in `Screens` | `Examples/Minimalist/Settings/` |
+| `Components/Settings/ExampleRegistrySettingsVisual` | `Examples/Minimalist/Settings/DA_Minimalist_SettingVisuals` |
+| `Components/Panels/Performance` | `Examples/Minimalist/HUD/` |
+| Controller data in `Art/Platform` | `Examples/Minimalist/Input/ControllerData_Minimalist_...` |
+| `Art/Platform/ExampleCommonInputData` | `Common/Input/BP_CommonInputData` |
+| `Input/UserInterfaceMappingContext`, `BackAction` and the other actions | `Common/Input/IMC_UserInterface`, `IA_UI_Back`... |
 
-If you copied an asset into your project, your copy doesn't change.
+Only paths written as **text** in your own code need a change.
+
+The keys of *Apply* and *Cancel* in the settings screen changed too: F and the right stick, Backspace and the left stick. Space now clicks the focused button.
 
 ### Removed APIs of 1.x
 
@@ -139,7 +144,7 @@ doesn't read it.
 ## From 2.0 to 2.1
 
 2.1 has no breaking API changes. One example asset was removed: the **DIN** font (`Art/Fonts/Din`). If one of your
-widgets or text styles uses `Font_Din`, point it to `Font_Poppins` or to a font you have a license for before you
+widgets or text styles uses `Font_Din`, point it to a font you have a license for before you
 update.
 
 ## From 1.x to 2.0

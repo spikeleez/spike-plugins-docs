@@ -64,7 +64,7 @@ Call **Get Theme Color / Brush / Text Style / Metric** and listen to the theme s
 </StepItem>
 </Steps>
 
-<ScreenshotFrame client:visible src="/media/gameplay-common-ui/theme-asset.png" alt="Color tokens of a theme asset" windowTitle="Gameplay Common UI Theme · Data asset" />
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/theme-asset.png" alt="Color tokens of a theme asset" windowTitle="UI Theme · Data asset" />
 
 ## Switching at runtime
 
@@ -106,7 +106,17 @@ The plugin itself looks for these tags, so a theme can also have its own dialogs
 | `GameplayCommonUI.Widget.Overlay.Fade`, `.Busy` | Screen fade and busy overlay |
 | `GameplayCommonUI.Widget.Screen.ControllerDisconnected` | Controller disconnected screen |
 
+## The example
+
+Two complete sets come with the plugin, **Minimalist** and **Vibrant**, each with a dark, a light and a high contrast theme. To see them change, push
+`/GameplayCommonUI/Examples/ThemeSwitch/WBP_ThemeSwitch_Example` to the *Menu* layer, or press **Theme switch** in the
+[features screen](/docs/gameplay-common-ui/examples-showcase). The whole screen is made of Themed Widgets, and its graph has two kinds of nodes: *Set Active Theme* and
+*Push Widget By Tag*. Open it to see how it is made.
+
+To use a set in your game, choose its theme as **Default Theme** in the project settings. To make your own, duplicate the theme asset, change the tokens, and replace the
+widgets in *Widget Classes* one by one.
+
 ## Screens that change with the theme
 
-A screen opened by its tag (*Push Activatable Widget By Tag*) also comes from the theme. If the theme changes while it is open, the screen of the new theme takes
+A screen opened by its tag (*Push Widget By Tag*, or *Push Activatable Widget By Tag* to load it in the background) also comes from the theme. If the theme changes while it is open, the screen of the new theme takes
 its place in the same layer. To keep what the player was doing, implement the *Gameplay Layer Transfer Interface* on the screen: *On Layer Transfer* receives the old one.

@@ -4,14 +4,14 @@ description: 'Choose which widget shows each setting, restyle it, add widgets to
 manual: gameplay-common-ui
 section: settings
 order: 6
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 import Callout from '@components/docs/Callout.astro';
 
 ## Visual data
 
-A **Gameplay Setting Visual Data** says which widget shows each setting. The example is `DA_SettingVisuals`. Duplicate it into your
-project, or create one in *Content Browser → Add → Gameplay Common UI*, and select it in *Project Settings → Gameplay Common
+A **Setting Visuals** asset says which widget shows each setting. The examples are `DA_Minimalist_SettingVisuals` and
+`DA_Vibrant_SettingVisuals`. Duplicate one into your project, or create one in *Content Browser → Add → Gameplay Common UI*, and select it in *Project Settings → Gameplay Common
 Settings → **Default Visual Data***.
 
 | Field | What it says |
@@ -25,18 +25,21 @@ override), then the name, then the class. A list or a screen can use another vis
 
 ## The example entries
 
-They are in `/GameplayCommonUI/Settings/Entries/`:
+Every example comes in two sets, **Minimalist** and **Vibrant**. In the names below, `<Set>` is one of them. They are in
+`/GameplayCommonUI/Examples/<Set>/Settings/Entries/`:
 
 | Setting | Widget |
 |---|---|
-| Choice, toggle, preset | `WBP_SettingEntry_Choice`, with `WBP_SettingRotator` inside |
-| Slider | `WBP_SettingEntry_Slider` |
-| Button | `WBP_SettingEntry_Action` |
-| Text field | `WBP_SettingEntry_TextField` |
-| Key binding | `WBP_SettingEntry_KeyBinding` |
-| Page inside a page | `WBP_SettingEntry_Page`. `WBP_SettingEntry_PageCard` is the card of the *Page Cards* screen |
-| Group | `WBP_SettingEntry_Header` |
-| Anything the visual data doesn't know | `WBP_SettingEntry_Missing` |
+| Toggle | `WBP_<Set>_SettingEntry_Toggle`, with a switch |
+| Choice | `WBP_<Set>_SettingEntry_Choice`, with a rotator |
+| Choice with many options (resolution, language) | `WBP_<Set>_SettingEntry_List`, with a dropdown |
+| Slider | `WBP_<Set>_SettingEntry_Slider` |
+| Button | `WBP_<Set>_SettingEntry_Action` |
+| Text field | `WBP_<Set>_SettingEntry_TextField` |
+| Key binding | `WBP_<Set>_SettingEntry_KeyBinding` |
+| Page inside a page | `WBP_<Set>_SettingEntry_Page`. `WBP_<Set>_SettingEntry_PageCard` is the card of the *Page Cards* screen |
+| Group | `WBP_<Set>_SettingEntry_Header` |
+| Anything the visuals don't know | `WBP_<Set>_SettingEntry_Missing` |
 
 <Callout variant="note">
 
@@ -50,17 +53,33 @@ Create a Widget Blueprint from one of these classes and use these names in the d
 
 | Class | Names |
 |---|---|
-| **Gameplay Setting List Entry (Choice)** | `Rotator_SettingValue` or `Text_SettingValue`, `Button_Decrease`, `Button_Increase`, `Panel_Value` |
-| **... (Slider)** | `Slider_SettingValue` (required), `Text_SettingValue`, `Panel_Value` |
+| **Gameplay Setting List Entry (Choice)** | One or more of these: `Rotator_SettingValue`, `Toggle_SettingValue` (a switch), `Dropdown_SettingValue`, `OptionGroup_SettingValue` (every option side by side), or `Text_SettingValue` with `Button_Decrease` and `Button_Increase` |
+| **... (Slider)** | `Slider_SettingValue` (required), `Text_SettingValue` |
 | **... (Button)** | `Button_Action` (required) |
 | **... (Page)** | `Button_Navigate` (required), `Image_PageIcon`, `Text_PageDescription` |
 | **... (Key Binding)** | `Button_PrimaryKey` (required), `Button_SecondaryKey`, `Button_Clear`, `Button_ResetToDefault` |
-| **... (Text Field)** | `Input_SettingValue` (required): an Editable Text or an Editable Text Box |
+| **... (Text Field)** | `Input_SettingValue` (required): an Editable Text, an Editable Text Box or a [Text Field](/docs/gameplay-common-ui/components) |
 
-Every one also accepts `Text_SettingName`, `Background` (a user widget with its own animations) and `Widget_Highlight`, which is
-shown only while the entry is hovered or focused.
+A Gameplay Input Icon named `Icon_Key` inside a key button shows the icon of the key instead of its name.
 
-**Another control.** For a switch, a dropdown or a row of buttons, create it from the base: *Add → Gameplay Common UI → Widgets →
+Every one also accepts these names:
+
+| Name | What it does |
+|---|---|
+| `Text_SettingName` | Name of the setting |
+| `Panel_Value` | Container of the controls, disabled with the setting |
+| `Text_DisabledReason` | Says why the setting can't be changed. It takes the place of `Panel_Value`, unless **Keep Value While Disabled** is on |
+| `Text_Note` | "Was High" after a change that wasn't applied, or "After a restart" |
+| `Text_Description` | Description of the setting while the entry has the focus. Hidden when the panel has details |
+| `Button_Row` | A button that covers the entry: a click anywhere uses its main control |
+| `Panel_Content` | Moved by **Content Motion** when the entry is hovered, focused or pressed |
+| `Widget_Highlight` | Any widget to show only while the entry is hovered or focused |
+| `Background` | A user widget with its own animations |
+
+The entry draws its state by itself: Material Images, Themed Texts and Themed Images inside it change when it is hovered, focused, pressed or disabled. See
+[Looks with materials](/docs/gameplay-common-ui/looks-with-materials).
+
+**Another control.** For a control of your own, create it from the base: *Add → Gameplay Common UI → Widgets →
 **Settings List Entry***. Implement **On Refresh Entry**: it runs when the entry gets a setting and every time something about it
 changes. Change the value with the functions of the setting:
 
@@ -75,7 +94,7 @@ Return the control that takes the gamepad focus in **Get Primary Gamepad Focus W
 
 ## The detail panel
 
-**Gameplay Setting Detail View** (`WBP_SettingDetails`) explains the focused setting. All the names are optional:
+**Gameplay Setting Detail View** (`WBP_<Set>_SettingDetails`) explains the focused setting. All the names are optional:
 
 | Name | Shows |
 |---|---|
@@ -87,11 +106,12 @@ Return the control that takes the gamepad focus in **Get Primary Gamepad Focus W
 
 An **extra widget** is a Widget Blueprint from **Gameplay Setting Detail Extension**, listed in the visual data. Its events are *On
 Setting Assigned*, *On Setting Value Changed* and *On Setting State Changed*. The examples are in
-`/GameplayCommonUI/Settings/Extensions/`: the list of options, the subtitle preview and the color vision test.
+`/GameplayCommonUI/Examples/<Set>/Settings/Extensions/`: the list of options, the subtitle preview and the color vision test.
 
 ## Buttons that open an editor
 
-A **Button** setting opens the widget in **Widget To Open**, on the Modal layer unless *Widget Layer* says another one. If the
+A **Button** setting opens the widget in **Widget To Open**, on the Modal layer unless *Widget Layer* says another one. With a
+**Widget Tag**, it opens the widget that the active [theme](/docs/gameplay-common-ui/themes) has for the tag. If the
 widget implements the **Gameplay Setting Action Interface**, *Set Action Setting* gives it the button that opened it.
 
 **Gameplay Setting Value Editor** is a ready-made base for this: a full-screen editor of one slider. Arrows, sticks and the mouse
@@ -99,8 +119,8 @@ wheel change the value, *Done* saves only that setting, and Back puts the old va
 
 | Class | Changes | Example |
 |---|---|---|
-| **Gameplay Brightness Editor** | The setting named `Brightness` | `WBP_BrightnessEditor` |
-| **Gameplay Safe Zone Editor** | The setting named `SafeZone` | none: create your own |
+| **Gameplay Brightness Editor** | The setting named `Brightness` | `WBP_<Set>_BrightnessEditor` |
+| **Gameplay Safe Zone Editor** | The setting named `SafeZone` | `WBP_<Set>_SafeZoneEditor` |
 | **Gameplay Setting Value Editor** | The one in *Setting Name* | |
 
 Names in the designer, all optional: `Text_SettingName`, `Text_Value`, `Button_Done`, `Button_Back`, and `Slider_Brightness` in the

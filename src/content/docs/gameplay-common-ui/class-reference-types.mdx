@@ -6,7 +6,7 @@ section: reference
 order: 7
 badge: C++
 still: true
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 
 The structs and enums you fill or read in Blueprint. Names, types and defaults come from the 3.0 headers.
@@ -593,7 +593,7 @@ Engine and plugin features a value can control without any extra data.
 | `ReduceMotion` | Toggle: widget transitions become instant. |
 | `HighContrast` | Toggle: high contrast version of the theme. |
 | `DisplayGamma` | Number: display gamma (2.2 is neutral). |
-| `SafeZone` | Number: share of the screen the interface may use (1 is all of it). |
+| `SafeZone` | Number from 0 to 1: how much of the safe margin of the platform is kept (1 is all of it, 0 lets the interface reach the edges of the screen). |
 | `Subtitles` | Toggle: engine subtitles. |
 | `GamepadVibration` | Toggle: gamepad vibration of the player (turn Primary Player Only off and Run For New Controllers on). |
 | `GamepadModel` | Choice: gamepad model whose button icons are shown. |

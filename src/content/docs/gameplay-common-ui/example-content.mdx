@@ -1,73 +1,78 @@
 ---
 title: 'Example content'
-description: 'The example assets shipped under /GameplayCommonUI/.'
+description: 'Two complete sets of widgets, Minimalist and Vibrant, and the content they share.'
 manual: gameplay-common-ui
 section: reference
 order: 9
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 import Callout from '@components/docs/Callout.astro';
 
-All example assets live under `/GameplayCommonUI/`, named with the prefixes of Epic (`WBP_`, `DA_`, `IA_UI_`...). Use them as-is,
-duplicate them into your project, or use them as references. If you knew them with the `Example` prefix, see
-[the new names](/docs/gameplay-common-ui/upgrading#example-assets-with-a-new-name).
+The plugin comes with two complete looks. Each one has every widget and screen, made only with the C++ bases, materials and a theme, so you can use them as they are,
+restyle them or read them as references.
+
+| Set | Look |
+|---|---|
+| **Minimalist** | Dark and quiet: thin type, fine lines, and one light block that slides to what is selected. |
+| **Vibrant** | Bold and friendly: round shapes that sink like real keys, and one strong color for what matters. |
+
+Everything is under `/GameplayCommonUI/`, named with the prefixes of Epic (`WBP_`, `DA_`, `IA_UI_`...) and the name of the set: `WBP_Minimalist_Button_Primary`,
+`DA_Vibrant_Theme`.
 
 <Callout variant="warning">
 
-**Don't edit or move them inside the plugin** — plugin updates overwrite your changes. Duplicate them into your
-project first.
+**Don't edit or move the assets inside the plugin**: updates overwrite your changes. Duplicate them into your project first.
 
 </Callout>
 
+## A set
+
+In `Examples/Minimalist` and `Examples/Vibrant`:
+
 | Folder | Content |
 |---|---|
-| `Layouts` | `WBP_PrimaryLayout`, the default layout with the four layers and the subtitles |
-| `Settings` | `DA_ExampleSettingCatalog` ([every setting](/docs/gameplay-common-ui/settings-list)) and `DA_SettingVisuals` |
-| `Settings/Screens` | The six [settings screens](/docs/gameplay-common-ui/settings-screen), the brightness editor, *press any key* and the key conflict warning |
-| `Settings/Panels`, `Settings/Navigation` | The settings panel, with and without details, the detail view, and the horizontal and vertical tabs |
-| `Settings/Entries`, `Settings/Extensions` | The widget of each kind of setting, and the extra widgets of the detail panel |
-| `Performance` | Panels and widgets for the performance stats, as text and as graphs |
-| `Components/Buttons` | Default, bound action, description, tab and icon buttons |
-| `Components/Dialogs` | Confirmation, error and text input dialogs, and an example descriptor |
-| `Components/Navigation` | Bound action bar, horizontal tabs |
-| `Components/Subtitles`, `Components/Templates` | [Subtitles](/docs/gameplay-common-ui/subtitles) host, menu template |
-| `Input` | `IMC_UserInterface`, the actions of the menus (Back, Confirm, Apply, Cancel, Tab Next and Previous) and `BP_CommonInputData` |
-| `Styles`, `Art` | Button and text styles, rich text tables, fonts (Poppins, Cinzel), materials, icons, platform glyphs |
+| `Theme` | The theme of the set, dark, light and high contrast. Each one says the colors, the texts, the key icons and the widgets |
+| `Buttons` | Primary, secondary, quiet, danger, with icon, hold, cooldown, tab, key prompt |
+| `Controls` | Switch, check box, radio, segmented control, rotator, stepper, slider, dropdown, text fields, input prompt |
+| `Containers` | Tabs, action bar, tooltip, lists, tables, carousel and other pieces around the content |
+| `Dialogs`, `Notifications` | Dialogs, overlays, panels, toasts and their history |
+| `HUD` | Progress bars and rings, radial menu, objectives, countdown, subtitles, performance stats |
+| `Screens` | Main menu, pause, HUD and the **gallery**, which shows every widget of the set with its states |
+| `Settings` | The six [settings screens](/docs/gameplay-common-ui/settings-screen), the rows, the details, brightness, safe zone and key screens |
+| `Input` | [Key icons](/docs/gameplay-common-ui/key-icons) for keyboard, mouse, Xbox and PlayStation, on dark and light backgrounds |
+| `Materials`, `Textures`, `Fonts`, `Styles` | What the widgets are made of. See [Looks made with materials](/docs/gameplay-common-ui/looks-with-materials) |
 
-For the other widgets (notifications, menu screen, splash, credits, carousel, radial menu, video, tabs, themes…), open
-the [Examples Showcase](/docs/gameplay-common-ui/examples-showcase): every one of them runs there, built from the
-`GameplayExample` classes of the **GameplayCommonUIExtras** module. Create your own Blueprints from the C++ bases using
-the bind names listed in [Screens](/docs/gameplay-common-ui/screens) and [Components](/docs/gameplay-common-ui/components).
+## What both sets share
 
-## Suggested visual language
+| Folder | Content |
+|---|---|
+| `Examples/ThemeSwitch` | `WBP_ThemeSwitch_Example`, a screen that [changes completely with the theme](/docs/gameplay-common-ui/themes#the-example) |
+| `Common/Layouts` | `WBP_PrimaryLayout`, the default layout: four layers, and the subtitles and notifications of the active theme |
+| `Common/Settings` | `DA_ExampleSettingCatalog`, with [every setting](/docs/gameplay-common-ui/settings-list) |
+| `Common/Input` | `IMC_UserInterface`, the actions of the menus and `BP_CommonInputData` |
+| `Common/Materials` | Material functions for shapes, borders, shadows and patterns |
+| `Common/Textures` | Icons of the settings pages, and the pictures of the brightness and color vision tests |
 
-If you want a consistent starting point for your own widgets, this is the reference look of the example content:
+The keys of the menus:
 
-| Token | Default | High contrast |
+| Action | Keyboard | Gamepad |
 |---|---|---|
-| Primary | `#3D7BFF` | `#4D8BFF` |
-| Secondary | `#8A93A6` | `#FFFFFF` |
-| Accent (focus ring, selection) | `#FFC24A` | `#FFE600` |
-| Background | `#0E1116` @ 92% | `#000000` |
-| Surface (panels, cards) | `#1A1F27` | `#000000` + 2px white border |
-| Text | `#F2F4F8` | `#FFFFFF` |
-| TextMuted | `#9AA3B2` | `#E0E0E0` |
-| Success | `#3CCB7F` | `#00FF7F` |
-| Warning | `#FFB020` | `#FFD000` |
-| Error | `#FF5A5F` | `#FF3B3B` |
+| Confirm (`IA_UI_Confirm`) | Enter | Bottom face button |
+| Back (`IA_UI_Back`) | Escape | Right face button |
+| Previous and next tab (`IA_UI_TabPrevious`, `IA_UI_TabNext`) | Q, E | Shoulders |
+| Reset the page (`IA_UI_ResetPage`) | R | Left face button |
+| Search (`IA_UI_Search`) | F3 | Top face button |
+| Apply the changes (`IA_UI_ApplyChanges`) | F | Press the right stick |
+| Discard the changes (`IA_UI_CancelChanges`) | Backspace | Press the left stick |
 
-* **Typography (Poppins):** Display 40 SemiBold, Title 28 SemiBold, Body 18 Regular, Label 18 Medium, Caption 14 Regular.
-* **Spacing:** 8 px grid; screen padding 48, panel padding 24, list row height 56.
-* **Shape:** rounded corners 8 (buttons, inputs), 12 (cards, notifications), 16 (dialogs, menus).
-* **Motion:** 150 ms hover/press, 250 ms intros (Slide 24 px + Fade, Ease Out), 200 ms outros, 400 ms full-screen fades.
-* **Gamepad focus:** a 2 px Accent outline on the focused element — never only a color change.
+Space also clicks the focused button.
 
 ## Third-party content
 
-The example content includes these third-party files, all free for commercial use:
-
 | Content | Folder | Author | License |
 |---|---|---|---|
-| Poppins | `Art/Fonts/Poppins` | The Poppins Project Authors | [SIL Open Font License 1.1](https://openfontlicense.org/) |
-| Cinzel | `Art/Fonts/Cinzel` | Natanael Gama | [SIL Open Font License 1.1](https://openfontlicense.org/) |
-| Controller and key prompts | `Art/Platform` | Nicolae (Xelu) Berbece | [CC0](https://thoseawesomeguys.com/prompts/) |
+| Minimalist Sans, made from IBM Plex Sans | `Examples/Minimalist/Fonts` | IBM Corp. | [SIL Open Font License 1.1](https://openfontlicense.org/) |
+| Rubik | `Examples/Vibrant/Fonts` | The Rubik Project Authors | [SIL Open Font License 1.1](https://openfontlicense.org/) |
+
+The licenses are in the `Resources/Licenses` folder of the plugin. The pictures, the icons and the key icons were made for this plugin. The key icons have no logos of
+console makers.

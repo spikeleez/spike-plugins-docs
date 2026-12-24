@@ -4,7 +4,7 @@ description: 'What the Gameplay Common Settings module gives you, how its pieces
 manual: gameplay-common-ui
 section: settings
 order: 1
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 import Callout from '@components/docs/Callout.astro';
 import FeatureCard from '@components/docs/FeatureCard.astro';
@@ -31,13 +31,13 @@ settings screen shows it. See [every setting](/docs/gameplay-common-ui/settings-
 
 1. Let the [project setup](/docs/gameplay-common-ui/installation#2-set-up-the-project) fill in the project settings. It adds the example
    catalog, so there is something to show.
-2. Push `/GameplayCommonUI/Settings/Screens/WBP_SettingsScreen_TopTabs` to the **Menu** layer, as in the
+2. Push `/GameplayCommonUI/Examples/Minimalist/Settings/Screens/WBP_Minimalist_SettingsScreen_TopTabs` to the **Menu** layer, as in the
    [quick start](/docs/gameplay-common-ui/quick-start#the-graph).
 
 ## How it fits together
 
 ```text no-numbers
-Gameplay Setting Catalog (data asset) ──┐
+Setting Catalog (data asset) ───────────┐
 Registry class (Blueprint or C++) ──────┴─> Setting Registry       one per local player
                                             └─ Page > Group > Setting
 
@@ -50,12 +50,12 @@ Setting Screen > Setting Panel > List View > List Entry            what the play
 
 | Piece | What it is |
 |---|---|
-| **Gameplay Setting Catalog** | The data asset where you write pages, groups and settings. List it in *Project Settings → Gameplay Common Settings → **Catalogs***. |
+| **Setting Catalog** | The data asset where you write pages, groups and settings. List it in *Project Settings → Gameplay Common Settings → **Catalogs***. |
 | **Setting Registry** | The settings of one player, built from the catalogs when the player is created. Menus and gameplay share it. Subclass it only to add settings with code. |
 | **Conditions**, **effects**, **option sources**, **bindings** | Small objects you add to a setting in the details panel. Each kind can be extended in Blueprint or C++. |
 | **Gameplay Settings Subsystem** | One per local player. Owns the registry, loads and saves the values. |
 | **Gameplay Setting Screen** | The menu. It works by the names of its widgets, without a graph. |
-| **Gameplay Setting Visual Data** | Says which widget shows each kind of setting. |
+| **Setting Visuals** | Says which widget shows each kind of setting. |
 
 ## What happens when the player changes something
 

@@ -4,7 +4,7 @@ description: 'Install the plugin and set up your project with one click.'
 manual: gameplay-common-ui
 section: getting-started
 order: 2
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 import Callout from '@components/docs/Callout.astro';
 import ScreenshotFrame from '@components/media/ScreenshotFrame';
@@ -54,10 +54,11 @@ the one the plugin needs and the row turns green. **Replace** stops using yours.
 | recommended; required without Enhanced Input | Engine → Input → **Default Player Input Class** | `GameplayPlayerInput` |
 | yes | Engine → Input → **Default Input Component Class** | `EnhancedInputComponent` |
 | yes, one catalog | Game → Gameplay Common Settings → **Catalogs** | adds `DA_ExampleSettingCatalog` |
-| recommended | Game → Gameplay Common Settings → **Default Visual Data** | `DA_SettingVisuals` |
-| recommended | Game → Common Input Settings → **Controller Data** (your platform) | keyboard, mouse and gamepad icons |
+| recommended | Game → Gameplay Common Settings → **Default Visual Data** | `DA_Minimalist_SettingVisuals` |
+| recommended | Game → Common Input Settings → **Controller Data** (your platform) | keyboard, mouse, Xbox and PlayStation icons |
 | recommended, for key rebinding | Engine → Enhanced Input → **Enable User Settings**, **User Settings Class** | On, `GameplayInputUserSettings` |
 | recommended | Engine → User Interface → **Render Focus Rule** | Never |
+| recommended | Game → Common UI Framework → **Common Button Accept Key Handling** | Trigger Click: Enter and Space click the focused button |
 | recommended | Game → Asset Manager → **Primary Asset Types to Scan** | adds `GameFeatureData` |
 
 ## 3. C++ projects
@@ -84,7 +85,10 @@ second one the editor tools. Neither exists in a packaged game.
 
 1. Press Play.
 2. Open the console and type `GameplayCommonUI.Examples`.
-3. The [Examples Showcase](/docs/gameplay-common-ui/examples-showcase) opens. Press Back or Escape to close it.
+3. The [features screen](/docs/gameplay-common-ui/examples-showcase) opens.
+
+Escape stops Play In Editor instead of going back: the engine gives that key to the *Stop* button of the editor. Use the back button of a gamepad, play
+as a *Standalone Game*, or change the shortcut in *Editor Preferences → Keyboard Shortcuts → Play World → Stop*. A packaged game has no such limit.
 
 ## Setting it up by hand
 
@@ -113,16 +117,24 @@ bEnableUserSettings=True
 ```ini title="Config/DefaultGame.ini"
 [/Script/CommonInput.CommonInputSettings]
 bEnableEnhancedInputSupport=True
-InputData=/GameplayCommonUI/Input/BP_CommonInputData.BP_CommonInputData_C
+InputData=/GameplayCommonUI/Common/Input/BP_CommonInputData.BP_CommonInputData_C
+
+[/Script/CommonUI.CommonUISettings]
+CommonButtonAcceptKeyHandling=TriggerClick
 
 [CommonInputPlatformSettings_Windows CommonInputPlatformSettings]
 DefaultGamepadName=Generic
-+ControllerData=/GameplayCommonUI/Art/Platform/KeyboardMouse/KeyboardMouse_Dark.KeyboardMouse_Dark_C
-+ControllerData=/GameplayCommonUI/Art/Platform/GamepadXboxSeriesX/GamepadXboxSX.GamepadXboxSX_C
++ControllerData=/GameplayCommonUI/Examples/Minimalist/Input/ControllerData_Minimalist_KeyboardMouse.ControllerData_Minimalist_KeyboardMouse_C
++ControllerData=/GameplayCommonUI/Examples/Minimalist/Input/ControllerData_Minimalist_XboxSeriesX.ControllerData_Minimalist_XboxSeriesX_C
++ControllerData=/GameplayCommonUI/Examples/Minimalist/Input/ControllerData_Minimalist_PS5.ControllerData_Minimalist_PS5_C
++ControllerData=/GameplayCommonUI/Examples/Minimalist/Input/ControllerData_Minimalist_PS4.ControllerData_Minimalist_PS4_C
++ControllerData=/GameplayCommonUI/Examples/Minimalist/Input/ControllerData_Minimalist_XboxOne.ControllerData_Minimalist_XboxOne_C
++ControllerData=/GameplayCommonUI/Examples/Minimalist/Input/ControllerData_Minimalist_Generic.ControllerData_Minimalist_Generic_C
++ControllerData=/GameplayCommonUI/Examples/Minimalist/Input/ControllerData_Minimalist_Touch.ControllerData_Minimalist_Touch_C
 
 [/Script/GameplayCommonSettings.GameplaySettingsDeveloperSettings]
-+Catalogs=/GameplayCommonUI/Settings/DA_ExampleSettingCatalog.DA_ExampleSettingCatalog
-DefaultVisualData=/GameplayCommonUI/Settings/DA_SettingVisuals.DA_SettingVisuals
++Catalogs=/GameplayCommonUI/Common/Settings/DA_ExampleSettingCatalog.DA_ExampleSettingCatalog
+DefaultVisualData=/GameplayCommonUI/Examples/Minimalist/Settings/DA_Minimalist_SettingVisuals.DA_Minimalist_SettingVisuals
 ```
 
 `GameFeatureData` is easier to add in *Project Settings → Game → Asset Manager → Primary Asset Types to Scan*. Without it the editor

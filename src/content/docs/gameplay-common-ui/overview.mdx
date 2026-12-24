@@ -4,7 +4,7 @@ description: 'What the framework gives your project, how the pieces fit together
 manual: gameplay-common-ui
 section: getting-started
 order: 1
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 import EngineCompat from '@components/docs/EngineCompat.astro';
 import FeatureCard from '@components/docs/FeatureCard.astro';
@@ -18,8 +18,8 @@ import VideoShowcase from '@components/media/VideoShowcase';
   client:load
   src="/media/gameplay-common-ui/showcase.mp4"
   poster="/media/gameplay-common-ui/showcase.jpg"
-  title="The Examples Showcase running in the editor"
-  windowTitle="Play In Editor · Examples Showcase"
+  title="The features screen running in the editor"
+  windowTitle="Play In Editor · Features"
   caption="Every feature on this page runs in your own project: type GameplayCommonUI.Examples in the console."
   ambientLoop
 />
@@ -44,7 +44,7 @@ A screen opens with its intro, takes focus and input, dims the layers below if y
 <div class="card-grid">
   <FeatureCard eyebrow="5 minutes" title="Install the plugin" description="Enable it, let one click set up the project and check that it runs." href="/docs/gameplay-common-ui/installation" />
   <FeatureCard eyebrow="First screen" title="Quick start" description="Create a screen, push it to a layer and close it, in Blueprint or C++." href="/docs/gameplay-common-ui/quick-start" />
-  <FeatureCard eyebrow="Try it" title="Examples Showcase" description="One button per feature. Each one names the nodes that reproduce it." href="/docs/gameplay-common-ui/examples-showcase" />
+  <FeatureCard eyebrow="Try it" title="Features screen" description="One button per feature. Each one names the nodes that reproduce it." href="/docs/gameplay-common-ui/examples-showcase" />
 </div>
 
 ## What is inside
@@ -54,8 +54,9 @@ A screen opens with its intro, takes focus and input, dims the layers below if y
   <FeatureCard eyebrow="Core" title="Transitions" description="Fade, slide, scale, combine them or write your own. Reduce motion makes them instant." href="/docs/gameplay-common-ui/transitions" />
   <FeatureCard eyebrow="System" title="Dialogs" description="Confirmation, error and text input dialogs with timeouts and custom buttons, always one at a time." href="/docs/gameplay-common-ui/dialogs" />
   <FeatureCard eyebrow="System" title="Notifications" description="Toasts with channels, priority, progress and actions bound to keys." href="/docs/gameplay-common-ui/notifications" />
-  <FeatureCard eyebrow="System" title="Themes" description="Color, brush, text and metric tokens that restyle the UI live." href="/docs/gameplay-common-ui/themes" />
+  <FeatureCard eyebrow="System" title="Themes" description="One asset with the colors, texts, widgets and key icons. Change it and the whole UI changes, live." href="/docs/gameplay-common-ui/themes" />
   <FeatureCard eyebrow="System" title="UI extensions" description="Slots in your HUD that Game Features fill without knowing your layout." href="/docs/gameplay-common-ui/extensions-and-game-features" />
+  <FeatureCard eyebrow="Content" title="Two complete looks" description="Minimalist and Vibrant: every widget and screen, ready to use or to restyle." href="/docs/gameplay-common-ui/example-content" />
   <FeatureCard eyebrow="Widgets" title="Widget gallery" description="Menu screen, radial menu, carousel, credits, splash, progress bar and more." href="/docs/gameplay-common-ui/widget-gallery" />
   <FeatureCard eyebrow="Module" title="Settings menu" description="Six ready layouts, 81 options, and your own settings as data, in Blueprint or in C++." href="/docs/gameplay-common-ui/settings-overview" />
   <FeatureCard eyebrow="Reference" title="Class reference" description="Every property, node, event and bind name, taken from the headers." href="/docs/gameplay-common-ui/class-reference-core" />
@@ -68,7 +69,7 @@ A screen opens with its intro, takes focus and input, dims the layers below if y
 | **GameplayCommonUI** | Runtime | Layouts, layers, screens, transitions, dialogs, notifications, themes, extension points and the widget library. |
 | **GameplayCommonSettings** | Runtime | Setting catalogs, screens and storage, key rebinding, input modifiers, performance stats and latency. |
 | **GameplayCommonUIEditor** | Editor | The one-click project setup, the assets of the *Add* menu, the layout picker and the catalog tools. |
-| **GameplayCommonUIExtras** | UncookedOnly | The Examples Showcase. It loads in the editor and PIE and never reaches a packaged game. |
+| **GameplayCommonUIExtras** | UncookedOnly | The features screen. It loads in the editor and PIE and never reaches a packaged game. |
 
 ## Requirements
 

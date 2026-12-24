@@ -73,8 +73,8 @@ export const siteConfig: SiteConfig = {
         {
           src: '/media/gameplay-common-ui/showcase.mp4',
           poster: '/media/gameplay-common-ui/showcase.jpg',
-          alt: 'The Examples Showcase running in the editor',
-          caption: 'Examples Showcase: every feature, one button each, running in your own project.',
+          alt: 'The features screen running in the editor',
+          caption: 'Features screen: every feature, one button each, running in your own project.',
         },
         {
           src: '/media/gameplay-common-ui/transitions.mp4',

@@ -4,7 +4,7 @@ description: 'Every option of Gameplay Common UI Settings and Gameplay Common Se
 manual: gameplay-common-ui
 section: reference
 order: 1
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 import Callout from '@components/docs/Callout.astro';
 
@@ -17,8 +17,8 @@ Both pages live under *Project Settings → Game*. The settings of other plugins
 |---|---|---|
 | Common | **Gameplay Common UI Policy Class** | The policy class (default: `Gameplay Common UI Policy`). Point it at your Blueprint subclass. |
 | Common | **Registered Activatable Widgets** | `GameplayCommonUI.Widget.*` tag → widget class + default layer + *Suspend Input While Loading*. Lets you push screens by tag. |
-| Confirmation Dialog | **Dialog Confirmation Class** / **Dialog Error Class** | Widgets used by the *Show Confirmation* nodes (defaults: `WBP_Dialog_Confirmation` / `WBP_Dialog_Error`). |
-| Confirmation Dialog | **Dialog Text Input Class** | Widget used by *Show Text Input Dialog* (default: `WBP_Dialog_TextInput`). |
+| Confirmation Dialog | **Dialog Confirmation Class** / **Dialog Error Class** | Widgets used by the *Show Confirmation* nodes (defaults: `WBP_Minimalist_Dialog_Confirmation` / `WBP_Minimalist_Dialog_Error`). |
+| Confirmation Dialog | **Dialog Text Input Class** | Widget used by *Show Text Input Dialog* (default: `WBP_Minimalist_Dialog_TextInput`). |
 | Confirmation Dialog | **Registered Dialog Descriptors** | Tag → descriptor class, used by *Show Confirmation with Tag*. |
 | Screen | **Screen Fade Widget Class** / **Busy Overlay Widget Class** | Custom widgets for the fade and busy overlays (the native classes work without assets). |
 | Screen | Screen Overlay Z Order | Viewport Z order of the overlays (default 10000, above the primary layout's 1000). |

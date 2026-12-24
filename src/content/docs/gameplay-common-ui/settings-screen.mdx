@@ -4,7 +4,7 @@ description: 'The six example layouts, how to get your own copy, and the widget 
 manual: gameplay-common-ui
 section: settings
 order: 5
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 import Callout from '@components/docs/Callout.astro';
 import ImageHotspots from '@components/media/ImageHotspots';
@@ -20,7 +20,7 @@ Apply button in the designer with the right name and it works. There is no graph
   client:visible
   src="/media/gameplay-common-ui/settings-top-tabs.jpg"
   alt="Video page of the settings screen with tabs at the top"
-  windowTitle="WBP_SettingsScreen_TopTabs"
+  windowTitle="WBP_Minimalist_SettingsScreen_TopTabs"
   hotspots={[
     { x: 23, y: 4.3, title: 'Tabs_Pages', description: 'One tab per page of your catalogs, with its name and icon. A page with nothing to show has no tab.' },
     { x: 20, y: 28, title: 'Settings_Panel', description: 'The list. Each kind of setting has its own entry widget: choice, slider, button, page or key binding.' },
@@ -31,7 +31,8 @@ Apply button in the designer with the right name and it works. There is no graph
 
 ## The six layouts
 
-They share the same catalog, and none of them has a graph. They are in `/GameplayCommonUI/Settings/Screens/`.
+They share the same catalog, and none of them has a graph. Each one comes in two sets, **Minimalist** and **Vibrant**, in
+`/GameplayCommonUI/Examples/<Set>/Settings/Screens/`.
 
 <MediaGallery
   client:visible
@@ -48,19 +49,19 @@ They share the same catalog, and none of them has a graph. They are in `/Gamepla
 
 | Layout | Widget | Good for |
 |---|---|---|
-| **Top Tabs** | `WBP_SettingsScreen_TopTabs` | The classic menu of consoles and computers. |
-| **Sidebar** | `WBP_SettingsScreen_Sidebar` | Many pages. Has a title, a description and reset buttons. |
-| **Single Page** | `WBP_SettingsScreen_SinglePage` | Small games. Everything in one list, with search. |
-| **Page Cards** | `WBP_SettingsScreen_PageCards` | A first look at the categories. Each card opens its page and Back returns to the cards. |
-| **Quick Settings** | `WBP_SettingsScreen_QuickSettings` | The pause menu: a few settings that apply by themselves. |
-| **First Run** | `WBP_SettingsScreen_FirstRun` | The first time the game starts: one setting at a time. |
+| **Top Tabs** | `WBP_<Set>_SettingsScreen_TopTabs` | The classic menu of consoles and computers. |
+| **Sidebar** | `WBP_<Set>_SettingsScreen_Sidebar` | Many pages. Has a title, a description and reset buttons. |
+| **Single Page** | `WBP_<Set>_SettingsScreen_SinglePage` | Small games. Everything in one list, with search. |
+| **Page Cards** | `WBP_<Set>_SettingsScreen_PageCards` | A first look at the categories. Each card opens its page and Back returns to the cards. |
+| **Quick Settings** | `WBP_<Set>_SettingsScreen_QuickSettings` | The pause menu: a few settings that apply by themselves. |
+| **First Run** | `WBP_<Set>_SettingsScreen_FirstRun` | The first time the game starts: one setting at a time. |
 
 ## Get your own
 
 <Steps>
 <StepItem title="Create it">
 
-*Content Browser → Add → Gameplay Common UI → **Settings Screen***. A window asks which layout you want. You get a copy in your
+*Content Browser → Add → Gameplay Common UI → **Settings Screen***. A window asks which look and which layout you want. You get a copy in your
 project; *Empty Screen* has only the logic.
 
 </StepItem>
@@ -88,13 +89,15 @@ All of them are optional.
 | `Tabs_Pages` | Gameplay Setting Page Tab List | The tabs of the pages. |
 | `Settings_Panel` | Gameplay Setting Panel | The list of settings. |
 | `TileView_Pages` | Gameplay Setting Tile View | The cards of the pages. They take the place of the panel until one is opened. |
-| `Input_Search` | Editable Text or Editable Text Box | Lists the settings of any page that contain every word. |
+| `Input_Search` | Editable Text, Editable Text Box or Text Field | Lists the settings of any page that contain every word. *Hide Tabs While Searching* removes the tabs meanwhile. |
+| `Text_SearchCount` | Common Text | How many settings were found. |
 | `Text_PageTitle`, `Text_PageDescription` | Common Text | The page on screen. Their text in the designer is shown while several pages are listed. |
 | `Button_Apply`, `Button_Cancel` | Common Button | Apply or discard the changes. Disabled while there are none, or hidden with *Hide Apply Buttons Without Changes*. |
+| `Panel_Apply`, `Text_UnappliedChanges` | Any widget, Common Text | A line shown only while there are changes, with how many. |
 | `Button_ResetPage`, `Button_ResetAll` | Common Button | Put the defaults back. The player still has to apply them. |
 | `Button_Back` | Common Button | Goes back, like the Back key. |
 
-Inside the panel (`WBP_SettingsPanel`, or `WBP_SettingsPanel_ListOnly` without details):
+Inside the panel (`WBP_<Set>_SettingsPanel`, or `WBP_<Set>_SettingsPanel_ListOnly` without details):
 
 | Name | Required | Widget |
 |---|---|---|
@@ -102,7 +105,7 @@ Inside the panel (`WBP_SettingsPanel`, or `WBP_SettingsPanel_ListOnly` without d
 | `Details_Settings` | no | Gameplay Setting Detail View |
 | `Widget_NoSettings` | no | Any widget. Shown only while the list is empty |
 
-Inside the tab list (`WBP_SettingsTabs_Horizontal`, `WBP_SettingsTabs_Vertical`):
+Inside the tab list (`WBP_<Set>_SettingsTabs_...`):
 
 | Name | Widget |
 |---|---|
@@ -117,7 +120,8 @@ Inside the tab list (`WBP_SettingsTabs_Horizontal`, `WBP_SettingsTabs_Vertical`)
 | **Pages To Show** | Only these pages, in this order. Empty shows all of them. |
 | **Return Behavior** | What leaving does with changes that were not applied: *Apply Changes*, *Prompt If Dirty* (asks) or *Discard Changes*. |
 | **Confirmation Timeout** | Seconds to answer *"Keep these settings?"* (15). |
-| **Apply / Cancel / Return / Reset Page / Reset All Action** | Enhanced Input actions. Apply and Cancel appear in the action bar only while there are changes. |
+| **Apply / Cancel / Return / Reset Page / Reset All / Search Action** | Enhanced Input actions. Apply and Cancel appear in the action bar only while there are changes. |
+| **Show Tabs As Outline** | For *All Pages*: the tabs become an index. Each one goes to its page in the list, and the one on screen is marked. |
 
 <Callout variant="note" title="Keep these settings?">
 
@@ -151,7 +155,7 @@ made.
 
 ## First run
 
-`WBP_SettingsScreen_FirstRun` derives from **Gameplay Setting Wizard Screen**. It shows the settings of **Setting Names** one by
+`WBP_<Set>_SettingsScreen_FirstRun` derives from **Gameplay Setting Wizard Screen**. It shows the settings of **Setting Names** one by
 one (the name of a page or group shows everything in it) and applies them at the end. Steps the computer can't use are left out.
 
 | Name in the designer | Required | What it does |
