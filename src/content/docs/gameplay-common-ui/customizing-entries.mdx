@@ -10,8 +10,8 @@ import Callout from '@components/docs/Callout.astro';
 
 ## Visual data
 
-A **Setting Visuals** asset says which widget shows each setting. The examples are `DA_Minimalist_SettingVisuals` and
-`DA_Vibrant_SettingVisuals`. Duplicate one into your project, or create one in *Content Browser → Add → Gameplay Common UI*, and select it in *Project Settings → Gameplay Common
+A **Setting Visuals** asset says which widget shows each setting. The example is `DA_SettingVisuals`.
+Duplicate it into your project, or create one in *Content Browser → Add → Gameplay Common UI*, and select it in *Project Settings → Gameplay Common
 Settings → **Default Visual Data***.
 
 | Field | What it says |
@@ -25,21 +25,20 @@ override), then the name, then the class. A list or a screen can use another vis
 
 ## The example entries
 
-Every example comes in two sets, **Minimalist** and **Vibrant**. In the names below, `<Set>` is one of them. They are in
-`/GameplayCommonUI/Examples/<Set>/Settings/Entries/`:
+They are in `/GameplayCommonUI/Examples/Settings/Entries/`:
 
 | Setting | Widget |
 |---|---|
-| Toggle | `WBP_<Set>_SettingEntry_Toggle`, with a switch |
-| Choice | `WBP_<Set>_SettingEntry_Choice`, with a rotator |
-| Choice with many options (resolution, language) | `WBP_<Set>_SettingEntry_List`, with a dropdown |
-| Slider | `WBP_<Set>_SettingEntry_Slider` |
-| Button | `WBP_<Set>_SettingEntry_Action` |
-| Text field | `WBP_<Set>_SettingEntry_TextField` |
-| Key binding | `WBP_<Set>_SettingEntry_KeyBinding` |
-| Page inside a page | `WBP_<Set>_SettingEntry_Page`. `WBP_<Set>_SettingEntry_PageCard` is the card of the *Page Cards* screen |
-| Group | `WBP_<Set>_SettingEntry_Header` |
-| Anything the visuals don't know | `WBP_<Set>_SettingEntry_Missing` |
+| Toggle | `WBP_SettingEntry_Toggle`, with a switch |
+| Choice | `WBP_SettingEntry_Choice`, with a rotator |
+| Choice with many options (resolution, language) | `WBP_SettingEntry_List`, with a dropdown |
+| Slider | `WBP_SettingEntry_Slider` |
+| Button | `WBP_SettingEntry_Action` |
+| Text field | `WBP_SettingEntry_TextField` |
+| Key binding | `WBP_SettingEntry_KeyBinding` |
+| Page inside a page | `WBP_SettingEntry_Page`. `WBP_SettingEntry_PageCard` is the card of the *Page Cards* screen |
+| Group | `WBP_SettingEntry_Header` |
+| Anything the visuals don't know | `WBP_SettingEntry_Missing` |
 
 <Callout variant="note">
 
@@ -94,7 +93,7 @@ Return the control that takes the gamepad focus in **Get Primary Gamepad Focus W
 
 ## The detail panel
 
-**Gameplay Setting Detail View** (`WBP_<Set>_SettingDetails`) explains the focused setting. All the names are optional:
+**Gameplay Setting Detail View** (`WBP_SettingDetails`) explains the focused setting. All the names are optional:
 
 | Name | Shows |
 |---|---|
@@ -106,7 +105,7 @@ Return the control that takes the gamepad focus in **Get Primary Gamepad Focus W
 
 An **extra widget** is a Widget Blueprint from **Gameplay Setting Detail Extension**, listed in the visual data. Its events are *On
 Setting Assigned*, *On Setting Value Changed* and *On Setting State Changed*. The examples are in
-`/GameplayCommonUI/Examples/<Set>/Settings/Extensions/`: the list of options, the subtitle preview and the color vision test.
+`/GameplayCommonUI/Examples/Settings/Extensions/`: the list of options, the subtitle preview and the color vision test.
 
 ## Buttons that open an editor
 
@@ -119,8 +118,8 @@ wheel change the value, *Done* saves only that setting, and Back puts the old va
 
 | Class | Changes | Example |
 |---|---|---|
-| **Gameplay Brightness Editor** | The setting named `Brightness` | `WBP_<Set>_BrightnessEditor` |
-| **Gameplay Safe Zone Editor** | The setting named `SafeZone` | `WBP_<Set>_SafeZoneEditor` |
+| **Gameplay Brightness Editor** | The setting named `Brightness` | `WBP_BrightnessEditor` |
+| **Gameplay Safe Zone Editor** | The setting named `SafeZone` | `WBP_SafeZoneEditor` |
 | **Gameplay Setting Value Editor** | The one in *Setting Name* | |
 
 Names in the designer, all optional: `Text_SettingName`, `Text_Value`, `Button_Done`, `Button_Back`, and `Slider_Brightness` in the

@@ -1,19 +1,23 @@
 ---
 version: '3.0'
-title: 'Gameplay Common UI 3.0: two new looks and settings as data'
+title: 'Gameplay Common UI 3.0: a new look and settings as data'
 date: 2026-12-24
 engineVersions: ['UE 5.7', 'UE 5.8', 'UE 5.9']
 tag: 'breaking'
-summary: 'Two complete looks, Minimalist and Vibrant, with a theme that changes the whole UI at once. The settings module is rebuilt: a new setting is made in a data asset, in Blueprint or in C++. One-click project setup and working gamepad navigation in every menu. Settings of 2.x have to be recreated.'
+summary: 'A complete new look, and a theme that changes the whole UI at once. The settings module is rebuilt: a new setting is made in a data asset, in Blueprint or in C++. One-click project setup and working gamepad navigation in every menu. Settings of 2.x have to be recreated.'
 changes:
   - type: added
-    text: 'Two complete example sets, `Minimalist` and `Vibrant`: buttons, controls, dialogs, notifications, HUD, menus and settings screens, each with a dark, a light and a high contrast theme.'
+    text: 'All the example content is new: buttons, controls, dialogs, notifications, HUD, menus and settings screens, with a dark, a light and a high contrast theme.'
   - type: added
     text: 'A `UI Theme` also says which widgets, screens, dialogs and key icons are used. `Themed Widget` and `Themed Button` change with it, and so do the screens opened by tag.'
   - type: added
     text: 'New widgets: toggle, option group, dropdown, slider and stepper, text field, card, action button with several presses or a cooldown, number text and input icon.'
   - type: added
     text: 'Looks made with materials: `Material Image` sends hover, focus, press, selection, hold and progress to a material, and `Selection Highlight` slides one block over a list. `Button Look` changes the look of a button without a new class.'
+  - type: added
+    text: 'Tutorial screens: a `Tutorial` asset with steps, each one with a video, a text and its controls, and the node `Show Tutorial`. The player goes on, goes back or skips.'
+  - type: added
+    text: '`Video Clip`: an mp4 inside an asset, packaged with the game without any setup. `Video Image` plays a video in any widget.'
   - type: added
     text: 'New key icons for keyboard, mouse, Xbox and PlayStation, also for several keys together, such as W A S D.'
   - type: added
@@ -33,7 +37,7 @@ changes:
   - type: added
     text: 'Options that do not work on the computer hide themselves: HDR, a second monitor, NVIDIA Reflex, audio devices. The project settings can force each one.'
   - type: added
-    text: 'Six settings screens without a graph in each set: top tabs, sidebar, single page with search, page cards, quick settings and a first run wizard. `Add > Gameplay Common UI > Settings Screen` gives you a copy of the one you choose.'
+    text: 'Six settings screens without a graph: top tabs, sidebar, single page with search, page cards, quick settings and a first run wizard. `Add > Gameplay Common UI > Settings Screen` gives you a copy of the one you choose.'
   - type: added
     text: 'The `Gameplay Setting` widget shows a single setting anywhere, such as the pause menu.'
   - type: added
@@ -53,7 +57,7 @@ changes:
   - type: changed
     text: 'The controller disconnected screen is chosen only in the project settings. A Game Layout no longer has its own.'
   - type: changed
-    text: 'The example content is new and has the prefixes of Epic. Blueprints and config files that used an old asset find the same piece of the Minimalist set, with its new look.'
+    text: 'The example content is new and has the prefixes of Epic. Blueprints and config files that used an old asset find the same piece of the new content, with its new look.'
   - type: changed
     text: 'In settings screens, Apply is F or the right stick, and Cancel is Backspace or the left stick. Enter and Space click the focused button.'
   - type: removed
@@ -76,6 +80,10 @@ changes:
     text: 'Subtitles: the text is no longer half transparent, long lines wrap instead of leaving the screen, closing a video removes its line, and Dialogue Waves show their text on 5.8 and 5.9.'
   - type: fixed
     text: 'A setting that changes by itself, like the 3D resolution of a new player, which follows the window, no longer looks like a change to apply.'
+  - type: fixed
+    text: 'The video player and the video card had no sound and ignored the material of their image. A click on the card can open the player with its video.'
+  - type: changed
+    text: 'With the mouse, no button looks focused: `Hide Focus While Using Mouse` in the project settings. The first key or gamepad button shows the focus.'
   - type: fixed
     text: 'The selected option is highlighted in the detail panel.'
   - type: fixed

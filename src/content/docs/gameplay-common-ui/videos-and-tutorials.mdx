@@ -1,0 +1,105 @@
+---
+title: 'Videos and tutorials'
+description: 'Play a video in any widget, and show the features of your game step by step, with a video and the keys of each one.'
+manual: gameplay-common-ui
+section: systems
+order: 8
+updatedAt: 2026-12-24
+---
+import BlueprintNode from '@components/docs/BlueprintNode.astro';
+import Callout from '@components/docs/Callout.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+import VideoShowcase from '@components/media/VideoShowcase';
+
+A tutorial is a list of steps: a video, a title, a text and the controls. The player goes on, goes back or skips, with a mouse, a keyboard
+or a gamepad.
+
+<VideoShowcase client:visible src="/media/gameplay-common-ui/tutorial.mp4" poster="/media/gameplay-common-ui/tutorial.jpg" title="A tutorial with four steps, their videos and their keys" windowTitle="Play In Editor · Tutorial" ambientLoop />
+
+## Make a tutorial
+
+<Steps>
+<StepItem title="Import the videos">
+
+In the Content Browser, **Add → Gameplay Common UI → Video Clip**, and choose an `.mp4` file (H.264). The video is kept inside the asset, so
+it is packaged with the game like any texture.
+
+</StepItem>
+<StepItem title="Write the steps">
+
+**Add → Gameplay Common UI → Tutorial**. Add an item to **Steps** for every step:
+
+| Property | What it is |
+|---|---|
+| **Title**, **Description** | The name of the step, and one or two sentences. |
+| **Video** | A *Video Clip*, or any other media source. |
+| **Picture** | What is shown until the video is ready, or by itself in a step without a video. |
+| **Controls** | What the keys do, and which ones. With an **Input Action**, the icon is the key the player chose; otherwise fill in the keyboard and the gamepad keys. |
+
+Turn **Can Skip** off for a tutorial that has to be seen to the end.
+
+</StepItem>
+<StepItem title="Show it">
+
+Call **Show Tutorial** and go on with the game from *On Finished*.
+
+<BlueprintNode
+  title="Show Tutorial"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Owning Player", "type": "object"}, {"name": "Tutorial", "type": "object"}, {"name": "Screen Class", "type": "object"}, {"name": "Layer Tag", "type": "struct"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "On Finished", "type": "exec"}, {"name": "On Failed", "type": "exec"}, {"name": "Was Skipped", "type": "bool"}]}
+/>
+
+Without a *Screen Class*, the node opens the screen the [theme](/docs/gameplay-common-ui/themes) has for
+`GameplayCommonUI.Widget.Screen.Tutorial`. In the examples, that is `WBP_Screen_Tutorial`, on the menu layer.
+
+</StepItem>
+</Steps>
+
+## Your own tutorial screen
+
+Copy `Examples/Screens/WBP_Screen_Tutorial`, or create one with **Add → Gameplay Common UI → Tutorial Screen**. Every name is optional:
+
+| Name in the designer | Type | What it does |
+|---|---|---|
+| `Video_Step` | Video Image | Plays the video of the step. |
+| `Text_StepTitle`, `Text_StepDescription` | Text | Title and text of the step. |
+| `Text_StepCount` | Text | "2 / 4". |
+| `Panel_Controls` | any panel | Gets one **Control Class** for every control of the step. |
+| `Panel_Indicators` | any panel | Gets one **Indicator Class** button for every step. A click shows that step. |
+| `Button_Next` | button | Goes on. On the last step its text changes to **Finish Text**, and it ends the tutorial. |
+| `Button_Previous` | button | Goes back; hidden on the first step. |
+| `Button_Skip` | button | Leaves the tutorial; hidden when it can't be skipped. |
+
+**Control Class** is a child of *Gameplay Tutorial Control Widget*, such as `WBP_TutorialControl`. The event **On Step Changed** is the place for
+your own animation.
+
+## Play a video anywhere
+
+| Widget | Use it for |
+|---|---|
+| **Video Image** | A video in any widget: choose the **Video** and it plays. Its brush is the picture shown before the video is ready. |
+| **Gameplay Video Card Widget** (`WBP_VideoCard`) | A card that plays while the player points at it, and opens a player when clicked. |
+| **Gameplay Video Player Widget** (`WBP_Screen_Video`) | A full screen with play, pause, a timeline, rewind, forward and volume. |
+
+* **Round corners:** give the image a material with a texture parameter named `Picture`, such as `MI_Picture_Full`. The video goes into
+  the parameter, not over the material.
+* **Card:** choose the video in **Default Media Source** and the screen of the click in **Player Class**. To open a screen of your own, leave
+  *Player Class* empty and use the event *On Card Preview Requested*.
+* **Sound:** the image and the player have sound, the card is silent. Change it with **Video Volume** or *Set Video Volume*. With a **Video Sound
+  Class**, the volume settings of your game change it too.
+
+<Callout variant="note" title="Video Clip or File Media Source">
+
+A **File Media Source** plays a file of `Content/Movies`, and you have to package that folder yourself. A **Video Clip** has the file inside, so
+there is nothing to set up. When a clip plays for the first time in a packaged game, its file is written to `Saved/VideoClips`, because the media
+players of the engine read from disk. For long videos, use a *File Media Source*.
+
+</Callout>
+
+## Good to know
+
+* The videos use the media player of the system (Media Foundation on Windows, AV Foundation on Apple). The engine turns its plugin on by default.
+* A tutorial that is closed in any other way, such as by a map change, ends as skipped.
+* The video of the next step is loaded in the background, so it starts at once.

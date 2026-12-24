@@ -31,7 +31,7 @@ on screen with the size, color, border and background the player chose.
 | Piece | What it does |
 |---|---|
 | **Gameplay Subtitle Display** | The widget that shows the lines. |
-| `WBP_Minimalist_SubtitlesHost`, `WBP_Vibrant_SubtitlesHost` | Displays ready to use: bottom center, inside the safe zone. |
+| `WBP_SubtitlesHost` | A display ready to use: bottom center, inside the safe zone. |
 | **Gameplay Subtitles Subsystem** | Holds the look the player chose, and shows lines that have no sound. |
 | **Gameplay Subtitles Media Player** | Keeps the lines of a video in time with it. |
 | **Subtitle Style** | Data asset with the font, the sizes, the colors and the background. |
@@ -41,7 +41,7 @@ on screen with the size, color, border and background the player chose.
 
 **Default layout:** `WBP_PrimaryLayout` already shows the host of the active [theme](/docs/gameplay-common-ui/themes), over the HUD and under the menus.
 
-**Your own layout:** drag one of the hosts (`/GameplayCommonUI/Examples/<Set>/HUD`), or your own, into the Overlay of your layout, between the stack of the game menus and the stack of the
+**Your own layout:** drag one of the hosts (`/GameplayCommonUI/Examples/HUD`), or your own, into the Overlay of your layout, between the stack of the game menus and the stack of the
 menus, with both alignments on *Fill*. You can also put it in a HUD, or add it to the viewport.
 
 <Callout variant="note" title="Never twice">
@@ -138,11 +138,11 @@ Without the settings module, call **Set Subtitle Display Format** on the subsyst
 
 ## Change the look
 
-1. Duplicate `DA_Minimalist_SubtitleStyle` or `DA_Vibrant_SubtitleStyle` (in the `HUD` folder of the set). Change the font, the five sizes, the colors, the borders and the
+1. Duplicate `DA_SubtitleStyle` (in `Examples/HUD`). Change the font, the five sizes, the colors, the borders and the
    background.
-2. Duplicate the host of the set, choose your asset in **Subtitle Options** and move the text where you want it.
+2. Duplicate `WBP_SubtitlesHost`, choose your asset in **Subtitle Options** and move the text where you want it.
 3. Use your copy in your layout.
-4. For the preview of the settings menu, duplicate `WBP_<Set>_SettingExtension_Subtitles` too, and choose it in your
+4. For the preview of the settings menu, duplicate `WBP_SettingExtension_Subtitles` too, and choose it in your
    [visual data](/docs/gameplay-common-ui/customizing-entries).
 
 A line wraps at **Subtitle Wrap Text At**, 1200 by default, and before that when the screen of the player is narrower. *Subtitle Format*

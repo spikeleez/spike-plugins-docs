@@ -20,20 +20,19 @@ Apply button in the designer with the right name and it works. There is no graph
   client:visible
   src="/media/gameplay-common-ui/settings-top-tabs.jpg"
   alt="Video page of the settings screen with tabs at the top"
-  windowTitle="WBP_Minimalist_SettingsScreen_TopTabs"
+  windowTitle="WBP_SettingsScreen_TopTabs"
   hotspots={[
-    { x: 26, y: 17.6, title: 'Tabs_Pages', description: 'One tab per page of your catalogs, with its name and icon. A page with nothing to show has no tab.' },
-    { x: 32, y: 42, title: 'Settings_Panel', description: 'The list. Each kind of setting has its own entry widget: choice, slider, button, page or key binding.' },
-    { x: 77, y: 27, title: 'Details_Settings', description: 'Inside the panel: the description, the options and the extra widgets of the focused setting.' },
-    { x: 82, y: 10, title: 'Input_Search', description: 'Finds a setting on any page. The list shows the results while there is text.' },
-    { x: 20, y: 90.5, title: 'Action bar', description: 'Back, and Apply and Cancel while there are changes, with the icons of the input method in use.' },
+    { x: 36.5, y: 5, title: 'Tabs_Pages', description: 'One tab per page of your catalogs, with its name and icon. A page with nothing to show has no tab.' },
+    { x: 32, y: 45.5, title: 'Settings_Panel', description: 'The list. Each kind of setting has its own entry widget: choice, slider, button, page or key binding.' },
+    { x: 80, y: 27.5, title: 'Details_Settings', description: 'Inside the panel: the description, the options and the extra widgets of the focused setting.' },
+    { x: 91, y: 9, title: 'Input_Search', description: 'Finds a setting on any page. The list shows the results while there is text.' },
+    { x: 85, y: 87.5, title: 'Action bar', description: 'Back, and Apply and Cancel while there are changes, with the icons of the input method in use.' },
   ]}
 />
 
 ## The six layouts
 
-They share the same catalog, and none of them has a graph. Each one comes in two sets, **Minimalist** and **Vibrant**, in
-`/GameplayCommonUI/Examples/<Set>/Settings/Screens/`.
+They share the same catalog, and none of them has a graph. They are in `/GameplayCommonUI/Examples/Settings/Screens/`.
 
 <MediaGallery
   client:visible
@@ -42,35 +41,20 @@ They share the same catalog, and none of them has a graph. Each one comes in two
     { src: '/media/gameplay-common-ui/settings-top-tabs.jpg', alt: 'Pages as tabs at the top', caption: 'Top Tabs' },
     { src: '/media/gameplay-common-ui/settings-sidebar.jpg', alt: 'Pages in a column on the left', caption: 'Sidebar' },
     { src: '/media/gameplay-common-ui/settings-single-page.jpg', alt: 'Every setting in one list with a search box', caption: 'Single Page' },
-    { src: '/media/gameplay-common-ui/settings-page-cards.jpg', alt: 'An index with the name of each page', caption: 'Page Cards' },
-    { src: '/media/gameplay-common-ui/settings-quick-settings.jpg', alt: 'A drawer with five settings over the game', caption: 'Quick Settings' },
-    { src: '/media/gameplay-common-ui/settings-first-run.jpg', alt: 'A screen that asks for one setting at a time', caption: 'First Run' },
-  ]}
-/>
-
-The same six in the Vibrant set:
-
-<MediaGallery
-  client:visible
-  columns={3}
-  items={[
-    { src: '/media/gameplay-common-ui/settings-top-tabs-vibrant.jpg', alt: 'Vibrant settings with tabs at the top', caption: 'Top Tabs' },
-    { src: '/media/gameplay-common-ui/settings-sidebar-vibrant.jpg', alt: 'Vibrant settings with the pages on the left', caption: 'Sidebar' },
-    { src: '/media/gameplay-common-ui/settings-single-page-vibrant.jpg', alt: 'Every Vibrant setting in one list', caption: 'Single Page' },
-    { src: '/media/gameplay-common-ui/settings-page-cards-vibrant.jpg', alt: 'A row of cards, one per page', caption: 'Page Cards' },
-    { src: '/media/gameplay-common-ui/settings-quick-settings-vibrant.jpg', alt: 'A panel with six settings over the game', caption: 'Quick Settings' },
-    { src: '/media/gameplay-common-ui/settings-first-run-vibrant.jpg', alt: 'The steps of the first run', caption: 'First Run' },
+    { src: '/media/gameplay-common-ui/settings-page-cards.jpg', alt: 'A row of cards, one per page', caption: 'Page Cards' },
+    { src: '/media/gameplay-common-ui/settings-quick-settings.jpg', alt: 'A panel with six settings over the game', caption: 'Quick Settings' },
+    { src: '/media/gameplay-common-ui/settings-first-run.jpg', alt: 'The steps of the first run', caption: 'First Run' },
   ]}
 />
 
 | Layout | Widget | Good for |
 |---|---|---|
-| **Top Tabs** | `WBP_<Set>_SettingsScreen_TopTabs` | The classic menu of consoles and computers. |
-| **Sidebar** | `WBP_<Set>_SettingsScreen_Sidebar` | Many pages. Has a title, a description and reset buttons. |
-| **Single Page** | `WBP_<Set>_SettingsScreen_SinglePage` | Small games. Everything in one list, with search. |
-| **Page Cards** | `WBP_<Set>_SettingsScreen_PageCards` | A first look at the categories. Each card opens its page and Back returns to the cards. |
-| **Quick Settings** | `WBP_<Set>_SettingsScreen_QuickSettings` | The pause menu: a few settings that apply by themselves. |
-| **First Run** | `WBP_<Set>_SettingsScreen_FirstRun` | The first time the game starts: one setting at a time. |
+| **Top Tabs** | `WBP_SettingsScreen_TopTabs` | The classic menu of consoles and computers. |
+| **Sidebar** | `WBP_SettingsScreen_Sidebar` | Many pages. Has a title, a description and reset buttons. |
+| **Single Page** | `WBP_SettingsScreen_SinglePage` | Small games. Everything in one list, with search. |
+| **Page Cards** | `WBP_SettingsScreen_PageCards` | A first look at the categories. Each card opens its page and Back returns to the cards. |
+| **Quick Settings** | `WBP_SettingsScreen_QuickSettings` | The pause menu: a few settings that apply by themselves. |
+| **First Run** | `WBP_SettingsScreen_FirstRun` | The first time the game starts: one setting at a time. |
 
 ## Get your own
 
@@ -113,7 +97,7 @@ All of them are optional.
 | `Button_ResetPage`, `Button_ResetAll` | Common Button | Put the defaults back. The player still has to apply them. |
 | `Button_Back` | Common Button | Goes back, like the Back key. |
 
-Inside the panel (`WBP_<Set>_SettingsPanel`, or `WBP_<Set>_SettingsPanel_ListOnly` without details):
+Inside the panel (`WBP_SettingsPanel`, or `WBP_SettingsPanel_ListOnly` without details):
 
 | Name | Required | Widget |
 |---|---|---|
@@ -121,7 +105,7 @@ Inside the panel (`WBP_<Set>_SettingsPanel`, or `WBP_<Set>_SettingsPanel_ListOnl
 | `Details_Settings` | no | Gameplay Setting Detail View |
 | `Widget_NoSettings` | no | Any widget. Shown only while the list is empty |
 
-Inside the tab list (`WBP_<Set>_SettingsTabs_...`):
+Inside the tab list (`WBP_SettingsTabs_...`):
 
 | Name | Widget |
 |---|---|
@@ -171,7 +155,7 @@ made.
 
 ## First run
 
-`WBP_<Set>_SettingsScreen_FirstRun` derives from **Gameplay Setting Wizard Screen**. It shows the settings of **Setting Names** one by
+`WBP_SettingsScreen_FirstRun` derives from **Gameplay Setting Wizard Screen**. It shows the settings of **Setting Names** one by
 one (the name of a page or group shows everything in it) and applies them at the end. Steps the computer can't use are left out.
 
 | Name in the designer | Required | What it does |

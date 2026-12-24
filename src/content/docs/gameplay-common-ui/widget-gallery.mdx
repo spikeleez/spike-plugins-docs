@@ -4,14 +4,14 @@ description: 'What each ready-made widget looks like running, and the class to d
 manual: gameplay-common-ui
 section: widgets
 order: 1
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 import MediaGallery from '@components/media/MediaGallery';
 import ScreenshotFrame from '@components/media/ScreenshotFrame';
 import VideoShowcase from '@components/media/VideoShowcase';
 import Callout from '@components/docs/Callout.astro';
 
-Every widget here is a C++ base: you create a Widget Blueprint from it, add the bind names it asks for and style it your way. The captures show the [Vibrant set](/docs/gameplay-common-ui/example-content) of the plugin running in the editor. The Minimalist set has the same widgets, and each set has a gallery screen (`WBP_<Set>_Screen_Gallery`) with every widget to try.
+Every widget here is a C++ base: you create a Widget Blueprint from it, add the bind names it asks for and style it your way. The captures show the [example content](/docs/gameplay-common-ui/example-content) of the plugin running in the editor. The gallery screen, `WBP_Screen_Gallery`, has every widget to try.
 
 ## Menu screen
 
@@ -79,9 +79,9 @@ A complete options menu with sliders, choices, key bindings and a detail panel, 
   client:visible
   columns={3}
   items={[
-    { src: '/media/gameplay-common-ui/settings-top-tabs-vibrant.jpg', alt: 'Settings screen with tabs at the top', caption: 'Top Tabs' },
-    { src: '/media/gameplay-common-ui/settings-page-cards-vibrant.jpg', alt: 'Settings screen with a card for each page', caption: 'Page Cards' },
-    { src: '/media/gameplay-common-ui/settings-quick-settings-vibrant.jpg', alt: 'Six settings in a panel over the game', caption: 'Quick Settings' },
+    { src: '/media/gameplay-common-ui/settings-top-tabs.jpg', alt: 'Settings screen with tabs at the top', caption: 'Top Tabs' },
+    { src: '/media/gameplay-common-ui/settings-page-cards.jpg', alt: 'Settings screen with a card for each page', caption: 'Page Cards' },
+    { src: '/media/gameplay-common-ui/settings-quick-settings.jpg', alt: 'Six settings in a panel over the game', caption: 'Quick Settings' },
   ]}
 />
 
@@ -93,7 +93,9 @@ A complete options menu with sliders, choices, key bindings and a detail panel, 
 | **Gameplay Tab List Widget Base** | Tabs from descriptors, registered in the designer or at runtime. |
 | **Gameplay Button Description Panel** | The help text of the hovered button. |
 | **Gameplay Bound Action Button** | Action bar buttons with a style per input method. |
-| **Gameplay Video Card Widget** and **Gameplay Video Player Widget** | Cards that preview a video on hover, and a full-screen player with scrubbing. |
+| **Gameplay Video Card Widget** and **Gameplay Video Player Widget** | Cards that preview a video on hover, and a full-screen player with a timeline and sound. |
+| **Gameplay Tutorial Screen** | Steps with a video, a text and the controls. See [Videos and tutorials](/docs/gameplay-common-ui/videos-and-tutorials). |
+| **Video Image** | A video in any widget. |
 | **Gameplay Subtitle Display** | [Subtitles](/docs/gameplay-common-ui/subtitles) that follow the player's size, color and background settings. |
 | **Gameplay Extension Point** | A slot other systems fill. |
 | **Themed Border**, **Themed Image**, **Themed Text** | Widgets that take their look from theme tokens. |

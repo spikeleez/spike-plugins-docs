@@ -30,12 +30,11 @@ only overrides a few colors.
 
 <RenderPassViewer
   client:visible
-  windowTitle="Play In Editor · The same screen, four themes"
+  windowTitle="Play In Editor · The same screen, three themes"
   passes={[
     { label: 'Dark', src: '/media/gameplay-common-ui/theme-dark.jpg', alt: 'Example screen with a dark theme' },
     { label: 'Light', src: '/media/gameplay-common-ui/theme-light.jpg', alt: 'Example screen with a light theme' },
     { label: 'High contrast', src: '/media/gameplay-common-ui/theme-contrast.jpg', alt: 'Example screen with a high contrast theme' },
-    { label: 'Another set', src: '/media/gameplay-common-ui/theme-minimalist.jpg', alt: 'The same screen with the theme of the Minimalist set' },
   ]}
 />
 
@@ -106,16 +105,17 @@ The plugin itself looks for these tags, so a theme can also have its own dialogs
 | `GameplayCommonUI.Widget.Dialog.Confirmation`, `.Error`, `.TextInput` | Dialogs |
 | `GameplayCommonUI.Widget.Overlay.Fade`, `.Busy` | Screen fade and busy overlay |
 | `GameplayCommonUI.Widget.Screen.ControllerDisconnected` | Controller disconnected screen |
+| `GameplayCommonUI.Widget.Screen.Tutorial` | Screen of the node *Show Tutorial* |
 
 ## The example
 
-Two complete sets come with the plugin, **Minimalist** and **Vibrant**, each with a dark, a light and a high contrast theme. To see them change, push
-`/GameplayCommonUI/Examples/ThemeSwitch/WBP_ThemeSwitch_Example` to the *Menu* layer, or press **Theme switch** in the
+The plugin comes with one theme in three versions: dark, light and high contrast. To see them change, push
+`/GameplayCommonUI/Examples/Theme/WBP_ThemeSwitch_Example` to the *Menu* layer, or press **Theme switch** in the
 [features screen](/docs/gameplay-common-ui/examples-showcase). The whole screen is made of Themed Widgets, and its graph has two kinds of nodes: *Set Active Theme* and
 *Push Widget By Tag*. Open it to see how it is made.
 
-To use a set in your game, choose its theme as **Default Theme** in the project settings. To make your own, duplicate the theme asset, change the tokens, and replace the
-widgets in *Widget Classes* one by one.
+`DA_Theme` is the **Default Theme** of the project settings. To make your own, duplicate it, change the tokens, and replace the widgets in *Widget Classes* one by one. A theme can
+replace every widget, so two themes can look like two different games.
 
 ## Screens that change with the theme
 

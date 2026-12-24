@@ -6,7 +6,7 @@ section: widgets
 order: 5
 badge: Blueprint
 still: true
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 import BlueprintNode from '@components/docs/BlueprintNode.astro';
 import ScreenshotFrame from '@components/media/ScreenshotFrame';
@@ -107,6 +107,24 @@ Waits for the widget's next deactivation.
 | Output | Fires when |
 |---|---|
 | **On Deactivated** | Fired once when the widget deactivates (immediately with a null widget if none was given). |
+
+## Tutorials
+
+### Show Tutorial
+
+Opens a tutorial and waits for its end.
+
+<BlueprintNode
+  title="Show Tutorial"
+  kind="latent"
+  inputs={[{"name": "Exec", "type": "exec"}, {"name": "Owning Player", "type": "object"}, {"name": "Tutorial", "type": "object"}, {"name": "Screen Class", "type": "object"}, {"name": "Layer Tag", "type": "struct"}]}
+  outputs={[{"name": "Then", "type": "exec"}, {"name": "On Finished", "type": "exec"}, {"name": "On Failed", "type": "exec"}, {"name": "Was Skipped", "type": "bool"}]}
+/>
+
+| Output | Fires when |
+|---|---|
+| **On Finished** | The player saw the last step, or skipped. |
+| **On Failed** | The tutorial could not be opened. |
 
 ## Transitions and fades
 
@@ -330,6 +348,7 @@ Instant nodes from **Gameplay Common UI Library**, **Gameplay Common Theme Libra
 | **Replace Top Widget On Layer** | `Owning Player, Layer Tag, Widget Class` | `UCommonActivatableWidget*` | Removes the layer's displayed widget and pushes a new instance of the class in its place. |
 | **Push Widget Instance To Layer** | `Owning Player, Layer Tag, Widget` | `bool` | Adds a widget created with Create Widget to the player's layer (it can later be moved with Move Instance). |
 | **Move Widget To Layer** | `Widget, Target Layer, Mode` | `UCommonActivatableWidget*` | Moves a widget to another layer of its owning player and returns the widget now on that layer. |
+| **Push Widget By Tag** | `Owning Player, Widget Tag, Layer Tag` | `UCommonActivatableWidget*` | Opens the screen a tag stands for in the active theme, or in the project settings, and returns it. The screen changes with the theme while it is open. It is loaded at once; the Push Activatable Widget By Tag node loads it in the background. |
 | **Pop Single Widget** | `Activatable Widget` |  | Immediately removes a specific activatable widget from the UI stack |
 | **Pop Widgets From Layer** | `Owning Player, Layer Tag` |  | Removes all widgets from a specific UI layer for the given player |
 | **Pop Widgets From Layout** | `Owning Player` |  | Removes all widgets from the primary layout (clears the screen) for the given player |
@@ -395,6 +414,7 @@ Instant nodes from **Gameplay Common UI Library**, **Gameplay Common Theme Libra
 | **Get Theme Brush** | `Token, Found` | `FSlateBrush` | Returns a brush token of the active theme; bFound is false when the token is missing. |
 | **Get Theme Text Style** | `Token` | `TSubclassOf<UCommonTextStyle>` | Returns a text style token of the active theme (null when missing). |
 | **Get Theme Metric** | `Token, Fallback` | `float` | Returns a metric token of the active theme (Fallback when the token is missing). |
+| **Get Theme Widget Class** | `Widget Tag` | `TSubclassOf<UUserWidget>` | Returns the widget class of a tag: the one of the active theme, or the one registered in the project settings (null when missing). Loads it. |
 
 ### Settings
 

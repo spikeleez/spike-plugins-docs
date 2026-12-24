@@ -34,7 +34,7 @@ The back button of a gamepad closes it. [Escape stops Play In Editor](/docs/game
 
 <ImageHotspots
   client:visible
-  src="/media/gameplay-common-ui/showcase.jpg"
+  src="/media/gameplay-common-ui/features.jpg"
   alt="The features screen"
   windowTitle="Features"
   hotspots={[
@@ -58,12 +58,12 @@ The screen follows the active [theme](/docs/gameplay-common-ui/themes): its butt
 | 6. Layers, async push & game pause | Move a popup between layers keeping its state, push a streamed (soft) class, suppress a layer, request a game pause; the HUD (Game layer) is dimmed while the screen is open | Move Widget To Layer, Gameplay Layer Transfer Interface, Push Activatable Widget To Layer, Push Layer Suppression, Add / Remove Game Pause Request, Suppressed Layers While Active |
 | 7. Theme | The [theme switch example](/docs/gameplay-common-ui/themes#the-example) and the high contrast theme | Set Active Theme, Set High Contrast Enabled, Themed Widget, Themed Button |
 | 8. Widgets | Radial menu, carousel, splash sequence, credits, animated progress bar, countdown text | Gameplay Radial Menu, Carousel, Splash Screen, Credits Screen, Animated Progress Bar, Countdown Text |
-| 9. Video cards & player | Cards that preview their video on hover and open a full-screen player on click | Gameplay Video Card Widget, Gameplay Video Player Widget |
+| 9. Videos & tutorial | Cards that preview their video on hover and open a full-screen player on click, and a [tutorial](/docs/gameplay-common-ui/videos-and-tutorials) with four steps | Gameplay Video Card Widget, Gameplay Video Player Widget, Video Clip, Show Tutorial |
 | 10. Menu screen, tabs, rotator & descriptions | A menu screen with blur, back button and game pause, a tab list (one tab registered at runtime), a rotator and a button description panel | Gameplay Menu Screen, Gameplay Tab List, Register Dynamic Tab, Gameplay Rotator, Gameplay Button Description Panel |
 | 11. UI extensions | Register / unregister widgets on an extension point | Register Extension (Widget), Unregister Extension, Gameplay Extension Point |
 | 12. Gameplay Common Settings | The settings screen and the brightness editor of the theme, FPS / ping performance stats | Gameplay Setting Screen, Gameplay Brightness Editor, Set Stat Display Mode |
 
-To see every **widget** with its states instead, open the gallery of a set: `WBP_Minimalist_Screen_Gallery` or `WBP_Vibrant_Screen_Gallery`, also in the
+To see every **widget** with its states instead, open the gallery, `WBP_Screen_Gallery`, also in the
 [theme switch example](/docs/gameplay-common-ui/themes#the-example).
 
 ## Optional setup
@@ -71,7 +71,6 @@ To see every **widget** with its states instead, open the gallery of a set: `WBP
 | Example | Needs |
 |---|---|
 | Layer default transition | **Default Layer Transitions** for the Modal layer in your UI Policy (otherwise the popup appears instantly). |
-| Video cards | `.mp4` files in `Content/Movies` (your project's or the plugin's). Without videos, the cards explain where to put them. |
 | Settings screen | A catalog in the project settings. The [project setup](/docs/gameplay-common-ui/installation#2-set-up-the-project) adds the example one. |
 
 <Callout variant="note">
@@ -92,4 +91,4 @@ The features screen lives in a separate module, **GameplayCommonUIExtras**, so i
   [custom transition](/docs/gameplay-common-ui/transitions).
 * Its tags (`GameplayCommonUI.Example.*`) are declared in `Config/Tags/GameplayCommonUIExtrasTags.ini`.
 
-For your own widgets, start from the [example sets](/docs/gameplay-common-ui/example-content): they are Widget Blueprints made with the same bases.
+For your own widgets, start from the [example content](/docs/gameplay-common-ui/example-content): they are Widget Blueprints made with the same bases.

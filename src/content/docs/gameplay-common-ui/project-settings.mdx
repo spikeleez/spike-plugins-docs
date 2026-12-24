@@ -17,8 +17,8 @@ Both pages live under *Project Settings → Game*. The settings of other plugins
 |---|---|---|
 | Common | **Gameplay Common UI Policy Class** | The policy class (default: `Gameplay Common UI Policy`). Point it at your Blueprint subclass. |
 | Common | **Registered Activatable Widgets** | `GameplayCommonUI.Widget.*` tag → widget class + default layer + *Suspend Input While Loading*. Lets you push screens by tag. |
-| Confirmation Dialog | **Dialog Confirmation Class** / **Dialog Error Class** | Widgets used by the *Show Confirmation* nodes (defaults: `WBP_Minimalist_Dialog_Confirmation` / `WBP_Minimalist_Dialog_Error`). |
-| Confirmation Dialog | **Dialog Text Input Class** | Widget used by *Show Text Input Dialog* (default: `WBP_Minimalist_Dialog_TextInput`). |
+| Confirmation Dialog | **Dialog Confirmation Class** / **Dialog Error Class** | Widgets used by the *Show Confirmation* nodes (defaults: `WBP_Dialog_Confirmation` / `WBP_Dialog_Error`). |
+| Confirmation Dialog | **Dialog Text Input Class** | Widget used by *Show Text Input Dialog* (default: `WBP_Dialog_TextInput`). |
 | Confirmation Dialog | **Registered Dialog Descriptors** | Tag → descriptor class, used by *Show Confirmation with Tag*. |
 | Screen | **Screen Fade Widget Class** / **Busy Overlay Widget Class** | Custom widgets for the fade and busy overlays (the native classes work without assets). |
 | Screen | Screen Overlay Z Order | Viewport Z order of the overlays (default 10000, above the primary layout's 1000). |
@@ -28,6 +28,7 @@ Both pages live under *Project Settings → Game*. The settings of other plugins
 | Controller | **Controller Disconnected Screen Class** / **Layer** | Screen pushed when a player loses their last gamepad (empty = no screen). |
 | Controller | Pause Game While Controller Disconnected | Pauses standalone games while the gamepad is gone. |
 | Theme | **Default Theme** / **High Contrast Theme** | Theme assets. See [Themes](/docs/gameplay-common-ui/themes). |
+| Input | **Hide Focus While Using Mouse** | Buttons and controls don't draw their focus while the player uses the mouse (on by default). The focus is still there: the first key or gamepad button shows it. |
 | Input | **Menu Input Mapping** | Keys of the menus: confirm, back, tabs (default: `IMC_UserInterface`). Every open menu turns them on over the keys of the game. See [Keys in menus](/docs/gameplay-common-ui/activatable-widgets#keys-in-menus). |
 | Input | **Menu Input Mapping Priority** | Keep it above the priority of every mapping context of your game (default 100). |
 | Navigation | Disable Tab Navigation | The Tab key no longer moves the focus between widgets (on by default). |

@@ -1,33 +1,20 @@
 ---
 title: 'Example content'
-description: 'Two complete sets of widgets, Minimalist and Vibrant, and the content they share.'
+description: 'Every widget and screen that comes with the plugin, and where each one is.'
 manual: gameplay-common-ui
 section: reference
 order: 9
 updatedAt: 2026-12-24
 ---
 import Callout from '@components/docs/Callout.astro';
-import MediaGallery from '@components/media/MediaGallery';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
 
-The plugin comes with two complete looks. Each one has every widget and screen, made only with the C++ bases, materials and a theme, so you can use them as they are,
-restyle them or read them as references.
+The plugin comes with a complete look: every widget and screen, made only with the C++ bases, materials and a theme. Use it as it is, restyle it or read it as a reference.
+Shapes are round and sink like real keys, and one strong color marks what matters.
 
-| Set | Look |
-|---|---|
-| **Minimalist** | Dark and quiet: thin type, fine lines, and one light block that slides to what is selected. |
-| **Vibrant** | Bold and friendly: round shapes that sink like real keys, and one strong color for what matters. |
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/menu-screen.jpg" alt="Main menu of the example content" windowTitle="WBP_Screen_MainMenu" />
 
-<MediaGallery
-  client:visible
-  columns={2}
-  items={[
-    { src: '/media/gameplay-common-ui/menu-screen-minimalist.jpg', alt: 'Main menu of the Minimalist set', caption: 'Minimalist' },
-    { src: '/media/gameplay-common-ui/menu-screen.jpg', alt: 'Main menu of the Vibrant set', caption: 'Vibrant' },
-  ]}
-/>
-
-Everything is under `/GameplayCommonUI/`, named with the prefixes of Epic (`WBP_`, `DA_`, `IA_UI_`...) and the name of the set: `WBP_Minimalist_Button_Primary`,
-`DA_Vibrant_Theme`.
+Everything is under `/GameplayCommonUI/`, named with the prefixes of Epic (`WBP_`, `DA_`, `IA_UI_`...): `WBP_Button_Primary`, `DA_Theme`.
 
 <Callout variant="warning">
 
@@ -35,28 +22,29 @@ Everything is under `/GameplayCommonUI/`, named with the prefixes of Epic (`WBP_
 
 </Callout>
 
-## A set
+## Widgets and screens
 
-In `Examples/Minimalist` and `Examples/Vibrant`:
+In `Examples`:
 
 | Folder | Content |
 |---|---|
-| `Theme` | The theme of the set, dark, light and high contrast. Each one says the colors, the texts, the key icons and the widgets |
-| `Buttons` | Primary, secondary, quiet, danger, with icon, hold, cooldown, tab, key prompt |
+| `Theme` | The theme: dark, light and high contrast. Each one says the colors, the texts, the key icons and the widgets. Also `WBP_ThemeSwitch_Example`, a screen that [changes with the theme](/docs/gameplay-common-ui/themes#the-example) |
+| `Buttons` | Default, primary, quiet, danger, with icon, hold, cooldown, tab, key prompt, and the action bar |
 | `Controls` | Switch, check box, radio, segmented control, rotator, stepper, slider, dropdown, text fields, input prompt |
-| `Containers` | Tabs, action bar, tooltip, lists, tables, carousel and other pieces around the content |
-| `Dialogs`, `Notifications` | Dialogs, overlays, panels, toasts and their history |
+| `Containers`, `Cards`, `Lists`, `Media` | Navigation bar, panels, tooltip, cards, rows, tables, carousel, video card and credits. The example videos and their covers are in `Media/Videos` |
+| `Dialogs`, `Overlays`, `Notifications` | Dialogs, screen fade, busy indicator, toasts and their history |
 | `HUD` | Progress bars and rings, radial menu, objectives, countdown, subtitles, performance stats |
-| `Screens` | Main menu, pause, HUD and the **gallery**, which shows every widget of the set with its states |
+| `Screens`, `Gallery` | Main menu, pause, HUD, video player, a [tutorial](/docs/gameplay-common-ui/videos-and-tutorials) and the **gallery**, which shows every widget with its states |
 | `Settings` | The six [settings screens](/docs/gameplay-common-ui/settings-screen), the rows, the details, brightness, safe zone and key screens |
 | `Input` | [Key icons](/docs/gameplay-common-ui/key-icons) for keyboard, mouse, Xbox and PlayStation, on dark and light backgrounds |
 | `Materials`, `Textures`, `Fonts`, `Styles` | What the widgets are made of. See [Looks made with materials](/docs/gameplay-common-ui/looks-with-materials) |
 
-## What both sets share
+## Common content
+
+The pieces under the widgets, which any look can use:
 
 | Folder | Content |
 |---|---|
-| `Examples/ThemeSwitch` | `WBP_ThemeSwitch_Example`, a screen that [changes completely with the theme](/docs/gameplay-common-ui/themes#the-example) |
 | `Common/Layouts` | `WBP_PrimaryLayout`, the default layout: four layers, and the subtitles and notifications of the active theme |
 | `Common/Settings` | `DA_ExampleSettingCatalog`, with [every setting](/docs/gameplay-common-ui/settings-list) |
 | `Common/Input` | `IMC_UserInterface`, the actions of the menus and `BP_CommonInputData` |
@@ -81,8 +69,7 @@ Space also clicks the focused button.
 
 | Content | Folder | Author | License |
 |---|---|---|---|
-| Minimalist Sans, made from IBM Plex Sans | `Examples/Minimalist/Fonts` | IBM Corp. | [SIL Open Font License 1.1](https://openfontlicense.org/) |
-| Rubik | `Examples/Vibrant/Fonts` | The Rubik Project Authors | [SIL Open Font License 1.1](https://openfontlicense.org/) |
+| Rubik | `Examples/Fonts` | The Rubik Project Authors | [SIL Open Font License 1.1](https://openfontlicense.org/) |
 
-The licenses are in the `Resources/Licenses` folder of the plugin. The pictures, the icons and the key icons were made for this plugin. The key icons have no logos of
+The license is in the `Resources/Licenses` folder of the plugin. The pictures, the videos, the music, the icons and the key icons were made for this plugin. The key icons have no logos of
 console makers.

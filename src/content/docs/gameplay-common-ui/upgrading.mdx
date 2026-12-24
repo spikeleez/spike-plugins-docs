@@ -62,6 +62,8 @@ would miss their options, stay on 2.x until you can plan it.
 * **Disable Arrow Keys Navigation** is off by default and only affects the keyboard. Before, it was on and also turned the directional
   pad off.
 * **Back in menus** works even if your game uses the same gamepad button: the menu keys win while a menu is open.
+* **Input Mapping Priority** of Gameplay Activatable Widgets is 100 by default. It was 0. The mapping context of an open screen now wins over the keys of your game, so a HUD that
+  shares a key with the game takes it. Give that widget a lower priority.
 * **Push Activatable Widget** has an *On Failed* output.
 * **The settings screen** has no *Registry Class* or *Confirm Risky Changes* anymore. The registry comes from the project settings, the
   tabs from the pages, and the confirmation is always on.
@@ -111,23 +113,23 @@ the include of each class.
 
 ### Example assets with a new name
 
-The example content is new: every widget was made again, in two sets, [Minimalist and Vibrant](/docs/gameplay-common-ui/example-content). The old ones are gone, with the fonts,
+The example content is new: every widget was [made again](/docs/gameplay-common-ui/example-content), with a new look. The old ones are gone, with the fonts,
 materials, pictures and key icons they used.
 
-Blueprints and config files that point at an old asset now find the same piece of the Minimalist set, so a button is still a button, but **it looks different**. To keep the old look,
+Blueprints and config files that point at an old asset now find the same piece of the new content, so a button is still a button, but **it looks different**. To keep the old look,
 copy the old assets from 2.x into your project before you update. If you copied one before, your copy doesn't change, except for the fonts, materials and textures of the plugin
 that it uses: copy those too.
 
 | Before | Now |
 |---|---|
 | `/GameplayCommonUI/ExamplePrimaryLayout` | `Common/Layouts/WBP_PrimaryLayout` |
-| `Components/Buttons/ExampleButton`, `...BoundAction`, `...Tab`, `...WithIcon` | `Examples/Minimalist/Buttons/WBP_Minimalist_Button`, `..._BoundAction`, `..._Tab`, `..._Icon` |
-| `Components/Dialogs/ExampleDialogDefaultScreen`, `...ErrorScreen`, `...TextInputScreen` | `Examples/Minimalist/Dialogs/WBP_Minimalist_Dialog_Confirmation`, `..._Error`, `..._TextInput` |
-| `Components/Navigation/ExampleBoundActionBar`, `ExampleTabHorizontal` | `Examples/Minimalist/Containers/WBP_Minimalist_ActionBar`, `..._TabList` |
-| `Components/Settings`, `Components/Panels/Settings`, settings screens in `Screens` | `Examples/Minimalist/Settings/` |
-| `Components/Settings/ExampleRegistrySettingsVisual` | `Examples/Minimalist/Settings/DA_Minimalist_SettingVisuals` |
-| `Components/Panels/Performance` | `Examples/Minimalist/HUD/` |
-| Controller data in `Art/Platform` | `Examples/Minimalist/Input/ControllerData_Minimalist_...` |
+| `Components/Buttons/ExampleButton`, `...BoundAction`, `...Tab`, `...WithIcon` | `Examples/Buttons/WBP_Button`, `..._BoundAction`, `..._Tab`, `..._Icon` |
+| `Components/Dialogs/ExampleDialogDefaultScreen`, `...ErrorScreen`, `...TextInputScreen` | `Examples/Dialogs/WBP_Dialog_Confirmation`, `..._Error`, `..._TextInput` |
+| `Components/Navigation/ExampleBoundActionBar`, `ExampleTabHorizontal` | `Examples/Buttons/WBP_ActionBar`, `Examples/Settings/WBP_SettingsTabs_Bar` |
+| `Components/Settings`, `Components/Panels/Settings`, settings screens in `Screens` | `Examples/Settings/` |
+| `Components/Settings/ExampleRegistrySettingsVisual` | `Examples/Settings/DA_SettingVisuals` |
+| `Components/Panels/Performance` | `Examples/HUD/` |
+| Controller data in `Art/Platform` | `Examples/Input/ControllerData_...` |
 | `Art/Platform/ExampleCommonInputData` | `Common/Input/BP_CommonInputData` |
 | `Input/UserInterfaceMappingContext`, `BackAction` and the other actions | `Common/Input/IMC_UserInterface`, `IA_UI_Back`... |
 

@@ -207,7 +207,7 @@ class UGameplaySettingValue : public UGameplaySetting
 | **Set Value From Text** | `const FString& NewValue` | `bool` | Changes the value; the player still has to apply it. Returns false when nothing changed. |
 | **Is Default Value** |  | `bool` | Returns true when the current value is the default one. |
 | **Get Applied Value Display Text** |  | `FText` | Returns the last applied value the way the player reads it, to show what a change replaces ("Was High"). |
-| **Has Unapplied Change** |  | `bool` | Returns true when the value differs from the last applied one. |
+| **Has Unapplied Change** |  | `bool` | Returns true when the player changed the value and hasn't applied it. |
 | **Reset To Default** |  |  | Goes back to the default value; the player still has to apply it. |
 | **Revert Value** |  |  | Discards the unapplied change of this setting. |
 | **Requires Confirmation** |  | `bool` | Returns true when the player must confirm the change after applying it, or it reverts by itself. |

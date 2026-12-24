@@ -2,10 +2,10 @@ import type { ManualTheme } from '../types.ts';
 
 /**
  * Look of Gameplay Common UI, taken from the plugin itself:
- * - colors from the themes of its Vibrant example set (accent #FFC24A on dark violet) and, in light mode, from its
+ * - colors from the themes of its example content (accent #FFC24A on dark violet) and, in light mode, from its
  *   light theme: white panels over a pale lilac
  * - shapes from its example widgets: 16px dialogs, 12px cards, rounded controls
- * - the scene is a background of the Vibrant set; the light sits on the opening of the cave, in image coordinates
+ * - the scene is a background of the example content; the light sits on the opening of the cave, in image coordinates
  */
 export const gameplayCommonUI: ManualTheme = {
   dark: {

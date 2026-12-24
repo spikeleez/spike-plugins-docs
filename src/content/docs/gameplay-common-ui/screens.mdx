@@ -4,7 +4,7 @@ description: 'Ready-made activatable screens and the bind names they expect.'
 manual: gameplay-common-ui
 section: widgets
 order: 2
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 ---
 Every widget below is a **C++ base**: create a Widget Blueprint with it as parent and add the **bind names** listed.
 Required binds must exist (the Blueprint won't compile otherwise); optional ones can be left out. The visual style is
@@ -19,7 +19,8 @@ entirely yours.
 | Gameplay Credits Line Widget | One credits line. | `Text_Primary`, `Text_Secondary`, `Image_Line` | event *On Line Setup* |
 | **Gameplay Confirmation Dialog** / **Text Input Dialog** | See [Dialogs](/docs/gameplay-common-ui/dialogs). | see Dialogs | |
 | **Gameplay Controller Disconnected Screen** | See [Game Pause and Controller Disconnection](/docs/gameplay-common-ui/pause-and-controller). | | |
-| **Gameplay Video Player Widget** | Full-screen video with play/pause and scrubbing. | `VideoDisplay` (required), `VideoSlider`, `PlayPauseButton` | Auto Play, Looping; *Set Media Source* (safe right after pushing, before the widget is constructed), *Play/Pause Video*, *On Video Player Media Ended Event* |
+| **Gameplay Video Player Widget** | Full-screen video with play/pause, a timeline and sound. | `VideoDisplay` (required), `VideoSlider`, `PlayPauseButton` | Default Media Source, Auto Play, Looping, Video Volume; *Set Media Source* (safe right after pushing, before the widget is constructed), *Play/Pause Video*, *Set Video Volume*, *On Video Player Media Ended Event* |
+| **Gameplay Tutorial Screen** | Steps with a video, a text and the controls. See [Videos and tutorials](/docs/gameplay-common-ui/videos-and-tutorials). | `Video_Step`, `Text_StepTitle`, `Button_Next` and more (all optional) | Tutorial, Next Text, Finish Text, Control Class, Indicator Class |
 | **Gameplay Setting Screen** | The settings screen, with six layouts to start from. See [The settings screen](/docs/gameplay-common-ui/settings-screen). | | |
 | **Gameplay Setting Wizard Screen** | Settings one by one, for the first time the game starts. See [First run](/docs/gameplay-common-ui/settings-screen#first-run). | | |
 

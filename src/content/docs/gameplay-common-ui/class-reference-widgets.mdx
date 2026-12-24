@@ -32,7 +32,7 @@ class UGameplayButtonBase : public UCommonButtonBase
 | `PreviewState` | `FGameplayVisualState` |  | State shown in the designer, to see how the button looks hovered, pressed... The game never uses it. |
 | `bExclusiveSelection` | `bool` | `false` | Selecting the button deselects the other buttons of the same panel that also have this on: one row or card is chosen at a time, without a button group. |
 | `HoveredAnimationState` | `FGameplayButtonAnimationState` |  | Hover animation (0 = idle, 1 = hovered). |
-| `FocusedAnimationState` | `FGameplayButtonAnimationState` |  | Focus animation (0 = idle, 1 = the keyboard or a gamepad is on the button). A click with the mouse doesn't start it. |
+| `FocusedAnimationState` | `FGameplayButtonAnimationState` |  | Focus animation (0 = idle, 1 = the keyboard or a gamepad is on the button). The mouse doesn't start it. |
 | `PressedAnimationState` | `FGameplayButtonAnimationState` |  | Press animation (0 = released, 1 = pressed). |
 | `DisabledAnimationState` | `FGameplayButtonAnimationState` |  | Disabled animation (0 = enabled, 1 = disabled). |
 | `ClickedAnimationState` | `FGameplayButtonAnimationState` |  | One-shot click pulse (0->1->0). Configured with bAutoReverse in the constructor. |
@@ -1312,7 +1312,7 @@ Button that previews a video while it is hovered or focused, and asks for a full
 
 ```cpp no-numbers
 #include "Widgets/GameplayVideoCardWidget.h"   // module GameplayCommonUI
-class UGameplayVideoCardWidget : public UCommonButtonBase
+class UGameplayVideoCardWidget : public UGameplayButtonBase
 ```
 
 **Properties**
@@ -1320,10 +1320,15 @@ class UGameplayVideoCardWidget : public UCommonButtonBase
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `bPushPreviewOnClick` | `bool` | `true` | When true, click broadcasts OnPreviewRequested instead of calling ExpandCard. |
+| `PlayerClass` | `TSoftClassPtr<UGameplayVideoPlayerWidget>` |  | Screen that opens with the video of the card when it is clicked. Leave it empty to open your own from On Card Preview Requested. |
+| `PlayerLayer` | `FGameplayTag` |  | Layer of the screen that opens. Empty uses the menu layer. |
 | `DefaultMediaSource` | `TSoftObjectPtr<UMediaSource>` |  | Media source streamed in and opened when the card is constructed. |
 | `bPlayOnHover` | `bool` | `true` | Start playback when hovered or gamepad-focused. |
 | `bPauseOnUnhover` | `bool` | `true` | Pause playback when the card loses hover while not Expanded. |
 | `bLooping` | `bool` | `true` | Loop the media indefinitely. |
+| `VideoVolume` | `float` | `0.0f` | Volume of the sound, from 0 to 1. A preview is silent by default. |
+| `VideoSoundClass` | `USoundClass*` |  | Sound class of the project the sound belongs to, so the volume settings of the game change it. |
+| `VideoTextureParameter` | `FName` | `TEXT("Picture")` | Texture parameter that receives the video when the brush of Video Display is a material. |
 
 **Bind names**
 
@@ -1340,6 +1345,8 @@ class UGameplayVideoCardWidget : public UCommonButtonBase
 | **Get Card State** |  | `EGameplayVideoCardState` | Returns the current card state. |
 | **Set Media Source** | `UMediaSource* NewMediaSource` |  | Assigns a media source at runtime. |
 | **Get Media Player** |  | `UMediaPlayer*` | Returns the transient media player driving this card. |
+| **Set Video Volume** | `float NewVolume` |  | Changes the volume of the sound, from 0 to 1. |
+| **Get Video Volume** |  | `float` | Returns the volume of the sound, from 0 to 1. |
 | **Get Active Media Source** |  | `UMediaSource*` | Returns the last media source assigned to this card. |
 
 **Events you can override**
@@ -1370,8 +1377,12 @@ class UGameplayVideoPlayerWidget : public UGameplayActivatableWidget
 
 | Property | Type | Default | Description |
 |---|---|---|---|
+| `DefaultMediaSource` | `TSoftObjectPtr<UMediaSource>` |  | Video opened when nobody chose one with Set Media Source. |
 | `bAutoPlay` | `bool` | `true` | Starts playing as soon as a media source finishes opening. |
 | `bLooping` | `bool` | `false` | Restarts the media automatically when it reaches the end. |
+| `VideoVolume` | `float` | `1.0f` | Volume of the sound, from 0 to 1. The player can change it with a slider that calls Set Video Volume. |
+| `VideoSoundClass` | `USoundClass*` |  | Sound class of the project the sound belongs to, so the volume settings of the game change it. |
+| `VideoTextureParameter` | `FName` | `TEXT("Picture")` | Texture parameter that receives the video when the brush of Video Display is a material. |
 | `SliderUpdateInterval` | `float` | `0.05f` | Seconds between slider/scrub-tick updates. |
 
 **Bind names**
@@ -1390,6 +1401,8 @@ class UGameplayVideoPlayerWidget : public UGameplayActivatableWidget
 | **Play Video** |  |  | Starts or resumes playback of the opened media. |
 | **Pause Video** |  |  | Pauses playback, keeping the current position. |
 | **Is Video Playing** |  | `bool` | Returns true while the media is playing. |
+| **Set Video Volume** | `float NewVolume` |  | Changes the volume of the sound, from 0 to 1. |
+| **Get Video Volume** |  | `float` | Returns the volume of the sound, from 0 to 1. |
 | **Get Media Player** |  | `UMediaPlayer*` | Returns the transient media player driving this widget. |
 
 **Events you can override**
@@ -1404,6 +1417,134 @@ class UGameplayVideoPlayerWidget : public UGameplayActivatableWidget
 | Event | Parameters | Description |
 |---|---|---|
 | `OnVideoPlayerMediaEndedEvent` |  | Fired when the current video reaches its end. |
+
+## UGameplayVideoImage
+
+Image that plays a video. It opens the video, shows it, plays its sound and closes it by itself. Its brush is the picture shown until the video is ready; when the brush is a material with a texture parameter, the video goes into that parameter, so it can have round corners. Like every Material Image, the material also gets the size of the widget and the colors of the theme. Shown in the editor as **Video Image**.
+
+```cpp no-numbers
+#include "Widgets/GameplayVideoImage.h"   // module GameplayCommonUI
+class UGameplayVideoImage : public UGameplayMaterialImage
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Video` | `TSoftObjectPtr<UMediaSource>` |  | Video opened when the image appears. |
+| `bAutoPlay` | `bool` | `true` | Plays the video as soon as it is ready. |
+| `bLooping` | `bool` | `true` | Starts again at the end. |
+| `VideoVolume` | `float` | `1.0f` | Volume of the sound. 0 plays the video without sound. |
+| `VideoSoundClass` | `USoundClass*` |  | Sound class of the project the sound belongs to, so the volume settings of the game change it. |
+| `TextureParameter` | `FName` | `TEXT("Picture")` | Texture parameter that receives the video when the brush is a material. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Video** | `UMediaSource* NewVideo` |  | Opens another video; the picture is shown until it is ready. Nothing closes the current one and leaves the picture. |
+| **Set Picture** | `UTexture2D* NewPicture` |  | Changes the picture shown while there is no video. |
+| **Play Video** |  |  | Starts the video, or goes on from where it was. |
+| **Pause Video** |  |  | Pauses the video. |
+| **Restart Video** |  |  | Plays the video again from the start. |
+| **Set Video Volume** | `float NewVolume` |  | Changes the volume of the sound, from 0 to 1. |
+| **Is Video Playing** |  | `bool` | Returns true while the video plays. |
+| **Get Media Player** |  | `UMediaPlayer*` | Returns the media player of this image, for the time, the length or the speed. |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnVideoOpened` |  | Fired when the video is ready. |
+| `OnVideoEnded` |  | Fired when the video reaches its end; also in every round of a loop. |
+
+## UGameplayTutorialScreen
+
+Screen that shows a tutorial step by step: a video, a title, a text and the controls, with buttons to go on, to go back and to skip. Every designer widget is optional. Open it with the node Show Tutorial, or push it to a layer and call Set Tutorial.
+
+```cpp no-numbers
+#include "Widgets/GameplayTutorialScreen.h"   // module GameplayCommonUI
+class UGameplayTutorialScreen : public UGameplayMenuScreen
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Tutorial` | `UGameplayTutorial*` |  | Tutorial on the screen. |
+| `NextText` | `FText` |  | Text of Button_Next while there are more steps. |
+| `FinishText` | `FText` |  | Text of Button_Next on the last step. |
+| `ControlClass` | `TSubclassOf<UGameplayTutorialControlWidget>` |  | Widget created in Panel_Controls for every control of the step. |
+| `IndicatorClass` | `TSubclassOf<UCommonButtonBase>` |  | Button created in Panel_Indicators for every step (selected = the one on the screen; clicking it shows that step). |
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Video_Step` | `UGameplayVideoImage` | no |
+| `Text_StepTitle` | `UTextBlock` | no |
+| `Text_StepDescription` | `UTextBlock` | no |
+| `Text_StepCount` | `UTextBlock` | no |
+| `Panel_Controls` | `UPanelWidget` | no |
+| `Panel_Indicators` | `UPanelWidget` | no |
+| `Button_Next` | `UCommonButtonBase` | no |
+| `Button_Previous` | `UCommonButtonBase` | no |
+| `Button_Skip` | `UCommonButtonBase` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Tutorial** | `UGameplayTutorial* NewTutorial` |  | Shows a tutorial from its first step. |
+| **Get Tutorial** |  | `UGameplayTutorial*` | Returns the tutorial on the screen. |
+| **Next Step** |  |  | Shows the next step, or ends the tutorial on the last one. |
+| **Previous Step** |  |  | Shows the previous step. |
+| **Go To Step** | `int32 StepIndex` |  | Shows any step. |
+| **Skip Tutorial** |  |  | Leaves the tutorial, if it can be skipped. |
+| **Get Step Index** |  | `int32` | Returns the step on the screen, from 0. |
+| **Get Num Steps** |  | `int32` | Returns the number of steps. |
+| **Is Last Step** |  | `bool` | Returns true on the last step. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Step Changed** | `int32 StepIndex, const FGameplayTutorialStep& Step` |  | Called when another step is shown, after its widgets changed. Use it to animate the change. |
+
+**Event dispatchers**
+
+| Event | Parameters | Description |
+|---|---|---|
+| `OnStepChanged` | `int32 StepIndex` | Fired when another step is shown. |
+| `OnTutorialFinished` | `bool bWasSkipped` | Fired once, when the player sees the last step or skips. A screen that is destroyed before that counts as skipped. |
+
+## UGameplayTutorialControlWidget
+
+One control in a tutorial screen: the icon of the keys and what they do.
+
+```cpp no-numbers
+#include "Widgets/GameplayTutorialControlWidget.h"   // module GameplayCommonUI
+class UGameplayTutorialControlWidget : public UCommonUserWidget
+```
+
+**Bind names**
+
+| Name in the designer | Type | Required |
+|---|---|---|
+| `Icon_Keys` | `UGameplayInputIcon` | no |
+| `Text_Label` | `UTextBlock` | no |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Control** | `const FGameplayTutorialControl& NewControl` |  | Shows a control. |
+
+**Events you can override**
+
+| Event | Inputs | Returns | Description |
+|---|---|---|---|
+| **On Control Changed** | `const FGameplayTutorialControl& Control` |  | Called after the control changed. |
 
 ## UGameplayControllerDisconnectedScreen
 

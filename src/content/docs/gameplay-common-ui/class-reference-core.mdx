@@ -436,3 +436,28 @@ class UGameplaySubtitlesMediaPlayer : public UObject
 | **Set Subtitle** | `UOverlays* Subtitles` |  | Sets the overlay asset to use for subtitles |
 | **Bind To Media Player** | `UMediaPlayer* InMediaPlayer` |  | Binds this subtitle player to a media player to automatically synchronize timing |
 
+## UGameplayTutorial
+
+A tutorial: the steps a Tutorial Screen shows.
+
+```cpp no-numbers
+#include "Misc/GameplayTutorial.h"   // module GameplayCommonUI
+class UGameplayTutorial : public UDataAsset
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Steps` | `TArray<FGameplayTutorialStep>` |  | Steps, in order. |
+| `bCanSkip` | `bool` | `true` | The player can leave before the last step. |
+
+## UGameplayVideoClip
+
+Short video kept inside an asset. It goes into the game with the assets that use it, so there is no file to copy to Content/Movies and nothing to add to the packaging settings. Use it for clips of a few megabytes, like the ones of a tutorial. Shown in the editor as **Video Clip**.
+
+```cpp no-numbers
+#include "Misc/GameplayVideoClip.h"   // module GameplayCommonUI
+class UGameplayVideoClip : public UBaseMediaSource
+```
+

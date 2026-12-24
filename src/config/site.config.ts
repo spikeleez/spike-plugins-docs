@@ -73,8 +73,8 @@ export const siteConfig: SiteConfig = {
         {
           src: '/media/gameplay-common-ui/showcase.mp4',
           poster: '/media/gameplay-common-ui/showcase.jpg',
-          alt: 'The Vibrant and Minimalist sets running in the editor',
-          caption: 'Two complete example sets, Vibrant and Minimalist, ready to copy into your project.',
+          alt: 'The example content running in the editor',
+          caption: 'A complete set of widgets and screens, ready to copy into your project.',
         },
         {
           src: '/media/gameplay-common-ui/transitions.mp4',
@@ -94,12 +94,12 @@ export const siteConfig: SiteConfig = {
           caption: 'Settings menu: video, audio, gameplay, controls and accessibility.',
         },
         {
-          src: '/media/gameplay-common-ui/settings-sidebar-vibrant.jpg',
+          src: '/media/gameplay-common-ui/settings-sidebar.jpg',
           alt: 'Settings menu with the pages in a column on the left',
           caption: 'Six example layouts share one catalog of settings. This one is Sidebar.',
         },
         {
-          src: '/media/gameplay-common-ui/settings-quick-settings-vibrant.jpg',
+          src: '/media/gameplay-common-ui/settings-quick-settings.jpg',
           alt: 'A small panel with six settings over the game',
           caption: 'Quick Settings, for the pause menu.',
         },

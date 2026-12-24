@@ -417,6 +417,43 @@ struct FGameplaySplashEntry
 | `FadeOutDuration` | `float` | `0.5f` | Seconds of the fade out. |
 | `bSkippable` | `bool` | `true` | Player input can skip this entry (legal screens usually can't be skipped). |
 
+### FGameplayTutorialStep
+
+One step of a tutorial.
+
+```cpp no-numbers
+#include "Misc/GameplayTutorial.h"   // module GameplayCommonUI
+struct FGameplayTutorialStep
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Title` | `FText` |  | Name of what the step teaches. |
+| `Description` | `FText` |  | One or two sentences that explain it. |
+| `Video` | `TSoftObjectPtr<UMediaSource>` |  | Video that shows it: a Video Clip, or any other media source. |
+| `Picture` | `TSoftObjectPtr<UTexture2D>` |  | Picture shown until the video is ready, or by itself in a step without a video. |
+| `Controls` | `TArray<FGameplayTutorialControl>` |  | Controls the player needs for it. |
+
+### FGameplayTutorialControl
+
+One control shown in a step of a tutorial: the icon of its keys and what they do.
+
+```cpp no-numbers
+#include "Misc/GameplayTutorial.h"   // module GameplayCommonUI
+struct FGameplayTutorialControl
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Label` | `FText` |  | What the keys do ("Move", "Jump"). |
+| `InputAction` | `UInputAction*` | `nullptr` | Action whose keys are shown, the ones the player chose. Empty uses the lists of keys. |
+| `KeyboardKeys` | `TArray<FKey>` |  | Keys shown with a keyboard and a mouse. Several keys show the icon they have together. |
+| `GamepadKeys` | `TArray<FKey>` |  | Keys shown with a gamepad. |
+
 ### FGameplayCommonHUDLayoutRequest
 
 An activatable widget pushed onto a layer of each local player's primary layout while the feature is active (e.g. the HUD).
