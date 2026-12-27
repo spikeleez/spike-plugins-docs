@@ -47,6 +47,8 @@ changes:
   - type: added
     text: '`Menu Input Mapping` in the project settings: open menus turn their own keys on over the keys of the game.'
   - type: added
+    text: '`Allow Examples In Packaged Game` in the project settings, on by default. Turn it off and no example is ever packaged: if your game still uses one, the packaging fails and the log says what uses it.'
+  - type: added
     text: '`On Failed` output on the Push Activatable Widget nodes.'
   - type: added
     text: 'Subtitles are on screen in the default layout, and `Show Subtitle` shows the lines of your own dialogues.'
@@ -96,6 +98,16 @@ changes:
     text: 'The game stays paused while a settings screen is open over the pause menu.'
   - type: fixed
     text: 'The selected option is highlighted in the detail panel.'
+  - type: fixed
+    text: 'A packaged game had almost all the example content, about 1200 assets, also when its project settings had dialogs and themes of its own. Now only the examples that the game uses are packaged.'
+  - type: fixed
+    text: 'A screen covered by another one while it was closing stayed in its layer, and came back when the one on top closed.'
+  - type: fixed
+    text: '`On Local Player Pawn Set` was not called on the clients of a multiplayer game.'
+  - type: fixed
+    text: 'Performance stats shown only as text changed every few seconds instead of at their own interval.'
+  - type: fixed
+    text: 'With a monitor chosen in the settings, menus with video options read all the monitors from the system many times, which took milliseconds. It happened on 5.8 and 5.9.'
   - type: fixed
     text: 'Smaller fixes in pause, map travel, split screen, transitions, extension points and notifications.'
 ---

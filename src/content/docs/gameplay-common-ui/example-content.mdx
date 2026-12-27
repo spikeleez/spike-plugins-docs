@@ -4,7 +4,7 @@ description: 'Every widget and screen that comes with the plugin, and where each
 manual: gameplay-common-ui
 section: reference
 order: 9
-updatedAt: 2026-12-24
+updatedAt: 2026-12-27
 ---
 import Callout from '@components/docs/Callout.astro';
 import ScreenshotFrame from '@components/media/ScreenshotFrame';
@@ -64,6 +64,20 @@ The keys of the menus:
 | Discard the changes (`IA_UI_CancelChanges`) | Backspace | Press the left stick |
 
 Space also clicks the focused button.
+
+## In your packaged game
+
+Only the examples that your game uses are packaged. A theme names every widget it shows, so a game that uses `DA_Theme`, the **Default Theme** of the project settings, takes almost all of them.
+
+If your game has its own look, turn off *Project Settings → Gameplay Common UI Settings → **Allow Examples In Packaged Game***. No example is packaged then, and they still work in the
+editor. If something still uses one, the packaging fails and the log says what:
+
+```text
+/Game/UI/WBP_Menu uses /GameplayCommonUI/Examples/Buttons/WBP_Button. Copy it to your project and use the copy.
+Default Theme of Gameplay Common UI Settings, in the project settings, uses /GameplayCommonUI/Examples/Theme/DA_Theme. Choose an asset of your project.
+```
+
+A setting that you never changed counts too: the default dialogs and themes are examples, and so are the key icons and the setting rows that the project setup fills in.
 
 ## Third-party content
 
