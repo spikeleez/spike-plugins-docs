@@ -1,0 +1,22 @@
+---
+title: 'Troubleshooting'
+description: 'What to look at when something does not move, or moves in a way that you did not want.'
+manual: tween-motion
+section: help
+order: 1
+updatedAt: 2026-12-27
+---
+import Accordion from '@components/docs/Accordion';
+
+<Accordion client:visible items={[
+  { title: 'Nothing moves', content: 'Open Tools > Tween Motion Debugger and play. If the widget is not in the list, its component did not start: see the next one. If it is there with a warning about a role, choose the widget of that role in the motion window. If Motion Enabled is off in the project settings or in the component, every pose is shown without animation.' },
+  { title: 'A widget without an owning player has no motion', content: 'The engine only starts the components of a widget that has a player. Turn on Can Call Initialized Without Player Context in the class settings, or use Attach Tween Motion in Construct.' },
+  { title: 'The hover does not come', content: 'The widget has to receive the mouse. A Motion Surface does not take it by default, and a widget in front may be taking it. Set the visibility of the one in front to Not Hit-Testable.' },
+  { title: 'A part is seen for a moment before its entrance', content: 'A track that waits needs Starts from. A keyframe at 0 only starts when the delay ends.' },
+  { title: 'The visibility of the widget is wrong after Set Tween Motion Shown', content: 'The node writes the visibility. Do not bind Visibility too.' },
+  { title: 'The screen fades twice with Common UI', content: 'Set Transition Duration of the stack or queue to 0. Only one of the two moves the screen.' },
+  { title: 'The cook says that my widget uses an example', content: 'The examples never go in a packaged game. Duplicate the example into your project and use the copy. The motions of the library need no copy.' },
+  { title: 'Pixel art looks soft while it moves', content: 'Turn off Move Between Pixels in Project Settings > Plugins > Tween Motion Settings.' },
+]} />
+
+Something else? Ask on [Discord](https://discord.gg/uwDHqK89ew).

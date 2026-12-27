@@ -1,0 +1,60 @@
+---
+title: 'C++'
+description: 'The builder, single tweens and what the nodes do, from code.'
+manual: tween-motion
+section: reference
+order: 3
+updatedAt: 2026-12-27
+---
+```csharp title="MyGame.Build.cs"
+PublicDependencyModuleNames.AddRange(new string[] { "TweenMotionCore", "TweenMotionUI" });
+```
+
+`#include "TweenMotion.h"` brings everything.
+
+## A motion from code
+
+Describe the poses. The way between them comes from the curves.
+
+```cpp title="MyButton.cpp"
+TweenMotion::Motion(this)
+	.Default(TweenMotion::Token(TEXT("Snappy")))
+	.State(TweenMotionStates::Hovered)
+		.Pose(TweenMotionRoles::Root).Scale(1.03f)
+		.Pose(TweenMotionRoles::Surface).Shadow(20.0f)
+		.Pose(TweenMotionRoles::Icon).TranslateX(6.0f).Delay(0.03f)
+	.State(TweenMotionStates::Pressed)
+		.Pose(TweenMotionRoles::Root).Scale(0.97f).Ease(ETweenMotionEase::OutQuad, 0.08f)
+	.Clip(TEXT("Nudge"))
+		.Pose(TweenMotionRoles::Root).Shake(0.0f).From(FTweenMotionValue(7.0f)).Ease(ETweenMotionEase::OutQuad, 0.4f)
+	.Attach();
+```
+
+| Word | Says |
+|---|---|
+| `.State(Name)`, `.Clip(Name)` | What comes next belongs to this state or clip |
+| `.Pose(Role)` | Which part moves |
+| `.Scale(1.03f)`, `.Opacity(0.0f)`... | The property and where it goes to |
+| `.From(Value)`, `.Delay(Seconds)`, `.Keyframe(Time, Value)` | Options of the last property |
+| `.Ease(Ease, Seconds)`, `.Spring(Token)`, `.Curve(Curve)` | How the last property gets there |
+| `.Asset(Motion)` | Uses an asset instead of what is written |
+| `.Attach()` | Gives it to the widget |
+
+## One tween
+
+```cpp
+TweenMotion::Tween(ScoreText).Number(4120.0f).Ease(ETweenMotionEase::OutExpo, 0.9f).Play();
+```
+
+## What the nodes do
+
+```cpp
+TweenMotion::Play(Button, TEXT("Nudge"));
+TweenMotion::SetStateActive(Button, TEXT("Ready"), bReady);
+TweenMotion::SetValue(HealthBar, TEXT("Health"), Health);
+TweenMotion::SetShown(Hint, bShowHint);
+TweenMotion::Open(this);
+TweenMotion::Close(this, [this]() { RemoveFromParent(); });
+```
+
+`UTweenMotionExampleButton`, in the module `TweenMotionExamples`, is a complete button made like this, to read and to copy.

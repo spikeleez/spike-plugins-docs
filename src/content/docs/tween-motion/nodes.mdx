@@ -1,0 +1,113 @@
+---
+title: 'Blueprint nodes'
+description: 'Every node of the plugin, with its pins.'
+manual: tween-motion
+section: reference
+order: 1
+updatedAt: 2026-12-27
+---
+
+Search for "Tween Motion" in any graph. Every node takes the widget itself. No reference to an animation is needed.
+
+## Attach
+
+| Node | Pins | What it does |
+|---|---|---|
+| **Attach Tween Motion** | Widget, Motion Asset, Automatic States, Play Open, Speed | Gives a motion to a widget created in the game. In the editor, use the Tween Motion component instead. |
+| **Detach Tween Motion** | Widget | Takes the motion out and gives the widget back as it was designed. |
+| **Get Tween Motion Host** | Widget | Object that runs the motion of a widget, with its events. |
+
+## Play
+
+| Node | Pins | What it does |
+|---|---|---|
+| **Play Tween Motion** | Widget, Motion Name, Speed, Reverse | Plays a clip or a state of the motion of the widget. A clip goes back by itself when it ends. A negative speed plays it backwards. |
+| **Play Tween Motion From Asset** | Widget, Motion Asset, Motion Name, Speed, Reverse | Plays a clip that belongs to another motion, on any widget. A negative speed plays it backwards. |
+| **Play Tween Motion On Increase** | Widget, Motion Name, Count, Decrease Motion Name | Plays a clip when a number grows: coins, points, ammunition. Call it each time that the number changes, as from a binding of a view model. The first number is only remembered, so nothing plays when the widget appears. A smaller number plays the other clip, if there is one. The numbers are forgotten when the widget leaves the screen. |
+| **Stop Tween Motion** | Widget, Motion Name, Stop Mode | Stops a clip or a state. None stops everything that was played on the widget. |
+| **Interrupt Tween Motion** | Widget, Motion Name | Stops at once, exactly where the widget is. Playing again goes on from there. |
+| **Stop Tween Motion By Handle** | Handle, Stop Mode | Stops the motion of a handle, also the one of a tween or of Move To Widget. These two stay where they are, because they have no pose to go back to. |
+| **Finish Tween Motion** | Widget, Include Children | Everything that moves goes to where it would end, for a key that skips an entrance, a result or a spin. The clips and states that were still going to be called on the way are there too, without their sounds. A loop without an end goes on. |
+| **Pause Tween Motion** | Widget, Motion Name | Holds a motion exactly where it is, until Resume Tween Motion. None pauses everything that plays on the widget. |
+| **Resume Tween Motion** | Widget, Motion Name | A paused motion goes on from where it was. None resumes everything that was paused on the widget. |
+| **Is Tween Motion Playing** | Widget, Motion Name | True while the motion moves. None asks about any motion of the widget. |
+| **Get Tween Motion Progress** | Widget, Motion Name | Progress of the motion, from 0 to 1. |
+| **Is Tween Motion Handle Playing** | Handle | True when the handle belongs to a motion that is still moving, or that waits for its turn. |
+| **Play Tween Motion (Async)** (latent) | Widget, Motion Name, Motion Asset, Speed, Reverse | Plays a clip or state and continues when it ends or when something interrupts it. Leave Motion Asset empty to use the motion of the widget. A negative speed plays it backwards. |
+| **Play Tween Motion On Children** (latent) | Panel, Motion Name, Motion Asset, Stagger, Order, Columns, Speed, Reverse | Plays the same clip or state on every child of a panel, one after the other, and continues when the last one ends. Use it for a wave through a menu or a list. Leave Motion Asset empty to use the motion that each child has. A negative speed plays it backwards. |
+| **Wait For Tween Motion Marker** (latent) | Widget, Marker Name, Only Once | Continues when a motion of the widget passes a marker of its timeline. Use it to change a page or to play a sound in the right moment, instead of a Delay. It also waits when the motion is not playing yet. |
+
+## State
+
+| Node | Pins | What it does |
+|---|---|---|
+| **Set Tween Motion State** | Widget, State Name, Instant | Turns a state on, such as Selected or one of your own. Normal goes back to the rest pose. Asked before the widget is on screen, it is remembered, and the pose is there from the start. |
+| **Clear Tween Motion State** | Widget, State Name, Instant | Turns a state off. The other states stay as they are. |
+| **Set Tween Motion State Active** | Widget, State Name, Active, Instant | Turns a state on or off with one bool, for something that lasts, such as a bool of a view model. What is already on when the widget appears shows its pose at once, and only the changes after that move. |
+| **Is In Tween Motion State** | Widget, State Name | True while the state is on, also when it is still moving to its pose. Normal asks if no state is on. |
+| **Open With Tween Motion** | Widget | Plays the opening of the widget and of everything inside it. |
+| **Set Tween Motion Shown** | Widget, Shown, Instant | Shows a widget with its opening, or closes it with its Before Open state and collapses it at the end. With one bool, as a view model has it. What is already shown or hidden when the widget appears does not move, and the same bool again does nothing. It writes the visibility, so do not bind the visibility too. |
+| **Close With Tween Motion** (latent) | Widget, Remove From Parent | Plays the closing of the widget and of everything inside it, and only then takes it out of the screen or of its panel. |
+
+## Value
+
+| Node | Pins | What it does |
+|---|---|---|
+| **Set Tween Motion Value** | Widget, Value Name, Value, Instant | Gives a number from 0 to 1 to the motion of the widget, for the tracks that follow a value of the game: the health, a charge or the scroll of a list. Call it whenever the number changes, also before the widget is on screen. |
+| **Get Tween Motion Value** | Widget, Value Name | Last number given with Set Tween Motion Value. |
+| **Make Tween Motion Float** | Value | Value for a property that is one number, such as Opacity, Rotate or Percent. |
+| **Make Tween Motion Vector2 D** | Value | Value for a property with two sides, such as Move, Scale or Size. |
+| **Make Tween Motion Color** | Value | Value for a property that is a color. |
+
+## Layout
+
+| Node | Pins | What it does |
+|---|---|---|
+| **Start Smooth Layout** | Panel, Curve, Item Motion, Item Stagger, Stretch Size, Only Own Changes | The children of a panel slide to their new place, instead of jumping, when one is added, taken out, sorted or resized. In the editor, use the Tween Motion Smooth Layout component instead. Item Motion is for the children that enter and leave. With Only Own Changes, what comes from the rest of the screen does not slide. |
+| **Stop Smooth Layout** | Panel | The children of the panel jump to their place again. |
+| **Move Child In Panel** | Panel, Child, New Index | Puts a child in another place of its box, wrap box or scroll box, without building it again. With a smooth layout, every child slides to its new place. |
+| **Sort Children In Panel** | Panel, New Order | Sorts the children of a box, wrap box or scroll box in the given order. The ones that are not in the list stay after them. |
+| **Show Only Children In Panel** | Panel, Children To Show | Shows only some of the children of a panel and collapses the others, for a filter. With a smooth layout, the ones that stay slide together and the ones that come back enter with their motion. |
+| **Move To Widget** | Widget, Target, Curve, Axis, Match Size, Margin, Instant, Keep Following | Sends a widget to the place and size of another one, and keeps it there when that one moves. For the mark of the selected tab or item. Without a target it goes back to its own place. To keep round corners round, put the widget in a Size Box and move the Size Box. |
+| **Stop Moving To Widget** | Widget | Forgets the other widget. This one stays where it is. |
+| **Bind Tween Motion To List** | List, Motion Asset, Stagger, Also When Scrolling | The entries of a List View, Tile View or Tree View enter one by one when they appear for the first time. Call it once, when the screen is constructed. It uses the Before Open state of the motion, or the one of the entry when it has its own. |
+| **Unbind Tween Motion From List** | List | The entries of the list appear without motion again. |
+| **Start Smooth Scroll** | Widget, Curve | A Scroll Box or a List View goes softly to where the wheel, the keys or the focus sends it. Dragging the bar and touch stay direct. On another widget, it does it for every Scroll Box and list that is inside it now. In the editor, use the Tween Motion Smooth Scroll component instead. Turn the scroll animation of the widget itself off. |
+| **Stop Smooth Scroll** | Widget | The scroll jumps to its place again. |
+| **Move To Widget (Async)** (latent) | Widget, Target, Curve, Axis, Match Size, Margin, Keep Following | Sends a widget to the place and size of another one and continues when it arrives. The widget keeps following the other one after that. |
+
+## Options
+
+| Node | Pins | What it does |
+|---|---|---|
+| **Set Tween Motion Enabled** | Widget, Enabled, Include Children | Off shows the poses without animation, for this widget and the ones inside it. |
+| **Set Tween Motion Speed** | Widget, Speed, Include Children | Speed of every motion of the widget. 1 is normal, 2 is twice as fast and 0 stops the time. |
+| **Refresh Tween Motion Roles** | Widget | Searches the parts of the widget again. Call it after adding or changing children by code. |
+| **Set Global Tween Motion Enabled** | Enabled | Turns every motion of the game on or off. Off shows the poses without animation, also the ones that are moving now. |
+| **Set Global Tween Motion Speed** | Speed | Speed of every motion of the game. 1 is normal, 2 is twice as fast and 0 stops the time. A setting for who wants a faster menu, or a way to look at a motion slowly. |
+| **Set Reduced Tween Motion** | Reduced | Accessibility: each motion decides what stays. Usually only opacity and colors. It also reaches what is moving now. It is not saved, so call it with the choice of the player each time that the game starts. |
+| **Is Reduced Tween Motion** | none | True after the player asked for less motion with Set Reduced Tween Motion. |
+
+## Tween
+
+| Node | Pins | What it does |
+|---|---|---|
+| **Tween Translation** | Widget, To, Curve, Delay | Moves a widget to a translation and leaves it there. |
+| **Tween Scale** | Widget, To, Curve, Delay | Grows or shrinks a widget and leaves it with that scale. 1 is its normal size. |
+| **Tween Rotation** | Widget, To, Curve, Delay | Turns a widget to an angle, in degrees, and leaves it there. |
+| **Tween Opacity** | Widget, To, Curve, Delay | Fades a widget and what is inside it. 0 is invisible and 1 is solid. An invisible widget still takes the mouse. |
+| **Tween Tint** | Widget, To, Curve, Delay | Changes the main color of an image, a text, a border, a button, a bar or a surface, and leaves it there. |
+| **Tween Property** | Widget, Property, To, Curve, Parameter, Delay | Moves any property of the list: percent, number, blur, shadow, a material parameter or a variable. Connect a number, a vector or a color straight to To: a number only uses X, a vector X and Y, and a color all four as red, green, blue and alpha. |
+| **Count To Number** | Widget, Number, Curve, Parameter | Counts a number up or down to a new one: a score, coins, a price. The number that the widget appears with is there at once, and only the next ones count. Without a parameter it is the number inside the text of the widget. With one, it is the number variable with that name. |
+| **Tween Property (Async)** (latent) | Widget, Property, To, Curve, Parameter, Delay | Moves any property of the list to a value and continues when it arrives. Use Tween Property when nothing has to wait for it. |
+| **Tween Float (Async)** (latent) | Context, From, To, Curve, Delay | Goes from one number to another and gives it every frame. Use it to animate anything that is not in the list of properties. |
+| **Tween Vector 2D (Async)** (latent) | Context, From, To, Curve, Delay | Goes from one point to another and gives it every frame. Use it for places and sizes that no property of the list moves. |
+| **Tween Color (Async)** (latent) | Context, From, To, Curve, Delay | Goes from one color to another and gives it every frame. Use Tween Tint for the main color of a widget, and this one for any other color. |
+
+## Curve
+
+| Node | Pins | What it does |
+|---|---|---|
+| **Make Tween Motion Token** | Token | Spring or time of the project, by name: Snappy, Soft, Bouncy, Fast, Calm or one of yours. |
+| **Make Tween Motion Spring** | Duration, Bounce | Spring from two friendly numbers. Bounce 0 never passes the target. |
+| **Make Tween Motion Ease** | Ease, Duration | Curve with a fixed time, in seconds. |

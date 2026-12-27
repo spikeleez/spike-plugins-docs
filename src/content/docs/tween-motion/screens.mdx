@@ -1,0 +1,28 @@
+---
+title: 'Screens'
+description: 'Open and close a whole screen on one clock, also with Common UI.'
+manual: tween-motion
+section: systems
+order: 2
+updatedAt: 2026-12-27
+---
+import VideoShowcase from '@components/media/VideoShowcase';
+
+Give the screen a motion with a **Before Open** state: the pose that it comes from. The same state is where it goes to when it closes.
+
+- **Opening** plays by itself when the widget appears (*Play Open* of the component). `Open With Tween Motion` plays it again, also for everything inside.
+- **Closing:** `Close With Tween Motion` plays the way back of the screen and of everything inside it, takes the widget out and then calls *Closed*. *Cancelled* is called instead when the screen opens again before the end.
+- **From outside of the screen:** turn on *In its own size* in the *Move* track. 1 is then the whole width or height of the widget, so it is right for any length of text and in any language.
+- `Motion_Screen_HeaderAndBody`, `Motion_Modal_Pop` and the others of `Screen` and `Modal` are ready for this.
+
+<VideoShowcase client:visible src="/media/tween-motion/title-screen.mp4" poster="/media/tween-motion/title-screen.jpg" title="A title screen on one clock" windowTitle="Examples · Title screen" caption="The sky, the title, the menu and the last save come from one motion." ambientLoop />
+
+## Common UI
+
+The plugin works with Common UI and does not depend on it. The cursor that Common UI moves for the gamepad does not count as the mouse, so *Focused* stays on.
+
+- **Only one of the two moves the screen.** Set *Transition Duration* of the stack or queue to 0, so the fade of Common UI does not run over your motion.
+- **Opening:** a screen that is covered by another one and comes back is the same widget, so it does not appear again for the engine. Call `Open With Tween Motion` in *On Activated* when you want its opening again.
+- **Closing:** call `Close With Tween Motion` with *Remove From Parent* off, and `Deactivate Widget` when *Closed* is called. The screen keeps the input until then, so keep it short.
+- **Buttons:** the component may be on a widget inside a Common UI button (`CommonButtonBase`). *Pressed*, *Focused* and *Selected* of the button come by themselves.
+- **A framework with transitions of its own** that waits for a length of time: play the Before Open state with `Set Tween Motion State`, and give it the length. In C++, `UTweenMotionHost::GetCloseLength()` says how long the way is.

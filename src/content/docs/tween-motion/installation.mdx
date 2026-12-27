@@ -1,0 +1,55 @@
+---
+title: 'Installation'
+description: 'Install the plugin and add it to a C++ module.'
+manual: tween-motion
+section: getting-started
+order: 3
+updatedAt: 2026-12-27
+---
+import Callout from '@components/docs/Callout.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+## Install it
+
+1. Install the plugin from **Fab** (into the engine), or copy it into the `Plugins/` folder of your project.
+2. Turn **Tween Motion** on in *Edit → Plugins* and restart the editor.
+
+That is all. The plugin only needs modules of the engine, and no project setting has to change. A project with only Blueprints works when the plugin is installed into the engine. As source code in `Plugins/`, the project has to be a C++ project.
+
+## Check that it works
+
+Open the map `L_TweenMotion_Showcase` and press Play. It is in *Plugins → Tween Motion Content → Examples → Maps*. When you don't see the folder, turn on **Show Plugin Content** in the settings of the Content Browser.
+
+<ScreenshotFrame client:visible src="/media/tween-motion/demo.jpg" alt="The showcase, with one tile for each page of examples" windowTitle="Play In Editor" chrome="clean" />
+
+## C++ projects
+
+```csharp title="Source/MyGame/MyGame.Build.cs"
+PublicDependencyModuleNames.AddRange(new string[]
+{
+    "TweenMotionCore",
+    "TweenMotionUI"
+});
+```
+
+```cpp title="Any file"
+#include "TweenMotion.h"
+```
+
+<Callout variant="note" title="Never depend on the examples">
+
+`TweenMotionExamples` only exists in the editor. To use one of its classes in your game, copy the class to a module of yours.
+
+</Callout>
+
+## Project settings
+
+*Project Settings → Plugins → Tween Motion Settings*. All of them have a default that works.
+
+| Setting | Default | What it does |
+|---|---|---|
+| **Tokens** | the curves of the plugin | The [named curves](/docs/tween-motion/curves-and-tokens) of your project. |
+| **Motion Enabled** | On | Off shows every pose without animation. |
+| **Move Between Pixels** | On | Draws what moves between the pixels of the screen, so a slow movement does not go in steps. Turn it off for pixel art. |
+| **Max Frame Time** | 0.05 s | The longest step of a frame, so a motion does not jump when a screen is built. |
+| **Shortest Press** | 0.08 s | A quick click is shown for at least this long. The click itself never waits. |

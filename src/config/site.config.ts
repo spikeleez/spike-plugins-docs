@@ -6,6 +6,7 @@
  */
 import type { SiteConfig } from './types';
 import { gameplayCommonUI } from './themes/gameplay-common-ui.ts';
+import { tweenMotion } from './themes/tween-motion.ts';
 
 export const siteConfig: SiteConfig = {
   site: {
@@ -118,6 +119,70 @@ export const siteConfig: SiteConfig = {
       externalUrl: 'https://www.fab.com/listings/57409a78-7021-4d09-8b92-9d0fae94e4a5',
       externalLabel: 'Get it on Fab',
       demoHref: '/docs/gameplay-common-ui/demo',
+    },
+    {
+      id: 'tween-motion',
+      name: 'Tween Motion',
+      tagline:
+        'Motion for any UMG widget: states, springs, keyframes and 116 ready motions, edited in one window with a live preview.',
+      category: 'User Interface',
+      version: '1.0',
+      status: 'stable',
+      engineVersions: ['UE 5.9'],
+      entryHref: '/docs/tween-motion/overview',
+      coverImage: '/media/tween-motion/cover.jpg',
+      theme: tweenMotion,
+      gallery: [
+        {
+          src: '/media/tween-motion/showcase.mp4',
+          poster: '/media/tween-motion/showcase.jpg',
+          alt: 'The examples of the plugin running in the editor',
+          caption: 'Buttons, cards, texts, menus and whole screens. All of it comes with the plugin.',
+        },
+        {
+          src: '/media/tween-motion/window.jpg',
+          alt: 'The motion window with states, stage, timeline and curves',
+          caption: 'One window: which state, which part, how it looks and when it happens.',
+        },
+        {
+          src: '/media/tween-motion/buttons.mp4',
+          poster: '/media/tween-motion/buttons.jpg',
+          alt: 'Buttons that answer to the mouse',
+          caption: 'Buttons: shine, ripple, outline, magnetic and more, without a texture.',
+        },
+        {
+          src: '/media/tween-motion/cards.mp4',
+          poster: '/media/tween-motion/cards.jpg',
+          alt: 'Cards that lean to the mouse and show their details',
+          caption: 'Cards that lift, lean to the mouse and show details.',
+        },
+        {
+          src: '/media/tween-motion/hud.mp4',
+          poster: '/media/tween-motion/hud.jpg',
+          alt: 'A HUD with health, ammunition and score',
+          caption: 'A HUD: the game gives numbers, the motions do the rest.',
+        },
+        {
+          src: '/media/tween-motion/inventory.mp4',
+          poster: '/media/tween-motion/inventory.jpg',
+          alt: 'An inventory that is sorted',
+          caption: 'Lists: the items slide to their new place.',
+        },
+        {
+          src: '/media/tween-motion/title-screen.mp4',
+          poster: '/media/tween-motion/title-screen.jpg',
+          alt: 'A title screen that opens',
+          caption: 'Whole screens on one clock.',
+        },
+        {
+          src: '/media/tween-motion/library.jpg',
+          alt: 'The library of motions',
+          caption: 'The library, with a live picture of each motion on your own widget.',
+        },
+      ],
+      externalUrl: 'https://spikeleez.github.io/spike-plugins-docs/go/tween-motion/',
+      externalLabel: 'Get it on Fab',
+      demoHref: '/docs/tween-motion/demo',
     },
   ],
 

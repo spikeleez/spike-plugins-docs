@@ -1,0 +1,28 @@
+---
+title: 'Lists and layout'
+description: 'Entries that come in one by one, children that slide to their new place, and a mark that follows the tab.'
+manual: tween-motion
+section: systems
+order: 3
+updatedAt: 2026-12-27
+---
+import VideoShowcase from '@components/media/VideoShowcase';
+
+Only the drawing moves, never the layout. Your lists and panels stay the common ones of UMG.
+
+| List | What to use |
+|---|---|
+| List View, Tile View, Tree View | `Bind Tween Motion To List`, once, when the screen is constructed. Each entry comes in the first time that it appears |
+| A box that is there when the screen opens | A track with *Apply To Children* in the Before Open state of the screen, or `Play Tween Motion On Children` |
+| A box that changes while it is on screen | **Tween Motion Smooth Layout** on the panel. The children slide to their new place, and *Item Motion* says how a new one comes in |
+| A list that scrolls | **Tween Motion Smooth Scroll** on the Scroll Box, List View or Tile View, or on a panel around them. It goes softly to where the wheel, the keys, the focus or your game sends it. Turn the scroll animation of the widget itself off |
+| The mark of the selected tab or item | `Move To Widget`. The mark goes to the place and size of the item, and stays with it |
+
+<VideoShowcase client:visible src="/media/tween-motion/inventory.mp4" poster="/media/tween-motion/inventory.jpg" title="An inventory that is sorted and filtered" windowTitle="Examples · Inventory" caption="The items slide to their new place, and the frame goes with the selected one." ambientLoop />
+
+## Good to know
+
+- With *Only Own Changes* of the Smooth Layout, only what changes in the panel slides. What comes from around it, such as a menu that opens next to it, is followed at once.
+- Without *Only Own Changes*, the children slide along with something around the panel that changes its size with a motion. When it changes in one frame, they go to their new place at once.
+- The entries of a list view are used again for other items, and keep the state that they had. When an entry gets another item, give its states and numbers again with *Instant* on.
+- The panel extension of MVVM takes every entry out and puts it back on each change, all in one frame. An entry that comes back like this keeps its motion and does not open again. Only a new one opens, with its own motion or with *Item Motion* of the panel.

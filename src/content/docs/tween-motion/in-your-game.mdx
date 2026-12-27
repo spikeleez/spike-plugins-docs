@@ -1,0 +1,92 @@
+---
+title: 'In a real game'
+description: 'How your game tells a motion when to show: health bars, counters, screens and view models.'
+manual: tween-motion
+section: systems
+order: 1
+updatedAt: 2026-12-27
+---
+import VideoShowcase from '@components/media/VideoShowcase';
+
+The motion window makes the poses. This page is about the other half.
+
+**One rule keeps a UI healthy: the game never waits for a motion.** The data changes at once, and the motion shows it. The only exception is a screen that closes.
+
+<VideoShowcase client:visible src="/media/tween-motion/hud.mp4" poster="/media/tween-motion/hud.jpg" title="A HUD that only receives numbers" windowTitle="Examples · HUD" caption="The game says how much health there is and what happened. The motions do the rest." ambientLoop />
+
+## Which node for what
+
+| Your game has | Use | The motion has |
+|---|---|---|
+| Something that lasts: selected, ready, low health | `Set Tween Motion State Active` | A state with the trigger *Manual* |
+| Something that happens once: a hit, a wrong answer | `Play Tween Motion` | A clip |
+| A part of the screen that comes and goes: a hint, a panel | `Set Tween Motion Shown` | A state with the trigger *Before Open* |
+| A counter that grows: coins, points, kills | `Play Tween Motion On Increase` | A clip |
+| A number from 0 to 1: health, charge, time left | `Set Tween Motion Value` | Tracks that follow *A value of the game* |
+| A number to count to: a score, a price | `Count To Number` | Nothing |
+| A key that skips an entrance or a result | `Finish Tween Motion` | Nothing |
+
+The mouse, the keyboard, the gamepad and touch need none of them: *Automatic States* of the component does it. Turn it off when your own code says what is hovered, pressed or focused.
+
+## A state with a bool
+
+`Set Tween Motion State Active (Widget, State Name, Active)`. Call it each time that the bool changes. What is already on when the widget appears is shown at once, without an animation, and only the changes after that move. It can be called before the widget is on screen.
+
+## Something that comes and goes
+
+`Set Tween Motion Shown (Widget, Shown)`. It shows the widget with its opening, or closes it and collapses it at the end. What is there from the start does not move. The node writes the visibility of the widget, so do not bind *Visibility* too.
+
+## A counter
+
+`Play Tween Motion On Increase (Widget, Motion Name, Count)`. Call it each time that the number changes. It plays the clip when the number is bigger than the last one. The first number is only remembered, so nothing plays when the widget appears. *Decrease Motion Name*, in the advanced pins, is another clip for when it gets smaller.
+
+`Motion_Number_Pop` of the library has the clip *Pop* for this.
+
+## A bar
+
+1. In the window, a track that follows *A value of the game* has the name of the value, and how it looks at 0 and at 1.
+2. `Set Tween Motion Value (Widget, Value Name, Value)` with a number from 0 to 1, whenever it changes.
+
+The number is kept when it is given before the widget is on screen. *Waits after a loss* of a track makes it wait when the number gets smaller, for the part of a bar that shows what was just lost. `Motion_Bar_Health` of the library follows a value named *Health*.
+
+## A number that counts
+
+`Count To Number (Widget, Number, Curve)`. It counts from the number on screen to the new one, up or down. The number that the widget appears with is there at once. The number is the one inside the text of the widget. For a widget of your own with a number variable, write its name in *Parameter*, in the advanced pins.
+
+## Skip
+
+`Finish Tween Motion (Widget)` sends everything that moves in the widget, and in what is inside it, to where it would end. A loop without an end goes on. Your game does not need to know what was moving.
+
+## A player in a hurry
+
+Nothing to do: clicks that come fast, many times and in any order are the job of the plugin. A new state starts from the place and the speed that the widget has, so nothing jumps, and at the end everything is where the design puts it. A quick click is shown for at least 0.08 seconds (*Shortest Press* of the project settings), and the click itself never waits for it.
+
+When your own code says what is pressed, say it in *On Pressed* and *On Released* of the button. Asking in Tick is one frame late, and a click that starts and ends between two frames is never seen.
+
+## With view models (MVVM)
+
+A View Binding calls a function of the widget with one parameter, and the function calls one of the nodes above:
+
+```text no-numbers
+View model: Is Ready  ->  Show Ready (Is Ready)  ->  Set Tween Motion State Active (Self, "Ready", Is Ready)
+View model: Coins     ->  Show Coins (Coins)     ->  Play Tween Motion On Increase (Coins Text, "Pop", Coins)
+View model: Health    ->  Show Health (Health)   ->  Set Tween Motion Value (Health Bar, "Health", Health)
+View model: Score     ->  Show Score (Score)     ->  Count To Number (Score Text, Score)
+```
+
+Bindings run when the widget appears, before anybody saw it. That is why the first bool and the first number never play an animation. Use execution modes that wait for a change, never *Tick*.
+
+## Widgets without a player
+
+A component of a widget only starts after the widget is initialized, and the engine does that only for a widget with an owning player. A loading screen that is created before there is a player, or a widget of an editor tool, has none. Two ways out:
+
+- Turn on *Can Call Initialized Without Player Context* in the class settings of the Widget Blueprint. *On Initialized* of the widget is then called without a player too, so look at what it does.
+- Give the motion with `Attach Tween Motion` in *Construct*, or with `TweenMotion::Motion(this)` in C++. These need no player.
+
+On a dedicated server there is no UI, and every node does nothing.
+
+## What it costs
+
+- A widget that does not move costs almost nothing in a frame. Prefer states over motions that never stop.
+- *Move*, *Scale*, *Rotate*, *Opacity*, colors and material values are cheap. *Size* and *Padding* cost a layout pass in each frame that they move.
+- *Smooth Layout* only measures its own panel while nothing moves, and never the screen when its page is not shown. A mark that arrived with `Move To Widget` costs almost nothing too.

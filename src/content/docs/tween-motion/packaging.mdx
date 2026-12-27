@@ -1,0 +1,54 @@
+---
+title: 'Packaging'
+description: 'What goes in a packaged game, and what never does.'
+manual: tween-motion
+section: reference
+order: 5
+updatedAt: 2026-12-27
+---
+You have nothing to set up. The plugin tells the cooker by itself, in *Package Project*, in the Project Launcher and in a build machine.
+
+| Part of the plugin | In the packaged game |
+|---|---|
+| `TweenMotionCore`, `TweenMotionUI` | Always. They play the motions |
+| `Content/Motions`, the library | Each motion that something in your game uses. The others stay out |
+| The tokens asset of *Project Settings > Plugins > Tween Motion Settings* | Always, also when it is one of yours |
+| `Content/Examples`: maps, widgets and their motions | Never |
+| `TweenMotionExamples`, the code of the examples | Never |
+| `TweenMotionEditor`, `TweenMotionAgent` | Never |
+
+*Cook everything in the project content directory* changes one line only: with it, the whole library may go in. The examples still stay out.
+
+## How the examples stay out
+
+- **The code** is a module of the type *Uncooked Only*. The build tool never compiles it for a packaged game. It works in the editor, in Play and with `-game`.
+- **The assets** are given to the cooker as "never cook" when a cook starts, one by one, by `FTweenMotionCookRules` in the editor module. This wins over everything that asks for them: a reference, *Directories to Always Cook* or a map in the list.
+
+## When something of your game uses an example
+
+An example works in the editor and would be missing in the packaged game. So the cook ends with an error that says who uses what:
+
+```text no-numbers
+LogTweenMotion: Error: /Game/UI/WBP_Menu uses /TweenMotion/Examples/Cards/WBP_Example_Card, which belongs to the examples of Tween Motion and is never in a packaged game. Copy it to your project and use the copy.
+```
+
+- **A widget or a motion:** duplicate it in your own folder and use the copy. The motions of the library need no copy.
+- **A widget whose parent is a C++ class of the examples**, such as `UTweenMotionExampleButton`: copying the asset is not enough, because the copy still needs the class. Copy the class to a module of your game, or make the widget from a common one with a Tween Motion Component.
+
+The engine may add a line of its own, *Content is missing from cook*, about the same asset.
+
+## What is not covered
+
+- **Cook on the fly** and `-cooksinglepackage` are for testing. The engine does not ask any plugin what to leave out there.
+- A project that takes the module `TweenMotionEditor` out of the plugin also takes this out.
+
+## How to see it for yourself
+
+`UnrealPak` lists what is in a package. Give it full paths:
+
+```text no-numbers
+UnrealPak.exe -ListContainer="<package>/YourGame/Content/Paks/YourGame-Windows.utoc" -csv="<file>.csv"
+UnrealPak.exe "<package>/YourGame/Content/Paks/YourGame-Windows.pak" -List
+```
+
+Search for `TweenMotion/Content/Examples`: there has to be nothing.

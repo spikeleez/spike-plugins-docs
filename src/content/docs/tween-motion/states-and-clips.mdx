@@ -1,0 +1,75 @@
+---
+title: 'States and clips'
+description: 'What a motion is made of, what turns a state on, and what happens when two of them meet.'
+manual: tween-motion
+section: core
+order: 1
+updatedAt: 2026-12-27
+---
+import Callout from '@components/docs/Callout.astro';
+
+A **Tween Motion** asset has states and clips. Both are a list of tracks: one property of one part, the value it goes to, and how.
+
+- A **state** lasts. It is a pose that the widget keeps while the state is on.
+- A **clip** plays once, or in a loop, when you ask.
+
+The widget as you designed it is the rest pose. There is no state called *Normal*, and no track that goes back.
+
+## What turns a state on
+
+| Trigger | On when |
+|---|---|
+| **On Hover** | The mouse is over the widget. |
+| **On Press** | The widget is pressed. |
+| **On Hold** | It is pressed for some time. 0.35 seconds, when you don't say another. |
+| **On Focus** | The keyboard or the gamepad is on it. |
+| **On Select** | It is checked, open or selected. |
+| **On Disable** | It is disabled. |
+| **Before Open** | The pose it comes from when it opens, and goes to when it closes. |
+| **Manual** | Your game says so, with `Set Tween Motion State Active` or in C++. |
+| **Clip** | Your game plays it, on top of the states. |
+
+## Two states at the same time
+
+States of the same layer replace each other. States of different layers are active together: a button can be *Selected* and *Hovered*. When both move the same property, the *Blend* of the track says what happens. **Automatic** is right almost always: movement adds, scale multiplies, colors replace.
+
+## When a state is interrupted
+
+| Interrupt | What it does |
+|---|---|
+| **Blend** | Starts from the current value and speed. A fast mouse never makes the widget jump. The default. |
+| **Finish First** | The motion ends first, and the new state starts after it. |
+| **Cut** | Jumps to the end of this state, and starts the next one from there. |
+
+When a state turns off, the widget goes back with the **same curve**, with **another curve**, or **at once**.
+
+## Roles
+
+A track moves a role, not a widget with a certain name. *Root* is the widget that owns the motion. *Label*, *Icon*, *Surface* and *Items* are found by themselves in most widgets, and you can add names of your own. That is why one motion works in many widgets.
+
+When the search is not enough, choose the widget of each role in the window, or in *Role Widgets* of the component.
+
+## A track
+
+| Option | What it does |
+|---|---|
+| **Goes to** | The value in this state. |
+| **Starts from** | Another place to start from, instead of where the widget is. |
+| **Waits** | Seconds before it moves. |
+| **Keyframes** | Values on the way. The curve goes from the last one to the value of the track. |
+| **Follow** | *The mouse*, or *a value of the game* from 0 to 1, instead of time. |
+| **Apply To Children** | Moves the children of the role one after the other: forward, backward, from the center, from the edges, in a grid or at random. |
+| **In its own size** | A *Move* counted in sizes of the widget. 1 is its whole width or height. |
+| **Repeats every** | A value that goes on and on, for reels and belts. |
+| **Arc** | Bends the path of a movement. |
+| **Only with less motion** | Plays only for who asked for [less motion](/docs/tween-motion/less-motion). |
+
+<Callout variant="tip">
+
+A track that waits hidden during its delay needs *Starts from*. A keyframe at 0 only starts when the delay ends.
+
+</Callout>
+
+## Sounds, markers and other motions
+
+The timeline also has events. A **sound** plays at its time. A **marker** calls *On Tween Motion Marker*, and the node `Wait For Tween Motion Marker` waits for it. **Another motion** plays a clip or a state of another part of the widget, so a screen can conduct its buttons.

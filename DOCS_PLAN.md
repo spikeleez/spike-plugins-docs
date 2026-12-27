@@ -7,9 +7,9 @@ The brief and the state of this site. The steps are explained in `AGENTS.md`, se
 | Question | Answer |
 | --- | --- |
 | Site | Spike Plugins: one manual per plugin sold on Fab |
-| Plugin documented | Gameplay Common UI 3.0 |
+| Plugins documented | Gameplay Common UI 3.0, Tween Motion 1.0 |
 | Readers | UI designers and gameplay programmers, in Blueprint and C++ |
-| Engine versions and platforms | Unreal Engine 5.7, 5.8 and 5.9. Win64, Mac, Linux |
+| Engine versions and platforms | Unreal Engine 5.7, 5.8 and 5.9 (Tween Motion: 5.9). Win64, Mac, Linux |
 | Language | English |
 | Accent | `custom`: black and white, like the covers on Fab |
 
@@ -21,6 +21,7 @@ The brief and the state of this site. The steps are explained in `AGENTS.md`, se
 | List of settings | Generated from the definition of the example catalog, `DA_ExampleSettingCatalog` |
 | Guides | The previous manual, with every name checked against the source |
 | Captures and videos | The plugin's own examples, on a demo level |
+| Nodes and properties of Tween Motion | Read from the plugin's public headers and its property list |
 
 ## 3. Adding another plugin
 
@@ -82,3 +83,30 @@ The brief and the state of this site. The steps are explained in `AGENTS.md`, se
 | `debugging.mdx` | Debugging | help |
 | `troubleshooting.mdx` | Troubleshooting | help |
 | `upgrading.mdx` | Upgrading | help |
+
+## 5. Pages of Tween Motion
+
+| File in `src/content/docs/tween-motion/` | Title | Section |
+| --- | --- | --- |
+| `overview.mdx` | Tween Motion | getting-started |
+| `demo.mdx` | Try the demo | getting-started |
+| `installation.mdx` | Installation | getting-started |
+| `first-motion.mdx` | Your first motion | getting-started |
+| `examples.mdx` | Examples | getting-started |
+| `states-and-clips.mdx` | States and clips | core |
+| `curves-and-tokens.mdx` | Curves and tokens | core |
+| `motion-window.mdx` | The motion window | core |
+| `library.mdx` | The library | core |
+| `surface-and-text.mdx` | Surface and Text | core |
+| `in-your-game.mdx` | In a real game | systems |
+| `screens.mdx` | Screens | systems |
+| `lists-and-layout.mdx` | Lists and layout | systems |
+| `less-motion.mdx` | Less motion | systems |
+| `nodes.mdx` | Blueprint nodes | reference |
+| `properties.mdx` | Properties | reference |
+| `cpp.mdx` | C++ | reference |
+| `text-and-agents.mdx` | Text format and AI agents | reference |
+| `packaging.mdx` | Packaging | reference |
+| `debugger.mdx` | Debugger | reference |
+| `troubleshooting.mdx` | Troubleshooting | help |
+

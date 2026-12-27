@@ -1,0 +1,90 @@
+---
+title: 'Tween Motion'
+description: 'What the plugin does, how it thinks about motion and where to start.'
+manual: tween-motion
+section: getting-started
+order: 1
+updatedAt: 2026-12-27
+---
+import EngineCompat from '@components/docs/EngineCompat.astro';
+import FeatureCard from '@components/docs/FeatureCard.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+import VideoShowcase from '@components/media/VideoShowcase';
+
+**Tween Motion** gives motion to any UMG widget: buttons, cards, menus, texts, lists and whole screens. You say how a widget looks in each state. The plugin finds the way there, with springs that keep their speed when they are interrupted.
+
+<EngineCompat />
+
+<FeatureCard eyebrow="Free download" title="Try the demo" description="A packaged game with every page of examples. No Unreal Engine and no purchase needed." href="/docs/tween-motion/demo" />
+
+<VideoShowcase
+  client:load
+  src="/media/tween-motion/showcase.mp4"
+  poster="/media/tween-motion/showcase.jpg"
+  title="The examples of Tween Motion"
+  windowTitle="Play In Editor · Examples"
+  caption="Every page of the video comes with the plugin. Open it, take it apart and copy what you need."
+  ambientLoop
+/>
+
+## The idea in one minute
+
+1. **A state is a pose.** You say how the button looks when it is *Hovered*. You never animate the way back.
+2. **The way is computed.** From wherever the widget is, with the speed that it has. A mouse that goes in and out quickly never makes it jump.
+3. **Motions talk to roles, not to names.** A motion moves the *Label* and the *Icon*, so the same one works in every button of the project.
+4. **Layers add up.** The screen can come in while a button grows. Each one gives its part, and none erases the other.
+
+```text no-numbers
+Widget Blueprint
+└─ Tween Motion Component      on any widget
+   └─ Tween Motion (asset)     Motion_PlayButton
+      ├─ Hovered, Pressed...   states: a pose, and how to get there
+      ├─ Before Open           where a screen comes from, and goes to
+      └─ Shake, Pop...         clips: they play once, or in a loop
+```
+
+## One window for all of it
+
+<ScreenshotFrame client:visible src="/media/tween-motion/window.jpg" alt="The motion window with the states, the stage, the timeline and the inspector" windowTitle="Tween Motion" />
+
+States at the left, a live stage in the middle, the timeline below it and the curve at the right. **Try it** turns the stage into the real widget: hover it, press it, hold it. See [The motion window](/docs/tween-motion/motion-window).
+
+## Start here
+
+<div class="card-grid">
+  <FeatureCard eyebrow="2 minutes" title="Install the plugin" description="No project setting is needed." href="/docs/tween-motion/installation" />
+  <FeatureCard eyebrow="5 minutes" title="Your first motion" description="A button that answers to the mouse, without a node." href="/docs/tween-motion/first-motion" />
+  <FeatureCard eyebrow="Try it" title="Examples" description="Thirteen pages, from one button to a whole title screen." href="/docs/tween-motion/examples" />
+</div>
+
+## What is inside
+
+<div class="card-grid">
+  <FeatureCard eyebrow="Library" title="116 ready motions" description="Buttons, cards, lists, toasts, texts, screens and more. Link one, or copy it and change it." href="/docs/tween-motion/library" />
+  <FeatureCard eyebrow="Core" title="States and clips" description="Hover, press, hold, focus, selection and disabled come by themselves." href="/docs/tween-motion/states-and-clips" />
+  <FeatureCard eyebrow="Core" title="Curves and tokens" description="Springs with two sliders, easings and curves. Named once for the whole project." href="/docs/tween-motion/curves-and-tokens" />
+  <FeatureCard eyebrow="Widgets" title="Surface and Text" description="Shapes with border, gradient, glow, shine and ripple. Letters that move one by one. No textures." href="/docs/tween-motion/surface-and-text" />
+  <FeatureCard eyebrow="System" title="Lists and layout" description="Children that slide to their new place, entries that come in one by one, a mark that follows the tab." href="/docs/tween-motion/lists-and-layout" />
+  <FeatureCard eyebrow="System" title="Screens" description="Opening and closing on one clock, also with Common UI." href="/docs/tween-motion/screens" />
+  <FeatureCard eyebrow="Game" title="In a real game" description="Health bars, counters, view models and the option for less motion." href="/docs/tween-motion/in-your-game" />
+  <FeatureCard eyebrow="Tools" title="Debugger" description="What is moving, which states are on, and the last ten seconds of each widget." href="/docs/tween-motion/debugger" />
+  <FeatureCard eyebrow="Tools" title="Text and AI agents" description="Every motion can be written as JSON and read back. Agents use the same tools." href="/docs/tween-motion/text-and-agents" />
+</div>
+
+## The modules
+
+| Module | Type | What it holds |
+|---|---|---|
+| **TweenMotionCore** | Runtime | Values, curves, properties, assets and project settings. |
+| **TweenMotionUI** | Runtime | The component, the nodes, the C++ builder, smooth layout, Motion Surface and Motion Text. |
+| **TweenMotionEditor** | Editor | The motion window, the drawer of the widget editor, the debugger and the text format. |
+| **TweenMotionAgent** | Editor | The tools for AI agents. It does nothing when the tool registry of the engine is off. |
+| **TweenMotionExamples** | UncookedOnly | The C++ of the examples. It never reaches a packaged game. |
+
+## Requirements
+
+| | |
+|---|---|
+| **Engine** | Unreal Engine 5.9 |
+| **Platforms** | Win64, Mac, Linux (1.0.0 was tested on Windows) |
+| **Plugins** | None. It works in projects with or without Common UI |

@@ -1,0 +1,28 @@
+---
+title: 'Debugger'
+description: 'What is moving, which states are on, and the last ten seconds of each widget.'
+manual: tween-motion
+section: reference
+order: 6
+updatedAt: 2026-12-27
+---
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+*Tools → Tween Motion Debugger*. It works while you play.
+
+<ScreenshotFrame client:visible src="/media/tween-motion/debugger.jpg" alt="The debugger with the list of widgets and the states of one of them over time" windowTitle="Tween Motion Debugger" />
+
+- **Widgets with motion:** every widget that has one, its motion and the states that are on. *Moving now* leaves only those that moved in the last two seconds.
+- **States that are on**, and the last ten seconds of them on a timeline: when each one came, how long it moved, and what took its place.
+- **Values:** what is different from the design, the state that each value comes from, and if it has arrived.
+- **Warnings:** a motion that goes on while nobody sees the widget, one that makes the layout measure itself in every frame, and what the motion window would tell you.
+
+## Look at it slowly
+
+| Control | What it does |
+|---|---|
+| **Live / Paused** | *Paused* stops the recording and the game goes on. Click the timeline to look back; Left and Right go one frame. |
+| **Speed of the UI** | 1x, 1/2, 1/4 or 1/10. Only the motions are slower, not the game. |
+| **Motion Off** | Shows every pose at once. The game has to work like this too: it is what a player with less motion sees. |
+| **Show in the game** | Draws a frame around the widget, to know which one it is. |
+| **Open motion** | Opens the motion in its window. What you change there is in the game at once. |

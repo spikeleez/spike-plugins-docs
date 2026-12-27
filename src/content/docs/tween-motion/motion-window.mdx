@@ -1,0 +1,53 @@
+---
+title: 'The motion window'
+description: 'Where everything is: states, stage, timeline, inspector and library.'
+manual: tween-motion
+section: core
+order: 3
+updatedAt: 2026-12-27
+---
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+Double click a Tween Motion, or press **Edit motion** in the details of a Tween Motion Component. The drawer of the Widget Blueprint editor is the same thing, next to your widget.
+
+<ScreenshotFrame client:visible src="/media/tween-motion/window.jpg" alt="The motion window" windowTitle="Tween Motion" />
+
+Read it from left to right: **which state, which part, how it looks, when it happens, details.**
+
+| Part | What you do there |
+|---|---|
+| **States** | Choose the state you want to change. *+ State* adds one. |
+| **Stage** | See the widget. Move it, scale it and turn it with the mouse. |
+| **Timeline** | See what moves and when. Drag a bar to make it wait, or its end to make it longer. |
+| **Property, State, Motion** | The details of what is selected. |
+| **Layers** | The parts of the widget, and which role each one plays. |
+| **Library** | Every ready motion, with a live picture. |
+
+## Edit pose, Try it, Both
+
+- **Edit pose** changes how the widget looks in the chosen state.
+- **Try it** turns the stage into the real widget. Hover it, press it, hold it, and use the keyboard.
+- **Both** shows the two next to each other.
+
+*Onion skin* shows where the widget comes from while you change where it goes.
+
+## The timeline
+
+<ScreenshotFrame client:visible src="/media/tween-motion/timeline.jpg" alt="The timeline with bars, keyframes and a marker" windowTitle="Tween Motion · Timeline" />
+
+**Bars** shows when each property moves. **Curve** shows how. *Coming from* chooses the state that the motion starts from, because the way from *Pressed* to *Hovered* is not the one from *Normal*. *+ Event* adds a sound, a marker or another motion.
+
+| Key | Does |
+|---|---|
+| **Space** | Plays |
+| **T** | Try it |
+| **K** | Adds a keyframe at the white line |
+| **F** | Fits the widget in the stage |
+| **Q, W, E, R** | Select, move, rotate and scale in the stage |
+| **Up, Down** | The state above or below |
+| **Ctrl + C, Ctrl + V** | Copies properties to another state |
+| **Ctrl + D** | Makes another state with the same motion |
+
+## Undo
+
+Everything is undone in one step, also a whole drag.

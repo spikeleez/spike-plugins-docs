@@ -1,0 +1,43 @@
+---
+title: 'Surface and Text'
+description: 'Two widgets that draw shapes and letters, so what moves needs no texture.'
+manual: tween-motion
+section: core
+order: 5
+updatedAt: 2026-12-27
+---
+import VideoShowcase from '@components/media/VideoShowcase';
+
+Any widget can move. These two have more to move.
+
+## Motion Surface
+
+A rounded shape with one child. It draws everything a button or a card needs, and each part can be animated.
+
+| Part | Properties |
+|---|---|
+| **Shape** | Corner Radius, one for each corner if you want, and Size |
+| **Fill** | Color, Gradient and Gradient Angle |
+| **Line** | Outline Width, Outline Color and Outline Draw, which goes around the shape |
+| **Light** | Shadow, Glow, Glow Color and Shine, a band of light that crosses it |
+| **Touch** | Ripple, from the place that was pressed |
+| **Entrance** | Reveal and Motion Blur |
+
+<VideoShowcase client:visible src="/media/tween-motion/buttons.mp4" poster="/media/tween-motion/buttons.jpg" title="Buttons made of Motion Surfaces" windowTitle="Examples · Buttons" caption="Shine, outline, fill, ripple and glow, without a texture or a material." ambientLoop />
+
+A Motion Surface does not take the mouse by default. Make the backdrop of a modal *Visible*.
+
+## Motion Text
+
+A text whose letters and words move one by one. The size of the text never changes while its letters come in, so the layout around it stays still.
+
+| Property | What it does |
+|---|---|
+| **Text Reveal** | How much of the text is written, from 0 to 1. The letters rise, fall, swing, grow or fade in. |
+| **Text Scramble** | How many letters are still random. |
+| **Text Wave** | The letters go up and down, one after the other. |
+| **Letter Spacing** | The space between the letters. |
+
+<VideoShowcase client:visible src="/media/tween-motion/texts.mp4" poster="/media/tween-motion/texts.jpg" title="Texts that move by letters" windowTitle="Examples · Texts" caption="Each line is one text widget with a motion of the library." ambientLoop />
+
+The font and the size of the letters belong to the widget, not to the motion.

@@ -1,0 +1,17 @@
+---
+title: 'Less motion'
+description: 'The option for players who feel sick when the UI moves.'
+manual: tween-motion
+section: systems
+order: 4
+updatedAt: 2026-12-27
+---
+Some players feel sick when the UI moves. `Set Reduced Tween Motion` takes the movement away for all of them. Each motion says what stays, in *Reduced Tween Motion*: opacity and colors (the usual choice), nothing, or everything.
+
+**Your game saves the choice.** The plugin forgets it when the game closes:
+
+1. Put a bool in your settings or in your save game.
+2. Call `Set Reduced Tween Motion` with it when the game starts, such as in *Event Init* of the Game Instance.
+3. Call it again when the player changes the option. It also reaches what is moving at that moment.
+
+A motion that only moves shows nothing then. When it says something that the player has to know, such as "you cannot do that", add a track with *Only with less motion*: a color or a light that plays in the place of the movement, only for who asked for it.

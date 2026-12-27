@@ -1,0 +1,158 @@
+---
+title: 'Text format and AI agents'
+description: 'Write a motion as JSON, read it back, and let an agent do the same.'
+manual: tween-motion
+section: reference
+order: 4
+updatedAt: 2026-12-27
+---
+A motion can be written as JSON and read back without losing anything. Use it to share a motion, to keep it in version control, to compare two versions, or to ask an AI agent for one.
+
+- **Out:** right click one or more motions in the Content Browser: *Copy as text* or *Export to JSON...*
+- **In:** right click a motion: *Replace with copied text* or *Replace with JSON file...* (one undo brings the old one back). Right click a folder: *Tween Motion from copied text* or *from JSON...* for a new asset.
+- **From C++ in the editor:** `FTweenMotionTextFormat::Export` and `Import`.
+
+Everything is checked before anything changes. With one mistake nothing is imported, and every mistake is listed with its place:
+
+```text no-numbers
+states[1].tracks[0].property: 'Scael' does not exist. Did you mean Scale?
+states[1].tracks[2].delay: has to be 0 or more, and this is -1.0.
+```
+
+## Example
+
+```json title="Motion_PlayButton.json"
+{
+	"format": "TweenMotion",
+	"version": 1,
+	"name": "Motion_PlayButton",
+	"previewClass": "/Game/UI/WBP_PlayButton.WBP_PlayButton_C",
+	"roles": [
+		{ "name": "Label", "widgetNames": ["ButtonText", "Title"] }
+	],
+	"states": [
+		{
+			"name": "Hovered",
+			"trigger": "Hover",
+			"tracks": [
+				{ "role": "Root", "property": "Scale", "value": [1.04, 1.04] },
+				{ "role": "Surface", "property": "Tint", "value": "#FFDCA0", "curve": { "mode": "Ease", "ease": "OutCubic", "duration": 0.16 } },
+				{ "role": "Icon", "property": "Translate", "value": [6, 0], "delay": 0.04 }
+			]
+		},
+		{
+			"name": "Hidden",
+			"trigger": "Hidden",
+			"tracks": [
+				{ "role": "Root", "property": "Opacity", "value": 0, "curve": "Calm" },
+				{ "role": "Items", "property": "Translate", "value": [0, 24], "applyToChildren": true, "stagger": 0.05 }
+			]
+		},
+		{
+			"name": "Shake",
+			"trigger": "Clip",
+			"tracks": [
+				{
+					"role": "Root",
+					"property": "Rotate",
+					"value": 0,
+					"curve": "Fast",
+					"keyframes": [
+						{ "time": 0.06, "value": 4 },
+						{ "time": 0.14, "value": -3 },
+						{ "time": 0.22, "value": 2 }
+					]
+				}
+			],
+			"events": [
+				{ "type": "Sound", "time": 0, "sound": "/Game/Audio/S_Wrong.S_Wrong" },
+				{ "type": "Marker", "time": 0.3, "name": "ShakeEnded" }
+			]
+		}
+	]
+}
+```
+
+## Rules
+
+1. **Only what is different is written.** A field that is not there has its default value. The defaults are the ones of a new state or track in the window.
+2. **A state only says what changes.** The widget as it was designed is the rest pose, so there is no state called Normal, and no track that goes back.
+3. **Times are seconds.** `0.2`, not `200`.
+4. **Names of options are text**, as in C++: `"OutCubic"`, `"PingPong"`. The names of the window work too when reading: `"On Hover"` is `Hover`, and `"Move"` is `Translate`.
+5. **Comments:** a field called `comment`, or one that starts with `//` or `$`, is ignored.
+6. **References are paths:** `/Game/Audio/S_Click.S_Click`. A sound that does not exist is a mistake. A class that does not exist (`previewClass`, `widgetClass`) is only a warning.
+
+## Values
+
+The property says how its values are written, in `value`, in `from` and in the keyframes.
+
+| Kind | Written as | Properties |
+|---|---|---|
+| Number | `0.5` | Rotate, Opacity, Shadow, Glow, Percent, Number, Text Reveal... |
+| Two numbers | `[1.04, 1.04]`, or `1.04` for both | Translate, Scale, Shear, Pivot, Size, Slot Position, Custom Vector |
+| Color | `"#FFDCA0"`, or `"#FFDCA080"` with its opacity | Tint, Gradient, Outline Color, Glow Color, Material Color, Custom Color |
+| Four sides | `[left, top, right, bottom]`, or one number for all | Padding |
+
+The hex is the one of any design tool (sRGB). A color brighter than white, that a hex cannot say, is `[r, g, b, a]` in linear numbers.
+
+`from` is optional. When it is there, the track starts from it and not from where the widget is.
+
+`MaterialScalar`, `MaterialColor`, `CustomFloat`, `CustomVector` and `CustomColor` need `"parameter"`, the name of the material parameter or of the variable.
+
+## Curves
+
+A curve is the name of a token, `"Snappy"`, or an object:
+
+```json
+{ "mode": "Spring", "stiffness": 420, "damping": 26, "mass": 1 }
+{ "mode": "Spring", "duration": 0.35, "bounce": 0.25 }
+{ "mode": "Ease", "ease": "OutCubic", "duration": 0.2 }
+{ "mode": "Ease", "ease": "Bezier", "bezierStart": [0.34, 1.56], "bezierEnd": [0.64, 1], "duration": 0.3 }
+{ "mode": "Keys", "duration": 0.5, "keys": [[0, 0], [0.6, 1.15], [1, 1]] }
+```
+
+- A spring takes `stiffness`, `damping` and `mass`, or the two friendly numbers of the window, `duration` and `bounce`. Not both. The export always writes the first three, because they are exact.
+- The points of `keys` are a time and a progress, both from 0 to 1. A point with a soft tangent is an object: `{ "time": 0.4, "value": 1.3, "interpMode": "Cubic", "arriveTangent": 0.5, "leaveTangent": 0.5 }`.
+
+When a motion uses a token that only this project has, or one that this project changed, its numbers go in `"tokens"`. Where the text is read, the token of that project is used when it exists. When it does not, the numbers are copied into the track, so the motion looks the same.
+
+```json
+"tokens": { "HouseSpring": { "mode": "Spring", "stiffness": 222, "damping": 11 } }
+```
+
+## The library
+
+`"showInLibrary": true` shows a new motion in the library, with `"category"` and `"description"`. The text of a motion of the library can also replace the motion of a widget. These three are left out then, so the widget keeps its motion to itself.
+
+## Every field
+
+`FTweenMotionTextFormat::DescribeFields()` lists every field with its type, its default and its help. It reads the C++ structs, so it is always up to date, and an option added to a state or to a track is in the format by itself. AI agents receive the same list from the tool `GetMotionGuide`.
+
+The name of a field is the one of the C++ property, without the `b` of the booleans, without the word TweenMotion, and with a small first letter: `bHoldAtEnd` is `holdAtEnd`, and `TweenMotionStates` is `states`.
+
+## Versions
+
+`"version"` only grows when an old text would be read in another way. A text of a newer version is refused, and a text without a version is read as the current one.
+
+## Asking an AI agent for a motion
+
+TweenMotion offers its tools through the tool registry of Unreal 5.9, so any agent that speaks MCP can use them: Claude Code, Codex, Antigravity and others.
+
+1. In *Edit > Plugins*, see that **Unreal MCP** and **Toolset Registry** are on. In 5.9 they are on by default. When they are off, the plugin works the same, only without the tools.
+2. In *Edit > Editor Preferences*, search for **Model Context Protocol** and click **Start Server**. *Auto Start Server* does it every time the editor opens.
+3. In the same place, choose your agent under **MCP Client** and generate its configuration. By hand, the address is `http://127.0.0.1:8000/mcp`, and for Claude Code: `claude mcp add --transport http unreal http://127.0.0.1:8000/mcp`.
+4. Ask in your own words: *"Make a hover motion for WBP_PlayButton: it grows a little, the arrow moves to the right and the shadow gets bigger. Show me pictures before linking it."*
+
+| Tool | Does |
+|---|---|
+| `GetMotionGuide` | Explains the format, the properties and the good values to the agent |
+| `ListMotions` | Finds the motions of the project and of the plugin. `bOnlyLibrary` leaves out the ones that belong to a widget |
+| `ReadMotion` | Reads one as JSON |
+| `DescribeWidget` | Lists the widgets of a Widget Blueprint and what each one can animate |
+| `CheckMotion` | Says what is wrong with a JSON, also for one widget |
+| `CreateMotion` | Makes a new asset. Never writes over another one |
+| `ChangeMotion` | Makes a draft next to the original. Changes the original only when asked with a flag, in one undo step |
+| `LinkMotion` | Gives a motion to a widget. Takes the place of another one only when asked with a flag |
+| `TakePictures` | Draws a state at some moments in one image |
+
+What an agent makes is a normal motion: open it in the window and change anything. It is not saved until you save it.

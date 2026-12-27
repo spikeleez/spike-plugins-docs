@@ -1,0 +1,75 @@
+---
+title: 'Your first motion'
+description: 'A button that answers to the mouse, the keyboard and the gamepad, without a node.'
+manual: tween-motion
+section: getting-started
+order: 4
+updatedAt: 2026-12-27
+---
+import Callout from '@components/docs/Callout.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+import Steps from '@components/docs/Steps.astro';
+import StepItem from '@components/docs/StepItem.astro';
+
+<Steps>
+  <StepItem title="Select a widget">
+
+Open a Widget Blueprint and select a widget, such as a button.
+
+  </StepItem>
+  <StepItem title="Open the drawer">
+
+Press **Tween Motion** in the bar at the bottom of the editor. Its tab does the same and stays open.
+
+  </StepItem>
+  <StepItem title="Choose a motion of the library">
+
+A click makes your own copy, with everything free to change. **Link** follows the one of the library instead.
+
+  </StepItem>
+  <StepItem title="Change a state">
+
+Choose a state in the list, such as *Hovered*, and change how the widget looks in the stage. **Edit pose** is for changing. **Try it** is for using the widget as in the game.
+
+  </StepItem>
+  <StepItem title="Play">
+
+Compile, save and press Play.
+
+  </StepItem>
+</Steps>
+
+<ScreenshotFrame client:visible src="/media/tween-motion/drawer.jpg" alt="The drawer of Tween Motion open in the Widget Blueprint editor" windowTitle="Widget Blueprint editor" />
+
+The mouse, the keyboard, the gamepad and touch need no node: *Automatic States* of the component does it.
+
+## Move something else
+
+Press **+ Property** in the timeline, choose what moves, and pick how it moves by the drawing of its curve. The property starts when the state starts. Drag its bar to make it wait.
+
+<Callout variant="tip" title="Nothing moves?">
+
+A motion looks for its parts by role: *Label*, *Icon*, *Surface*. Choose the widget of each role in the window. The description of a motion says when it needs a part with a name of its own.
+
+</Callout>
+
+## The same in C++
+
+```cpp title="MyButton.cpp"
+#include "TweenMotion.h"
+
+void UMyButton::NativeConstruct()
+{
+	Super::NativeConstruct();
+	TweenMotion::Motion(this)
+		.Default(TweenMotion::Token(TEXT("Snappy")))
+		.State(TweenMotionStates::Hovered).Pose(TweenMotionRoles::Root).Scale(1.04f)
+		.State(TweenMotionStates::Pressed).Pose(TweenMotionRoles::Root).Scale(0.97f)
+		.Attach();
+}
+```
+
+## Next
+
+- [States and clips](/docs/tween-motion/states-and-clips): what turns on when.
+- [In a real game](/docs/tween-motion/in-your-game): health bars, counters and view models.

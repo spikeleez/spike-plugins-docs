@@ -7,6 +7,7 @@ Documentation of the Unreal Engine plugins published on Fab by Spike Plugins.
 | Plugin | Manual | Version | Engines |
 | --- | --- | --- | --- |
 | Gameplay Common UI | [Open](https://spikeleez.github.io/spike-plugins-docs/docs/gameplay-common-ui/overview) | 3.0 | 5.7, 5.8, 5.9 |
+| Tween Motion | [Open](https://spikeleez.github.io/spike-plugins-docs/docs/tween-motion/overview) | 1.0 | 5.9 |
 
 Questions and bug reports: [Discord](https://discord.gg/uwDHqK89ew) or the issues of this repository.
 

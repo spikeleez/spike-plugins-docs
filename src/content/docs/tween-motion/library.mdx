@@ -1,0 +1,237 @@
+---
+title: 'The library'
+description: '116 ready motions by kind, to link, to copy or to add yours.'
+manual: tween-motion
+section: core
+order: 4
+updatedAt: 2026-12-27
+---
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+The library has 116 motions of 20 kinds: `Button`, `Card`, `List`, `Modal`, `Number`, `Screen`, `Toast` and more. In the window and in the drawer they are in **Library**, each one with a live picture of what it does on *your* widget.
+
+<ScreenshotFrame client:visible src="/media/tween-motion/library.jpg" alt="The library, with a live picture of each motion" windowTitle="Tween Motion · Library" />
+
+- **Copy** it, with a click, when you want to change something. The copy is yours.
+- **Link** it to use it as it is, or choose it as the *Motion Asset* of a Tween Motion Component. Do not change the one of the plugin: an update would bring the old one back.
+- **Add your own.** Turn on *Show in library* in the details of a motion of your project, with a kind and one line that says what it does. Every widget of the project can use it.
+
+## What there is
+
+The name of each one is `Motion_<Folder>_<Name>`. A description that says *Clip* or *State* gives the name to use in the nodes.
+
+### Attention
+
+| Motion | What it does |
+|---|---|
+| **Pulse** | Clip Pulse: breathes until it is stopped. |
+| **Shake** | Clip Shake: says no. |
+| **Side To Side** | Clip Swing: goes from side to side until it is stopped. |
+
+### Bar
+
+| Motion | What it does |
+|---|---|
+| **Charge** | State Follow keeps the bar on the value Charge and warms its color on the way. Clip Full: pops when the charge is complete. |
+| **Fill Up** | The bar grows from its left end and then fills up to its value when it appears. |
+| **Health** | State Follow keeps the bar on the value Health, and a second bar comes later. Name the two bars Fill and Trail. State Low pulses. Clips Hit and Heal answer to each change. |
+| **Time Left** | Clip Drain: the bar empties in seven seconds, such as the time that a message has left. |
+
+### Button
+
+| Motion | What it does |
+|---|---|
+| **All States** | A complete button: it answers to the mouse, the press, the hold, the focus, the selection and to being disabled. |
+| **Arrow Nudge** | The icon goes ahead and the text gives it room. |
+| **Bouncy** | Playful: grows with a bounce and squeezes when pressed. |
+| **Danger** | Trembles before something that cannot be undone, and more while it is pressed. |
+| **Disabled Fade** | Leaves slowly when it is disabled: it goes down, loses its shadow and fades, and comes back the same way. |
+| **Fill From Side** | A second color enters from the side and the text changes with it. The fill is a Motion Surface named Fill, behind the text, with Reveal at 0. |
+| **Focus Glow** | Soft light around the button, much stronger with the keyboard or the gamepad, so the focus is found at once. |
+| **Gradient From Below** | A second color comes in from below. |
+| **Gradient Turn** | The light of the button turns to the other side. |
+| **Hold To Darken** | Darkens while it is held and pops when the time is complete. |
+| **Hold To Fill** | Hold to confirm: the edge closes over the button and pops when the time is complete. |
+| **Icon Swap** | The icon and the text change places. The two distances are for a text of 110 pixels with 84 of space: write yours. |
+| **Key Cap** | A key of a keyboard: the face rises with the mouse and sinks into its lip when it is pressed. Play Denied to shake it. |
+| **Lift** | Rises with a soft shadow and sinks when pressed. |
+| **Loading** | State Loading: a line goes around the button until the state is turned off. |
+| **Loading And Success** | States Loading and Success: a line runs around the button while it waits, and then the part Done takes the place of the text. |
+| **Magnetic** | The button goes after the mouse and the text goes a little further. With a gamepad it only grows. |
+| **Outline Draw** | The outline draws itself around the button. With Outline Draw at 0 in the surface, it also goes back the same way. |
+| **Ripple** | A wave starts where the button is pressed. With a gamepad it starts at the center. |
+| **Shine** | A band of light crosses the button once. |
+| **Soft Press** | Made for touch: nothing depends on the mouse, the press is deep and it comes back like a cushion. |
+| **Squash And Stretch** | Squashes, stretches and lands, as if it was made of rubber. |
+| **Success** | Clip Success: a green light and a small jump say that it worked. |
+| **Underline** | For links: the line enters from the left and leaves to the right. It is a thin Motion Surface named Line, with a horizontal scale of 0 and its pivot at the right. |
+
+### Card
+
+| Motion | What it does |
+|---|---|
+| **Choose** | For cards that can be chosen: Selected draws the outline and puts the mark in its place. The mark is a widget named Mark, with a scale of 0. |
+| **Impact** | Clip Land: shakes, gives in and shines, as something heavy that lands. |
+| **Lean To Mouse** | The card leans to the mouse, its layers move apart and a reflection goes across. The part that moves the most is a widget named Picture. |
+| **Lift** | The card rises from the table and lands when it is pressed. |
+| **Locked** | Says no: the lock swings, the reason appears and a press shakes the card. The reason is a text named Reason, with an opacity of 0. |
+| **Picture And Note** | A card that rises under the mouse: the light of the part Picture changes, and the part CardNote comes up. |
+| **Show Details** | The title rises and the details come in under it, line by line. The lines are in a box named Details and a dark surface is named Shade, all with an opacity of 0. |
+
+### Dropdown
+
+| Motion | What it does |
+|---|---|
+| **Grow While Open** | Answers to the mouse and stays larger while the list is open. |
+| **List Open** | The list of a dropdown comes out of its button, in one piece and at once, however long it is. Give the list a pivot of 0.5, 0 in the design, so it grows from its top. A list in a Menu Anchor closes without motion. |
+| **Rise While Open** | Grows under the mouse, and rises while its list is open. |
+
+### HUD
+
+| Motion | What it does |
+|---|---|
+| **From Above** | A piece of the HUD comes down from above, for the top of the screen. It can be read almost at once, and it leaves the same way. |
+| **From Below** | A piece of the HUD comes up from below, for the bottom of the screen. It can be read almost at once, and it leaves the same way. |
+| **From Left** | A piece of the HUD comes in from the left. It can be read almost at once, and it leaves the same way. |
+| **From Right** | A piece of the HUD comes in from the right, also for the lines of a feed. It can be read almost at once, and it leaves the same way. |
+
+### Icon
+
+| Motion | What it does |
+|---|---|
+| **Badge** | For the little number of an icon: it pops when it appears, and the clip Pop calls the eye again. |
+| **Gain And Lose** | One icon of a row of lives, points or bullets. Clip Gain: it jumps when it is won. Clip Lose: it is hit and shrinks for a moment when it is lost. Change its color or picture first, then play the clip. |
+| **Pop** | The icon jumps forward and the button stays where it is. |
+| **Swing** | Swings like a bell under the mouse, or when the clip Swing is played. Put the pivot of the icon at the top. |
+| **Turn** | A quarter of a turn, for a gear or a plus. Selected turns it a little more, so a plus becomes a close button. |
+
+### Image
+
+| Motion | What it does |
+|---|---|
+| **Zoom** | Slow zoom under the mouse. |
+
+### List
+
+| Motion | What it does |
+|---|---|
+| **Domino** | Each item swings into its place like a piece of domino. |
+| **From Edges** | The first and the last item start together and meet in the center. |
+| **Grid From Corner** | A grid that fills from the first corner to the opposite one. Set the columns of the stagger to the ones of your grid. |
+| **Grid Tile** | A tile of a grid rises under the mouse, with a lighter surface and a soft shadow. |
+| **Item Pop** | One item that grows a little while it appears. Use it as the Item Motion of a smooth layout, for the items that come back to a grid. |
+| **Item Rise** | One item that rises a little while it appears. Use it as the Item Motion of a Smooth Layout, for lists that change often. |
+| **Reel** | A strip of tiles spins like a slot machine and stops with a small bounce. Put Repeat Every at the height of one tile, and the result in the middle tile before you play Spin. |
+| **Rise One By One** | The items come up one after the other. |
+| **Slide From Left** | The items slide in from the left. |
+
+### Loading
+
+| Motion | What it does |
+|---|---|
+| **Dots** | Clip Wait: the children jump one after the other without an end, such as three dots while something loads. |
+| **Ring** | Clip Wait: turns without an end, for a ring that says that something is loading. |
+
+### Menu
+
+| Motion | What it does |
+|---|---|
+| **Drawer From Left** | A drawer at the left side. It slides in and its items follow it. Name the list Items. |
+| **From Behind** | A second panel that comes out from behind a menu at its left, and goes back there. |
+| **From Left** | A menu at the left side: it comes in with a small push, its Items follow one by one and the Backdrop fades. State Leaving: back to the left, to close. |
+| **Item With Mark** | An item of a menu: the text steps ahead and a mark lights up at its side. Name the mark Mark and give it an opacity of 0 in the design. |
+| **Large Item** | The same step to the right as the small item, longer, for the large texts of a title screen. |
+| **Open From Corner** | A context menu that opens from its top left corner, where the mouse is. |
+| **Small Item** | The text of a menu item steps to the right under the mouse and with the focus. |
+| **Tooltip** | Waits a moment, so it does not appear when the mouse only passes by, and leaves at once. |
+
+### Modal
+
+| Motion | What it does |
+|---|---|
+| **Lift With Shadow** | The panel rises from the page and its shadow grows with it. Name the parts Panel, a Motion Surface, and Dim. |
+| **Pop** | Grows a little while it appears. |
+| **Pop Over Blur** | A window over a soft screen: the Blur and the Dim come in, the Panel pops and its items follow. |
+| **Rise** | A dialog that rises and settles: the Backdrop fades, the window comes from a little below, and then its Mark pops, or the Warning of a dangerous one. State Leaving: a short way down, to close. |
+| **Sheet From Bottom** | A sheet that comes from the bottom of the screen, without a bounce. Name the parts Panel and Dim. |
+
+### Number
+
+| Motion | What it does |
+|---|---|
+| **Countdown** | Clip Count: goes from 10 to 0, and beats in the last five seconds. |
+| **Count Up** | Rolls from zero to the number that is written when it appears. Clip Gain: grows for a moment when points are won. |
+| **Damage** | Clip Hit: jumps out, falls and is gone. The number has an opacity of 0 while it waits. |
+| **Pop** | Clip Pop: a number that just changed calls the eye. |
+
+### Screen
+
+| Motion | What it does |
+|---|---|
+| **Blocks** | The content of a page: the children of Blocks rise one after the other, then the Bar under them, and the Items of the first list follow quickly. Give the three parts in the component. |
+| **Fade** | Only a fade, in and out. For what is under a menu, for a small notice in a corner, and for a screen whose parts have their own motion. |
+| **From Behind** | The screen comes from behind, and goes back there when it closes. |
+| **Header And Body** | The header falls from the top and the body comes from the side. Name the two parts Header and Body. |
+| **Layers** | A screen that opens in layers: the Backdrop fades, the screen rises, the Header and the Tabs come from above and the Body follows. Any of them may be missing. State Leaving: a short way down, to close. |
+| **Loading** | Clip Wait: the items breathe one after the other until it is stopped. It also fades in and out. |
+| **Page Change** | For two pages that change places. A new page comes from the right, and the one that has the state Behind steps back to the left. |
+| **Title And Grid** | A page that opens: the Title and the Subtitle come up, and the tiles of the Grid follow one by one. |
+| **Title And Items** | A menu that opens: the Backdrop fades in, the Side is drawn, and then come the Title, the Subtitle and the items one by one. |
+
+### Slider
+
+| Motion | What it does |
+|---|---|
+| **Grow** | The slider grows under the mouse and lights up while it is dragged. |
+| **Grow And Light** | The bar grows and gets lighter under the mouse, and a little more while it is dragged. |
+
+### Surface
+
+| Motion | What it does |
+|---|---|
+| **Wipe** | A Motion Surface is uncovered from one side. |
+
+### Tab
+
+| Motion | What it does |
+|---|---|
+| **Content Change** | For something that stays in its place and shows something else: the page of a tab, the text of an option, a details panel. Change it first, then play the clip Next, Previous or Refresh. |
+| **Grow** | The selected tab takes more room and pushes the others. It changes the padding of its slot, so the whole row answers. |
+| **Label Rise** | The text of a tab rises a little and gets lighter under the mouse. |
+| **Raise** | The selected tab rises and is lit, as the front one of a pile of cards. |
+
+### Text
+
+| Motion | What it does |
+|---|---|
+| **Breathe** | Clip Breathe: fades out and in without end, for a hint such as Continue. |
+| **Dialogue** | Clip Write: a dialogue is written at a steady pace, 1.6 seconds for about 72 letters. Change the speed for other lengths. |
+| **Hide On Press** | Hides its letters while it is pressed, and steps aside with another color under the mouse. |
+| **Highlight On Hover** | Steps to the right and gets lighter under the mouse. |
+| **Letters Fall** | Letters fall and the whole line lands with them. For a Motion Text with the letter style Drop. |
+| **Letters Rise** | Letters come up in one soft run. For a Motion Text with the letter style Rise. |
+| **Letters Spread** | A title that opens its letter spacing while it appears. It ends with the spacing of the text. |
+| **Letters Swing** | Letters turn into their place while the line straightens. For a Motion Text with the letter style Swing. |
+| **Rise** | Comes up while it appears. |
+| **Rise With Delay** | Comes up after a short wait, so it follows what came before it. |
+| **Scramble In** | Random letters settle one by one until the text can be read. For a Motion Text. |
+| **Typewriter** | Written letter by letter. |
+| **Typewriter On Click** | Writes itself again, letter by letter, while it is pressed. |
+| **Typewriter With Delay** | Written letter by letter, after a short wait. |
+| **Wave** | A wave goes through the letters under the mouse. Clip Wave does it once, to call the eye. For a Motion Text. |
+| **Word By Word** | Words come in at the pace of somebody who speaks. For a Motion Text that is revealed by words. |
+
+### Toast
+
+| Motion | What it does |
+|---|---|
+| **Banner** | A strip that is uncovered from one side, and then its text. Name the strip Surface, a Motion Surface. |
+| **Drop From Top** | Falls from the top with a small bounce. |
+| **From Right** | A message that enters from the right with a small push, and then its Picture pops. State Leaving: back to the right, to close. The others make room with a Smooth Layout. |
+| **Stack** | A message that enters from the right. Use it as the Item Motion of a smooth layout, and the new ones push the others. |
+
+### Toggle
+
+| Motion | What it does |
+|---|---|
+| **Knob Slide** | A switch: the part Knob slides to the other side, and the part Track takes its color. |

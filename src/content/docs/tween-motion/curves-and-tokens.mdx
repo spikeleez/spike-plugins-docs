@@ -1,0 +1,40 @@
+---
+title: 'Curves and tokens'
+description: 'Springs, easings and curves, and how to name them once for the whole project.'
+manual: tween-motion
+section: core
+order: 2
+updatedAt: 2026-12-27
+---
+import Callout from '@components/docs/Callout.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+A curve says how a property gets to its value. You choose it by its drawing.
+
+<ScreenshotFrame client:visible src="/media/tween-motion/curves.jpg" alt="The inspector with the picker of curves" windowTitle="Tween Motion · How it moves" />
+
+| Kind | Use it for | You set |
+|---|---|---|
+| **Spring** | What answers to the player | *Duration* and *Bounce*, or stiffness, damping and mass |
+| **Ease** | Fades, colors, what has a fixed length | One of the known easings, or your own bezier, and the seconds |
+| **Keys** | A shape that no other curve has | The points of the curve |
+
+**Why springs.** An easing knows where it starts and where it ends. When something interrupts it, it has to start again, and the widget stops for a moment. A spring goes on from the speed that it has.
+
+## Tokens
+
+A curve can be a **name** instead of numbers. Change the name in one place, and the whole UI changes with it, the library too.
+
+The plugin has five: *Snappy*, *Soft*, *Bouncy*, *Fast* and *Calm*. To make them yours:
+
+1. Duplicate `Content/Tokens/MotionTokens_Default` into your project, such as `MotionTokens_MyGame`.
+2. Choose it in *Project Settings → Plugins → Tween Motion Settings → Tokens*. Only the asset that is chosen there counts.
+3. Change the five, and add names of your own, such as *Hover* or *Screen*.
+
+In C++ a token is `TweenMotion::Token(TEXT("Snappy"))`, and in Blueprint it is `Make Tween Motion Token`.
+
+<Callout variant="note" title="In a packaged game">
+
+The asset of the project settings is always packaged. You don't have to add it anywhere.
+
+</Callout>

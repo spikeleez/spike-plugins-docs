@@ -1,0 +1,54 @@
+---
+title: 'Properties'
+description: 'Everything that a track can move.'
+manual: tween-motion
+section: reference
+order: 2
+updatedAt: 2026-12-27
+---
+
+These are the names in *+ Property* of the timeline. The name in C++ and in the [text format](/docs/tween-motion/text-and-agents) is next to it.
+
+| Property | Name in C++ | What it moves |
+|---|---|---|
+| **Move** | `Translate` | Moves the widget, in pixels. The widgets around it stay in their place. |
+| **Scale** | `Scale` | Scales the widget around its pivot. The widgets around it stay in their place. |
+| **Rotate** | `Rotate` | Rotates the widget, in degrees. The widgets around it stay in their place. |
+| **Slant** | `Shear` | Slants the widget, in degrees. The widgets around it stay in their place. |
+| **Pivot** | `Pivot` | Point the widget scales and rotates around. 0.5, 0.5 is the center. |
+| **Opacity** | `Opacity` | Fades the widget and what is inside. |
+| **Color** | `Tint` | Main color of the widget. An image, a text, a border, a button, a bar or a surface. |
+| **Gradient** | `Gradient` | Second color of a Motion Surface. A transparent color means no gradient. |
+| **Material Scalar** | `MaterialScalar` | Scalar parameter of the material on the widget. |
+| **Material Color** | `MaterialColor` | Vector parameter of the material on the widget. |
+| **Flipbook** | `Flipbook` | Frame of a sprite sheet on an image. |
+| **Background Blur** | `BackgroundBlur` | Strength of a Background Blur widget. |
+| **Motion Blur** | `MotionBlur` | Trail that a Motion Surface leaves while it moves. |
+| **Shadow** | `Shadow` | Size of the shadow of a Motion Surface or of a text. |
+| **Reveal** | `ClipReveal` | How much of a Motion Surface is visible, from 0 to 1. |
+| **Shake** | `Shake` | Strength of a shake, in pixels. |
+| **Size** | `Size` | Size of a Size Box, of an image or of a widget in a canvas. Costs a layout pass. |
+| **Padding** | `Padding` | Padding of the slot of the widget. Costs a layout pass. |
+| **Slot Position** | `SlotPosition` | Position of the widget in a canvas. Costs a layout pass. |
+| **Percent** | `Percent` | Value of a progress bar or slider, from 0 to 1. |
+| **Number** | `Number` | Number written on a text, for counters. Exact up to 16 million. |
+| **Text Reveal** | `TextReveal` | How much of the text is written, from 0 to 1. |
+| **Custom Float** | `CustomFloat` | Any float variable of the widget, by name. |
+| **Custom Vector 2D** | `CustomVector` | Any Vector 2D variable of the widget, by name. |
+| **Custom Color** | `CustomColor` | Any color variable of the widget, by name. |
+| **Corner Radius** | `CornerRadius` | Roundness of the corners of a Motion Surface, in pixels. |
+| **Outline Width** | `OutlineWidth` | Width of the line around a Motion Surface, in pixels. |
+| **Outline Color** | `OutlineColor` | Color of the line around a Motion Surface. |
+| **Outline Draw** | `OutlineReveal` | How much of the line around a Motion Surface is drawn, from 0 to 1. It goes around the shape. |
+| **Glow** | `Glow` | Size of the light around a Motion Surface, in pixels. |
+| **Glow Color** | `GlowColor` | Color of the light around a Motion Surface. |
+| **Shine** | `Shine` | Place of a band of light that crosses a Motion Surface, from 0 to 1. It is outside at both ends. |
+| **Ripple** | `Ripple` | Wave that grows from the place that was pressed on a Motion Surface, from 0 to 1. |
+| **Gradient Angle** | `GradientAngle` | Direction of the gradient of a Motion Surface, in degrees. |
+| **Letter Spacing** | `LetterSpacing` | Space between the letters of a text. Costs a layout pass. |
+| **Text Scramble** | `TextScramble` | How many letters of a Motion Text are still random, from 1 to 0. |
+| **Text Wave** | `TextWave` | Height of a wave that goes through the letters of a Motion Text, in pixels. |
+
+## What it costs
+
+*Move*, *Scale*, *Rotate*, *Opacity*, colors and material values only change the drawing. *Size*, *Padding*, *Slot Position* and *Letter Spacing* cost a layout pass in each frame that they move. For what moves all the time, prefer *Scale*.
