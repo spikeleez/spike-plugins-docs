@@ -1,5 +1,6 @@
 ---
 import { siteConfig } from '@config/site';
+import { stripBase } from '@utils/url';
 
 interface Props {
   engine?: string;
@@ -8,9 +9,13 @@ interface Props {
   extras?: string[];
 }
 
+// Without versions of its own, a page shows the ones of the plugin it belongs to.
+const path = stripBase(Astro.url.pathname);
+const manual = siteConfig.manuals.find((item) => path.startsWith(`/docs/${item.id}/`));
+
 const {
   engine = siteConfig.engine.name,
-  versions = siteConfig.engine.versions,
+  versions = manual?.engineVersions ?? siteConfig.engine.versions,
   platforms = siteConfig.engine.platforms,
   extras = [],
 } = Astro.props;
