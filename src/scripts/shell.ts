@@ -1,5 +1,5 @@
 /**
- * Site shell behaviour: theme, dialogs, keyboard navigation, code copy, smooth scroll.
+ * Site shell behaviour: theme, dialogs, keyboard navigation, code copy.
  * Plain DOM on purpose: it runs on every page and must stay tiny.
  */
 
@@ -37,9 +37,23 @@ async function copyText(button: HTMLElement, text: string) {
   );
 }
 
+/** Fade of the theme. The one between pages is started by the browser */
+let fading: ViewTransition | undefined;
+
 document.addEventListener('click', (event) => {
   const target = event.target;
   if (!(target instanceof Element)) return;
+
+  // During a fade the browser gives every click to <html>: end the fade and pass the click on
+  const fade = (document as { activeViewTransition?: ViewTransition | null }).activeViewTransition ?? fading;
+  if (target === root && fade) {
+    fade.skipTransition();
+    void fade.finished.finally(() => {
+      const hit = document.elementFromPoint(event.clientX, event.clientY);
+      if (hit && hit !== root) hit.dispatchEvent(new MouseEvent('click', event));
+    });
+    return;
+  }
 
   // Clicking the backdrop of a dialog hits the <dialog> element itself
   if (target instanceof HTMLDialogElement && target.matches('.drawer, .sheet')) {
@@ -58,8 +72,14 @@ document.addEventListener('click', (event) => {
   if (event.detail > 0) el.dataset.byPointer = '';
 
   if ('toggleTheme' in el.dataset) {
-    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-    write('ue-kit-theme', root.dataset.theme);
+    const theme = (root.dataset.nextTheme ?? root.dataset.theme) === 'light' ? 'dark' : 'light';
+    root.dataset.nextTheme = theme;
+    write('ue-kit-theme', theme);
+    const change = () => void (root.dataset.theme = theme);
+    // The whole page fades at once (`transitions.css`). Pressed again halfway, the last choice wins
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      fading = document.startViewTransition(change);
+    } else change();
   } else if ('openSearch' in el.dataset) {
     window.dispatchEvent(new CustomEvent('ue-kit:open-search'));
   } else if (el.dataset.openDialog) {
@@ -199,13 +219,5 @@ if (
   root.dataset.smoothScroll === 'true' &&
   window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches
 ) {
-  void import('lenis').then(({ default: Lenis }) => {
-    new Lenis({
-      autoRaf: true,
-      lerp: 0.1,
-      anchors: true,
-      // Dialogs scroll natively, and the page behind them stays put
-      prevent: () => document.querySelector('dialog[open]') !== null,
-    });
-  });
+  void import('./scroll');
 }

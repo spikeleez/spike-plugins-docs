@@ -5,6 +5,18 @@
     min-height: 100dvh;
   }
 
+  .page-frame,
+  .page-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .page-frame {
+    overflow: clip;
+  }
+
   main {
     flex: 1;
     min-width: 0;
@@ -653,7 +665,7 @@
   }
 
   /* ---- Footer --------------------------------------------------------------------- */
-  body > footer {
+  .page-content > footer {
     border-top: 1px solid var(--border-subtle);
   }
 

@@ -132,7 +132,7 @@ export interface SiteConfig {
    * Toggle kit capabilities globally without editing component code.
    */
   features: {
-    /** Eased wheel scrolling (Lenis). The only motion of the site; off with `prefers-reduced-motion` */
+    /** Eased wheel scrolling (Lenis). It stretches a little past the top and the end of a page; off with `prefers-reduced-motion` */
     smoothScroll: boolean;
     search: boolean;
     toc: boolean;

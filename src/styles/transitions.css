@@ -1,0 +1,46 @@
+/*
+ * Two short fades, nothing that moves: the theme, and going from page to page.
+ * `BaseLayout.astro` turns on the one between pages. Browsers without view transitions change at once.
+ */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* A click during a fade ends it and still counts: see `shell.ts` */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 260ms;
+  animation-timing-function: ease;
+}
+
+/* Between pages the bars stay, and the old text is gone before the new one is readable */
+:root:active-view-transition-type(page) {
+  .site-header {
+    view-transition-name: site-header;
+  }
+  .topic-bar {
+    view-transition-name: topic-bar;
+  }
+  &::view-transition-old(root) {
+    animation: page-out 90ms ease-in both;
+  }
+  &::view-transition-new(root) {
+    animation: page-in 220ms ease-out 70ms both;
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}

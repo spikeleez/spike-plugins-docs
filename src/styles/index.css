@@ -10,6 +10,7 @@
 @import './layout.css';
 @import './prose.css';
 @import './components.css';
+@import './transitions.css';
 
 @layer utilities {
   .sr-only {

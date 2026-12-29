@@ -18,9 +18,9 @@ It supports two first-class modes from the exact same codebase:
 - **No Hardcoding:** Never hardcode plugin names, repo URLs, engine versions, or navigation items inside layouts or components. Always read from `@config/site` or frontmatter.
 - **No Utility-Framework Lock-In:** This project uses **layered Vanilla CSS** (`@layer reset, tokens, base, layout, prose, components, utilities;`) with semantic CSS Custom Properties in `src/styles/tokens.css`. **Do NOT install Tailwind CSS** unless the user explicitly asks for it.
 - **Minimal and monochrome (decided by the owner on 2026-12-29):**
-  - The interface is **black, white and grays only**, in both themes: background, bars, buttons, borders, callouts, code. Color belongs to the content: covers, captures, videos and Blueprint graphs keep their own.
+  - The interface is **black, white and grays only**, in both themes: background, bars, buttons, borders, callouts. Color belongs to the content: covers, captures, videos, Blueprint graphs and code (Dark+ / Light+ of VS Code) keep their own.
   - **No look per plugin.** Every plugin has the same pages; its first page opens with a plain banner (`PluginBanner.astro`) with name, version, engines, links and cover.
-  - **No motion.** The only movement is the smooth wheel scroll (Lenis in `scripts/shell.ts`). No page transitions, entrances, parallax, tilt, particles, gliding markers or animated heights. Hover may fade a color in `--duration-fast`, nothing else. Do not add animation libraries.
+  - **Quiet motion.** Three things only: the smooth wheel scroll with its elastic edge at the top and the end of a page (`scripts/scroll.ts`), a short fade when the theme changes, and a short fade between pages (`styles/transitions.css`). Hover may fade a color in `--duration-fast`. Nothing else: no entrances, parallax, tilt, particles, gliding markers or animated heights, and no animation libraries.
   - **Typography is Geist** for everything that is read and **Geist Mono** only for code (`<pre>`, `<code>`, signatures, file paths, API symbols).
   - **Icons are Phosphor**, regular weight. Astro: `core/Icon.astro` with a name of `config/icons.ts`. React: import one icon per file from `@phosphor-icons/react/dist/ssr/<Name>`. Do not draw icons by hand or mix libraries.
   - Hierarchy comes from size, weight and space first, then from 1px lines. Avoid cards inside cards, badges, decorative window dots and shadows (only popovers and dialogs have one).
@@ -43,7 +43,6 @@ It supports two first-class modes from the exact same codebase:
 ├── scripts/                         # `template.mjs` (modes), `check-docs.mjs` (`npm run docs:check`)
 ├── AGENTS.md                        # You are here — AI architecture & standards contract
 ├── astro.config.mjs                 # Auto GitHub Pages site/base + Shiki IDE code transformer
-├── code-theme.mjs                  # Grays of the code windows (Shiki)
 ├── src/
 │   ├── config/site.config.ts        # The user's site: branding, manuals[], nav, features
 │   ├── config/types.ts              # Every option of `site.config.ts`, documented
@@ -55,7 +54,8 @@ It supports two first-class modes from the exact same codebase:
 │   │   ├── nav.ts                   # Hub mode, top bar destinations, engine ranges
 │   │   └── docs.ts                  # Topics and pages of a manual, prev/next pagination
 │   ├── scripts/toc.ts               # Marks the section being read
-│   ├── scripts/shell.ts             # Theme, dialogs, copy buttons, shortcuts, smooth scroll
+│   ├── scripts/shell.ts             # Theme, dialogs, copy buttons, shortcuts
+│   ├── scripts/scroll.ts            # Smooth scroll and elastic edge
 │   ├── layouts/
 │   │   ├── BaseLayout.astro         # HTML shell: top bar, footer, search, theme boot
 │   │   └── DocsLayout.astro         # Docs: topic tabs, pages of the topic, article, on this page
@@ -77,6 +77,7 @@ It supports two first-class modes from the exact same codebase:
 │   │   ├── reset.css / base.css     # Reset, root size, headings, focus rings
 │   │   ├── layout.css               # Top bar, topics, plugin banner, docs grid, drawer, footer
 │   │   ├── components.css           # All kit blocks, media frames, code windows, search, cards
+│   │   ├── transitions.css          # Fade of the theme and between pages
 │   │   └── prose.css                # Markdown typography
 │   └── components/                  # See Component Inventory below
 ├── public/
@@ -127,7 +128,7 @@ Always hydrate React islands (`.tsx`) with `client:visible` (below the fold) or 
 - **Top bar** (`core/SiteHeader.astro`): Plugins, Documentation, Changelog, search, theme. Below 1024px the links and all topics are in a drawer.
 - **Topic tabs** (`docs-shell/TopicTabs.astro`): the `sidebarSections` of the manual that have pages. Keep them to about seven, with short labels.
 - **Sidebar**: the plugin switcher and only the pages of the open topic. **On this page** is at the right from 1280px on, and in a sheet on phones.
-- Previous and Next go through all topics in order. Every page is a normal page load, fetched while the pointer is over the link.
+- Previous and Next go through all topics in order. Every page is a normal page load, fetched while the pointer is over the link. `BaseLayout.astro` keeps `main` and the footer in `[data-elastic]`, which moves at the edges: put anything `position: fixed` outside it.
 
 ### Conventions for New Blocks
 - Put `kit-block` on the root element: it sets the vertical rhythm inside prose.
@@ -139,7 +140,7 @@ Always hydrate React islands (`.tsx`) with `client:visible` (below the fold) or 
 
 ## 4. IDE Code Block Formatting Conventions
 
-All Markdown/MDX fenced code blocks use **Shiki** with the grays of `code-theme.mjs` with our built-in IDE transformer in `astro.config.mjs`, which renders the whole window (language, filename, Copy) at build time:
+All Markdown/MDX fenced code blocks use **Shiki** (`dark-plus` and `light-plus`) with our built-in IDE transformer in `astro.config.mjs`, which renders the whole window (language, filename, Copy) at build time:
 
 - **Add a filename header:** `` ```cpp title="Source/MyPlugin/Public/MySubsystem.h" ``
 - **Highlight specific lines:** `` ```cpp title="MyActor.cpp" {3,7-9} ``

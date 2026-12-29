@@ -5,7 +5,6 @@ import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
-import { monoDark, monoLight } from './code-theme.mjs';
 import { breakPoints, isCpp, isTypeName, tokenizeCpp } from './src/utils/cpp.ts';
 
 /**
@@ -313,8 +312,8 @@ export default defineConfig({
     processor: satteri({ hastPlugins: [markdownBasePath, inlineCpp, typeHeadings, referenceTables] }),
     shikiConfig: {
       themes: {
-        dark: monoDark,
-        light: monoLight,
+        dark: 'dark-plus',
+        light: 'light-plus',
       },
       defaultColor: false,
       wrap: false,

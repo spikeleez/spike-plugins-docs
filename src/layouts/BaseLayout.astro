@@ -62,6 +62,14 @@ const searchScopes = siteConfig.manuals.map(({ id, name }) => ({ id, name }));
     {ogImage && <meta property="og:image" content={new URL(withBase(ogImage), origin).href} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
 
+    <!-- Fade between pages (`transitions.css`). Inline: the browser needs it before the first paint -->
+    <style is:inline>
+      @view-transition {
+        navigation: auto;
+        types: page;
+      }
+    </style>
+
     <!-- The theme is set before the first paint -->
     <script is:inline>
       (function () {
@@ -81,11 +89,15 @@ const searchScopes = siteConfig.manuals.map(({ id, name }) => ({ id, name }));
     <SiteHeader manual={manual} />
     <slot name="topics" />
 
-    <main id="main-content" tabindex="-1">
-      <slot />
-    </main>
-
-    <SiteFooter />
+    {/* The outer box cuts what the elastic scroll moves out of the page (`scroll.ts`) */}
+    <div class="page-frame">
+      <div class="page-content" data-elastic>
+        <main id="main-content" tabindex="-1">
+          <slot />
+        </main>
+        <SiteFooter />
+      </div>
+    </div>
 
     {
       features.search && (

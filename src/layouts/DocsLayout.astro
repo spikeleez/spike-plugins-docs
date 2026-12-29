@@ -73,7 +73,7 @@ const markdownSource = JSON.stringify(`# ${doc.data.title}\n\n${doc.data.descrip
   {isEntry && <PluginBanner manual={manual!} title={doc.data.title} />}
 
   <div class="docs-shell">
-    <aside class="docs-sidebar desktop-only" data-lenis-prevent>
+    <aside class="docs-sidebar desktop-only">
       {manual && <ManualSwitcher manual={manual} />}
       {
         topic && (
@@ -150,7 +150,7 @@ const markdownSource = JSON.stringify(`# ${doc.data.title}\n\n${doc.data.descrip
       }
     </article>
 
-    <aside class="inspector" aria-label="Page tools" data-lenis-prevent>
+    <aside class="inspector" aria-label="Page tools">
       {
         showToc && (
           <nav aria-label="On this page">

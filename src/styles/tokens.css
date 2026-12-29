@@ -2,7 +2,7 @@
  * Design tokens: the whole look of the site.
  *
  * Black, white and grays only. Color belongs to the content (covers, captures, videos, Blueprint
- * graphs), never to the interface. Both themes define the same names.
+ * graphs, code), never to the interface. Both themes define the same names.
  */
 
 @layer tokens {
@@ -74,10 +74,15 @@
     --shadow-popover: 0 0.75rem 2rem -0.375rem rgb(0 0 0 / 0.7);
 
     --code-bg: #0a0a0a;
-    --code-strong: #ffffff;
-    --code-text: #d4d4d4;
-    --code-soft: #a3a3a3;
     --code-quiet: #7d7d7d;
+
+    /* Code: Dark+ and Light+ of VS Code */
+    --syn-keyword: #569cd6;
+    --syn-type: #4ec9b0;
+    --syn-function: #dcdcaa;
+    --syn-string: #ce9178;
+    --syn-number: #b5cea8;
+    --syn-comment: #7ca668;
   }
 
   [data-theme='light'] {
@@ -106,10 +111,15 @@
     --shadow-popover: 0 0.75rem 2rem -0.375rem rgb(0 0 0 / 0.18);
 
     --code-bg: #ffffff;
-    --code-strong: #000000;
-    --code-text: #333333;
-    --code-soft: #5c5c5c;
     --code-quiet: #737373;
+
+    /* Code: Dark+ and Light+ of VS Code */
+    --syn-keyword: #0000ff;
+    --syn-type: #267f99;
+    --syn-function: #795e26;
+    --syn-string: #a31515;
+    --syn-number: #08754d;
+    --syn-comment: #007a00;
   }
 
   /* Pages of a manual have the topics under the top bar */
