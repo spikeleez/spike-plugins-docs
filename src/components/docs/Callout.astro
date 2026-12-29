@@ -1,4 +1,6 @@
 ---
+import Icon from '@components/core/Icon.astro';
+
 interface Props {
   variant?: 'note' | 'tip' | 'warning' | 'danger' | 'engine';
   title?: string;
@@ -16,8 +18,11 @@ const defaultTitles: Record<NonNullable<Props['variant']>, string> = {
 ---
 
 <aside class="callout kit-block" data-variant={variant}>
-  <p class="callout-title">{title || defaultTitles[variant]}</p>
-  <div class="callout-body">
-    <slot />
+  <Icon name={variant} size={18} />
+  <div>
+    <p class="callout-title">{title || defaultTitles[variant]}</p>
+    <div class="callout-body">
+      <slot />
+    </div>
   </div>
 </aside>

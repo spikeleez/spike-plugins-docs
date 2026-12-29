@@ -1,0 +1,25 @@
+---
+/** Links to the pages of one topic. */
+import type { SidebarGroup } from '@utils/docs';
+import { stripBase, withBase } from '@utils/url';
+
+interface Props {
+  group: SidebarGroup;
+}
+
+const { group } = Astro.props;
+const current = stripBase(Astro.url.pathname).replace(/\/+$/, '');
+---
+
+<ul class="topic-pages">
+  {
+    group.items.map((item) => (
+      <li>
+        <a href={withBase(item.slug)} aria-current={current === item.slug ? 'page' : undefined}>
+          <span>{item.title}</span>
+          {item.badge && <small>{item.badge}</small>}
+        </a>
+      </li>
+    ))
+  }
+</ul>

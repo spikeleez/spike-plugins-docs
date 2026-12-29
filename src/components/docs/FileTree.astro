@@ -28,13 +28,6 @@ function flatten(list: FileTreeNode[], depth = 0): FlatRow[] {
 }
 
 const rows = flatten(nodes);
-
-/** Known module kinds get a semantic tone; anything else stays neutral. */
-const badgeTones: Record<string, string> = {
-  hlsl: 'accent',
-  runtime: 'tip',
-  editor: 'info',
-};
 ---
 
 <div class="filetree kit-block">
@@ -49,7 +42,7 @@ const badgeTones: Record<string, string> = {
           <code data-folder={row.isFolder ? '' : undefined}>{row.name}</code>
           {row.comment && <span class="filetree-comment">{row.comment}</span>}
           {row.badge && (
-            <span class="tag" data-tone={badgeTones[row.badge.toLowerCase()]}>
+            <span class="tag">
               {row.badge}
             </span>
           )}

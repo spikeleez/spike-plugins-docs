@@ -8,7 +8,6 @@ export const siteConfig: SiteConfig = {
   site: {
     name: 'UE Manual Kit',
     mark: 'UE',
-    badge: 'v2.3.0',
     hubLabel: 'Asset Vault Hub',
     tagline: 'Studio-grade documentation for game-dev plugins',
     description:
@@ -28,27 +27,14 @@ export const siteConfig: SiteConfig = {
   theme: {
     defaultMode: 'dark',
     allowToggle: true,
-    accent: 'amber',
-  },
-
-  motion: {
-    level: 'full',
-    allowToggle: true,
-    scrollWeight: true,
-    reveal: true,
-    tilt: true,
-    float: false,
-    pageTransitions: true,
   },
 
   features: {
     smoothScroll: true,
-    particles: true,
     search: true,
     toc: true,
     prevNext: true,
     copyCode: true,
-    scrollProgress: true,
     keyboardNav: true,
     devConsole: true,
   },
@@ -72,7 +58,6 @@ export const siteConfig: SiteConfig = {
       engineVersions: ['UE 5.3', 'UE 5.4', 'UE 5.5'],
       entryHref: '/docs/getting-started',
       coverImage: '/examples/demo-viewport-lit.jpg',
-      accent: 'amber',
     },
     {
       id: 'sample-rendering',
@@ -84,7 +69,6 @@ export const siteConfig: SiteConfig = {
       engineVersions: ['UE 5.4', 'UE 5.5'],
       entryHref: '/docs/samples/rendering-plugin',
       coverImage: '/examples/demo-material-sphere.jpg',
-      accent: 'cobalt',
     },
     {
       id: 'sample-world',
@@ -96,34 +80,27 @@ export const siteConfig: SiteConfig = {
       engineVersions: ['UE 5.3', 'UE 5.4', 'UE 5.5'],
       entryHref: '/docs/samples/world-tool',
       coverImage: '/examples/demo-viewport-clay.jpg',
-      accent: 'emerald',
     },
   ],
 
   nav: [
-    { label: 'Home', href: '/', icon: 'home', shortcut: 'g' },
+    { label: 'Home', href: '/', shortcut: 'g' },
     {
       label: 'Asset Vault Hub',
-      shortLabel: 'Hub',
       href: '/hub',
-      icon: 'grid',
       shortcut: 'h',
       requires: 'hub',
     },
     {
       label: 'Documentation',
-      shortLabel: 'Docs',
       href: '/docs/getting-started',
       match: '/docs',
-      icon: 'book',
       shortcut: 'd',
     },
-    { label: 'Changelog', shortLabel: 'Log', href: '/changelog', icon: 'clock', shortcut: 'c' },
+    { label: 'Changelog', href: '/changelog', shortcut: 'c' },
     {
       label: 'Dev Console',
-      shortLabel: 'Dev',
       href: '/dev',
-      icon: 'code',
       shortcut: 'e',
       requires: 'devConsole',
     },

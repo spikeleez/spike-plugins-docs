@@ -1,77 +1,36 @@
 ---
-// With the optical size axis: small text gets wider spacing and sturdier shapes by itself
-import '@fontsource-variable/google-sans/opsz.css';
-import '@fontsource-variable/google-sans/opsz-italic.css';
-import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist/wght-italic.css';
+import '@fontsource-variable/geist-mono';
 import '@styles/index.css';
-import {
-  siteConfig,
-  type AccentPreset,
-  type LinkItem,
-  type ManualProjectConfig,
-} from '@config/site';
-import type { Crumb } from '@utils/nav';
+import { siteConfig, type ManualProjectConfig } from '@config/site';
 import { getBasePath, withBase } from '@utils/url';
 import AnnouncementBar from '@components/core/AnnouncementBar.astro';
-import CommandRail from '@components/core/CommandRail.astro';
-import MobileNav from '@components/core/MobileNav.astro';
 import SearchModal from '@components/core/SearchModal';
 import SiteFooter from '@components/core/SiteFooter.astro';
-import PageTransitions from '@components/motion/PageTransitions.astro';
-import PluginScene from '@components/theme/PluginScene.astro';
-import { getThemeCss, PLUGIN_ACCENT } from '@utils/theme';
-import WorkspaceBar from '@components/core/WorkspaceBar.astro';
+import SiteHeader from '@components/core/SiteHeader.astro';
 
 interface Props {
   title?: string;
   description?: string;
   ogImage?: string;
-  accent?: AccentPreset;
-  /** Breadcrumb trail after the site name */
-  crumbs?: Crumb[];
-  /** Version tag shown next to the breadcrumb */
-  version?: string;
-  engineVersions?: string[];
-  /** Primary action of the workspace bar */
-  cta?: LinkItem;
   /** Manual being read (docs pages) */
   manual?: ManualProjectConfig;
   noindex?: boolean;
-  /** Keep this page free of spatial motion */
-  still?: boolean;
 }
 
 const {
   title,
   description = siteConfig.site.description,
   ogImage = siteConfig.site.ogImage,
-  accent = siteConfig.theme.accent,
-  crumbs = title ? [{ label: title }] : [],
-  version,
-  engineVersions,
-  cta,
   manual,
   noindex = false,
-  still = false,
 } = Astro.props;
 
-const { theme, features, site, motion } = siteConfig;
-const motionFeatures = still
-  ? ''
-  : [
-      motion.scrollWeight && 'weight',
-      motion.reveal && 'reveal',
-      motion.tilt && 'tilt',
-      motion.float && 'float',
-    ]
-      .filter(Boolean)
-      .join(' ');
+const { theme, features, site } = siteConfig;
 const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
 const origin = Astro.site ?? Astro.url.origin;
 const canonicalUrl = new URL(Astro.url.pathname, origin);
-// The pages of a plugin with a theme wear it: colors, shapes and the scene behind them
-const pluginTheme = manual?.theme;
-const pageAccent = pluginTheme ? PLUGIN_ACCENT : accent;
 const searchScopes = siteConfig.manuals.map(({ id, name }) => ({ id, name }));
 ---
 
@@ -80,21 +39,14 @@ const searchScopes = siteConfig.manuals.map(({ id, name }) => ({ id, name }));
   lang={site.lang}
   data-theme={theme.defaultMode === 'light' ? 'light' : 'dark'}
   data-theme-mode={theme.defaultMode}
-  data-accent={pageAccent}
-  data-page-accent={pageAccent}
-  data-plugin={pluginTheme && manual.id}
+  data-docs={manual ? '' : undefined}
   data-copy-code-disabled={features.copyCode ? undefined : ''}
   data-keyboard-nav={String(features.keyboardNav)}
   data-smooth-scroll={String(features.smoothScroll)}
-  data-motion={motion.level}
-  data-motion-features={motionFeatures}
 >
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Before any stylesheet: it has to be listening when the page is first drawn -->
-    {motion.pageTransitions && <PageTransitions />}
-    <style is:inline set:html={getThemeCss(siteConfig.manuals)} />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
@@ -110,67 +62,30 @@ const searchScopes = siteConfig.manuals.map(({ id, name }) => ({ id, name }));
     {ogImage && <meta property="og:image" content={new URL(withBase(ogImage), origin).href} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
 
-    {
-      motion.allowToggle && (
-        <script is:inline>
-          try {
-            var level = localStorage.getItem('ue-kit-motion');
-            if (level) document.documentElement.dataset.motion = level;
-          } catch (e) {}
-        </script>
-      )
-    }
-
-    <!-- Applies the saved theme and accent before first paint -->
-    {
-      theme.allowToggle && (
-        <script is:inline>
-          (function () {
-            var root = document.documentElement;
-            try {
-              var mode = localStorage.getItem('ue-kit-theme');
-              var accent = localStorage.getItem('ue-kit-accent');
-              if (mode) root.dataset.themeMode = mode;
-              if (accent) root.dataset.accent = accent;
-            } catch (e) {}
-            var m = root.dataset.themeMode;
-            root.dataset.theme =
-              m === 'system'
-                ? matchMedia('(prefers-color-scheme: light)').matches
-                  ? 'light'
-                  : 'dark'
-                : m;
-          })();
-        </script>
-      )
-    }
-    <noscript>
-      <style>
-        [data-reveal] {
-          opacity: 1 !important;
-          transform: none !important;
-        }
-      </style>
-    </noscript>
+    <!-- The theme is set before the first paint -->
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var mode = root.dataset.themeMode;
+        try {
+          mode = localStorage.getItem('ue-kit-theme') || mode;
+        } catch (e) {}
+        if (mode === 'system') mode = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        root.dataset.theme = mode;
+      })();
+    </script>
   </head>
   <body>
     <a href="#main-content" class="skip-link">Skip to content</a>
+    <AnnouncementBar />
+    <SiteHeader manual={manual} />
+    <slot name="topics" />
 
-    {pluginTheme?.scene && <PluginScene scene={pluginTheme.scene} />}
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
 
-    <CommandRail />
-
-    <div class="workspace">
-      <AnnouncementBar />
-      <MobileNav manual={manual} />
-      <WorkspaceBar crumbs={crumbs} version={version} engineVersions={engineVersions} cta={cta} />
-
-      <main id="main-content" tabindex="-1">
-        <slot />
-      </main>
-
-      <SiteFooter />
-    </div>
+    <SiteFooter />
 
     {
       features.search && (

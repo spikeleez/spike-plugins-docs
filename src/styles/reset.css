@@ -9,16 +9,10 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     /*
-     * The scale of the whole site: text, icons, spacing and panels are all in rem. 17px on phones up to
-     * 20px from a 1000px window on. A percentage, so the reader's own browser setting still counts.
+     * The scale of the whole site: text, icons, spacing and panels are all in rem. 16px on phones up to
+     * 18px from a 1440px window on. A percentage, so the reader's own browser setting still counts.
      */
-    font-size: clamp(106.25%, 89% + 0.577vw, 125%);
-    scroll-behavior: smooth;
-  }
-
-  /* Lenis drives the scroll by itself: native smoothing on top of it would stutter */
-  html.lenis {
-    scroll-behavior: auto;
+    font-size: clamp(100%, 90.6% + 0.24vw, 112.5%);
   }
 
   /* An iframe under the pointer would take over a scroll in progress and make it jump */
@@ -97,31 +91,11 @@
     padding: 0;
   }
 
-  /* Same result for the system setting and for "Motion: Off" in the Appearance panel */
-  html[data-motion='off'],
-  html[data-motion='off'] *,
-  html[data-motion='off'] *::before,
-  html[data-motion='off'] *::after {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0s !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto !important;
-    }
-
     *,
     *::before,
     *::after {
-      animation-duration: 0.01ms !important;
-      animation-delay: 0s !important;
-      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
     }
   }
 }

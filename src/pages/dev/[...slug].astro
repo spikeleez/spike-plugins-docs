@@ -8,7 +8,7 @@
  */
 import { getCollection } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
-import { siteConfig, type AccentPreset } from '@config/site';
+import { siteConfig } from '@config/site';
 import { configPath } from '@config/mode';
 import { docHref, docSourcePath, getDocManualId, getEditUrl } from '@utils/docs';
 import { withBase } from '@utils/url';
@@ -17,7 +17,7 @@ export function getStaticPaths() {
   return siteConfig.features.devConsole ? [{ params: { slug: undefined } }] : [];
 }
 
-const { manuals, announcement, engine, theme } = siteConfig;
+const { manuals, announcement, engine } = siteConfig;
 const repo = engine.repositoryUrl?.replace(/\/+$/, '');
 const configUrl = engine.editDocsBaseUrl
   ?.replace(/\/+$/, '')
@@ -34,15 +34,11 @@ const groups = manuals.map((manual) => ({
     .filter((doc) => getDocManualId(doc) === manual.id)
     .sort((a, b) => docSourcePath(a).localeCompare(docSourcePath(b))),
 }));
-
-const accents: AccentPreset[] = ['amber', 'cobalt', 'emerald', 'crimson'];
-const currentAccent = announcement?.accent ?? theme.accent;
 ---
 
 <BaseLayout
   title="Dev Console"
   description="Maintainer tools: announcement banner, page visibility and deployment links."
-  cta={repo ? { label: 'Repository', href: repo, external: true } : undefined}
   noindex
 >
   <div class="container page dev">
@@ -76,18 +72,6 @@ const currentAccent = announcement?.accent ?? theme.accent;
               <input name="href" value={announcement?.href} placeholder="/changelog" />
             </label>
           </div>
-          <fieldset>
-            <legend>Accent</legend>
-            {
-              accents.map((accent) => (
-                <label class="accent-option" data-accent={accent}>
-                  <input type="radio" name="accent" value={accent} checked={accent === currentAccent} />
-                  <span class="accent-dot" aria-hidden="true" />
-                  {accent}
-                </label>
-              ))
-            }
-          </fieldset>
           <label class="check">
             <input type="checkbox" name="enabled" checked />
             Show on every page
@@ -96,7 +80,7 @@ const currentAccent = announcement?.accent ?? theme.accent;
 
         <div>
           <p class="caption">Preview</p>
-          <div class="announcement" data-accent={currentAccent} id="banner-preview">
+          <div class="announcement" id="banner-preview">
             <p><span></span> <a href="#banner-form"></a></p>
           </div>
           <div class="code-window">
@@ -129,9 +113,8 @@ const currentAccent = announcement?.accent ?? theme.accent;
       </p>
       {
         groups.map(({ manual, docs: pages }) => (
-          <div class="dev-manual" data-accent={manual.accent ?? theme.accent}>
+          <div class="dev-manual">
             <h3>
-              <span class="accent-dot" aria-hidden="true" />
               {manual.name}
             </h3>
             <ul>
@@ -215,11 +198,9 @@ const currentAccent = announcement?.accent ?? theme.accent;
     const render = () => {
       const data = new FormData(form);
       const get = (name: string) => String(data.get(name) ?? '').trim();
-      const accent = get('accent');
       text.textContent = get('message') || 'Your message';
-      link.textContent = `${get('linkLabel') || 'Read more'} →`;
+      link.textContent = `${get('linkLabel') || 'Read more'}`;
       link.hidden = !get('href');
-      preview.dataset.accent = accent;
       output.textContent = [
         'announcement: {',
         `  enabled: ${data.has('enabled')},`,
@@ -227,7 +208,6 @@ const currentAccent = announcement?.accent ?? theme.accent;
         `  message: ${quote(get('message'))},`,
         get('href') && `  linkLabel: ${quote(get('linkLabel') || 'Read more')},`,
         get('href') && `  href: ${quote(get('href'))},`,
-        `  accent: ${quote(accent)},`,
         '},',
       ]
         .filter(Boolean)
@@ -306,7 +286,7 @@ const currentAccent = announcement?.accent ?? theme.accent;
   }
   .panel h2 {
     margin-right: auto;
-    font-size: var(--text-xl);
+    font-size: var(--text-lg);
     line-height: 24px;
   }
   .panel-body {
@@ -364,7 +344,6 @@ const currentAccent = announcement?.accent ?? theme.accent;
     font-weight: 500;
     color: var(--text-secondary);
   }
-  form .accent-option,
   form .check {
     display: flex;
     align-items: center;
@@ -394,7 +373,7 @@ const currentAccent = announcement?.accent ?? theme.accent;
     margin-top: 12px;
     font-size: var(--text-sm);
     font-weight: 600;
-    color: var(--accent-text);
+    color: var(--text-primary);
   }
   .dev-manual {
     border-top: 1px solid var(--border-subtle);
@@ -429,7 +408,7 @@ const currentAccent = announcement?.accent ?? theme.accent;
     font-weight: 500;
   }
   .dev-manual li a:hover {
-    color: var(--accent-text);
+    color: var(--text-primary);
   }
   .dev-manual code {
     font-size: var(--text-2xs);
@@ -446,7 +425,7 @@ const currentAccent = announcement?.accent ?? theme.accent;
   }
   .plan {
     padding: 18px 22px;
-    border-top: 1px solid var(--accent-border);
+    border-top: 1px solid var(--border-strong);
     background: var(--accent-soft);
   }
   .plan ol {
@@ -458,7 +437,7 @@ const currentAccent = announcement?.accent ?? theme.accent;
   }
   .plan :global(.text-link) {
     font-weight: 600;
-    color: var(--accent-text);
+    color: var(--text-primary);
   }
   .publish {
     display: flex;

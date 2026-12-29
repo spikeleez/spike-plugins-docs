@@ -1,60 +1,52 @@
 ---
-/** Expands in place to list every registered manual. */
-import { siteConfig } from '@config/site';
-import { getDocCounts, getManualHref } from '@utils/docs';
+/** Says which plugin is open, and lists the others. With one manual it is only the name. */
+import { siteConfig, type ManualProjectConfig } from '@config/site';
+import { getManualHref } from '@utils/docs';
+import { isHubMode } from '@utils/nav';
 import { withBase } from '@utils/url';
 import Icon from '@components/core/Icon.astro';
 
 interface Props {
-  manualId?: string;
+  manual: ManualProjectConfig;
 }
 
-const { manualId } = Astro.props;
-const active = siteConfig.manuals.find((m) => m.id === manualId);
-const counts = await getDocCounts();
+const { manual: active } = Astro.props;
 const manuals = await Promise.all(
   siteConfig.manuals.map(async (manual) => ({ ...manual, href: await getManualHref(manual) }))
 );
-const plural = (n: number) => `${n} ${n === 1 ? 'page' : 'pages'}`;
 ---
 
-<details class="switcher" data-switcher>
-  <summary aria-label={active ? `Switch plugin, current: ${active.name}` : 'Choose a plugin'}>
-    <span class="accent-dot" aria-hidden="true"></span>
-    <span class="switcher-text">
-      <strong>{active?.name ?? 'Choose a plugin'}</strong>
-      <small>
-        {active ? `v${active.version} · ${active.category}` : `${siteConfig.manuals.length} available`}
-      </small>
-    </span>
-    <Icon name="chevrons" size={15} />
-  </summary>
-  <div class="switcher-panel">
-    <ul>
-      {
-        manuals.map((manual) => (
-          <li>
-            <a
-              href={withBase(manual.href)}
-              data-accent={manual.accent ?? siteConfig.theme.accent}
-              aria-current={manual.id === active?.id ? 'true' : undefined}
-            >
-              <span class="accent-dot" aria-hidden="true" />
-              <span class="switcher-text">
-                <strong>{manual.name}</strong>
-                <small>
-                  {manual.category} · v{manual.version} · {plural(counts[manual.id] ?? 0)}
-                </small>
-              </span>
-              {manual.id === active?.id && <Icon name="check" size={14} />}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <a href={withBase('/hub')} class="switcher-foot">
-      <span>{siteConfig.site.hubLabel}</span>
-      <span aria-hidden="true">→</span>
-    </a>
-  </div>
-</details>
+{
+  isHubMode ? (
+    <details class="switcher" data-switcher>
+      <summary aria-label={`Switch plugin, current: ${active.name}`}>
+        <span>
+          <strong>{active.name}</strong>
+          <small>Version {active.version}</small>
+        </span>
+        <Icon name="chevrons" size={16} />
+      </summary>
+      <div class="switcher-panel">
+        <ul>
+          {manuals.map((manual) => (
+            <li>
+              <a href={withBase(manual.href)} aria-current={manual.id === active.id ? 'true' : undefined}>
+                <span>
+                  <strong>{manual.name}</strong>
+                  <small>Version {manual.version}</small>
+                </span>
+                {manual.id === active.id && <Icon name="check" size={15} />}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a href={withBase('/hub')} class="switcher-foot">{siteConfig.site.hubLabel}</a>
+      </div>
+    </details>
+  ) : (
+    <p class="switcher-single">
+      <strong>{active.name}</strong>
+      <small>Version {active.version}</small>
+    </p>
+  )
+}

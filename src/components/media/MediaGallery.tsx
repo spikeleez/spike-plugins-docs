@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Maximize2 } from 'lucide-react';
+import { ArrowsOutSimpleIcon } from '@phosphor-icons/react/dist/ssr/ArrowsOutSimple';
 import { withBase } from '@utils/url';
 import Lightbox from './Lightbox';
 
@@ -21,7 +21,7 @@ export default function MediaGallery({ items, columns = 2 }: MediaGalleryProps) 
   return (
     <div className="gallery kit-block" data-columns={columns}>
       {items.map((item, idx) => (
-        <figure key={`${item.src}-${idx}`} className="frame" data-tilt="">
+        <figure key={`${item.src}-${idx}`} className="frame">
           <button
             type="button"
             className="frame-media"
@@ -30,7 +30,7 @@ export default function MediaGallery({ items, columns = 2 }: MediaGalleryProps) 
           >
             <img src={withBase(item.src)} alt={item.alt} loading="lazy" decoding="async" />
             <span className="frame-hint" aria-hidden="true">
-              <Maximize2 size="0.875rem" /> Full screen
+              <ArrowsOutSimpleIcon size="0.875rem" /> Full screen
             </span>
           </button>
           {item.caption && <figcaption className="frame-caption">{item.caption}</figcaption>}

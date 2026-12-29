@@ -8,11 +8,11 @@ const banner = siteConfig.announcement;
 
 {
   banner?.enabled && (
-    <aside class="announcement" data-accent={banner.accent} data-announcement={banner.id} aria-label="Announcement">
+    <aside class="announcement" data-announcement={banner.id} aria-label="Announcement">
       <p>
         {banner.message}
         {banner.href && (
-          <a href={withBase(banner.href)}>{banner.linkLabel ?? 'Read more'} →</a>
+          <a href={withBase(banner.href)}>{banner.linkLabel ?? 'Read more'}</a>
         )}
       </p>
       <button type="button" aria-label="Dismiss announcement" data-dismiss-announcement>

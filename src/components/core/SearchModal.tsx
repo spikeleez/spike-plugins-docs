@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Search } from 'lucide-react';
-import { useSmoothHeight } from '@components/ui/useSmoothHeight';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/ssr/MagnifyingGlass';
 
 interface SearchResult {
   url: string;
@@ -100,7 +99,6 @@ export default function SearchModal({ basePath, scopes, activeScope }: SearchMod
   const dialogRef = useRef<HTMLDialogElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const pagefindRef = useRef<Promise<Pagefind | null> | null>(null);
-  const resetRef = useRef(0);
   const scopeRef = useRef(scope);
   scopeRef.current = scope;
   const indexRef = useRef<Promise<IndexEntry[]> | null>(null);
@@ -139,8 +137,6 @@ export default function SearchModal({ basePath, scopes, activeScope }: SearchMod
       if (!dialog || dialog.open) return;
       // Close the drawer first so focus returns to the page, not to a hidden button
       document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((el) => el.close());
-      // Opened again while it was closing: carry on with the same search
-      window.clearTimeout(resetRef.current);
       dialog.showModal();
       setOpen(true);
     };
@@ -280,8 +276,6 @@ export default function SearchModal({ basePath, scopes, activeScope }: SearchMod
     }
   };
 
-  useSmoothHeight(dialogRef, `${status === 'error'} ${results.map((item) => item.url).join()}`);
-
   const term = query.trim();
   const scopeName = scopes.find((s) => s.id === scope)?.name;
 
@@ -294,15 +288,14 @@ export default function SearchModal({ basePath, scopes, activeScope }: SearchMod
       data-pagefind-ignore
       onClose={() => {
         setOpen(false);
-        // Only once it is out of sight: changing the list earlier shows while it fades
-        resetRef.current = window.setTimeout(() => setQuery(''), 450);
+        setQuery('');
       }}
       onClick={(event) => {
         if (event.target === event.currentTarget) dialogRef.current?.close();
       }}
     >
       <div className="search-field">
-        <Search size="1.0625rem" aria-hidden="true" />
+        <MagnifyingGlassIcon size="1.0625rem" aria-hidden="true" />
         <input
           type="search"
           autoFocus
@@ -393,7 +386,6 @@ export default function SearchModal({ basePath, scopes, activeScope }: SearchMod
             <kbd className="kbd">Tab</kbd> Switch plugin
           </span>
         )}
-        <span>Offline index</span>
       </div>
     </dialog>
   );

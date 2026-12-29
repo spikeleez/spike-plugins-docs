@@ -1,0 +1,34 @@
+---
+/** Every topic of a manual in the drawer of small screens. Native <details>; the current topic is open. */
+import type { ManualProjectConfig } from '@config/site';
+import Icon from '@components/core/Icon.astro';
+import { getDocsNavigation } from '@utils/docs';
+import { stripBase } from '@utils/url';
+import ManualSwitcher from './ManualSwitcher.astro';
+import TopicPages from './TopicPages.astro';
+
+interface Props {
+  manual: ManualProjectConfig;
+}
+
+const { manual } = Astro.props;
+const { groups } = await getDocsNavigation(manual.id);
+const current = stripBase(Astro.url.pathname).replace(/\/+$/, '');
+---
+
+<div class="drawer-docs">
+  <ManualSwitcher manual={manual} />
+  <nav aria-label={`${manual.name} pages`}>
+    {
+      groups.map((group) => (
+        <details class="topic-group" open={group.items.some((item) => item.slug === current)}>
+          <summary>
+            {group.label}
+            <Icon name="chevron" size={15} />
+          </summary>
+          <TopicPages group={group} />
+        </details>
+      ))
+    }
+  </nav>
+</div>

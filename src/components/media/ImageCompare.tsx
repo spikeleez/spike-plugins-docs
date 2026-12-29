@@ -1,6 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { MoveHorizontal } from 'lucide-react';
-import WindowDots from '@components/ui/WindowDots';
+import { ArrowsHorizontalIcon } from '@phosphor-icons/react/dist/ssr/ArrowsHorizontal';
 import { withBase } from '@utils/url';
 
 export interface ImageCompareProps {
@@ -81,7 +80,6 @@ export default function ImageCompare({
     <figure className="frame kit-block">
       {windowTitle && (
         <div className="frame-head">
-          <WindowDots />
           <span className="frame-title">{windowTitle}</span>
           <code className="frame-meta">{Math.round(position)}%</code>
         </div>
@@ -130,7 +128,7 @@ export default function ImageCompare({
 
         <div className="compare-divider" style={{ left: `${position}%` }}>
           <div className="compare-handle" aria-hidden="true">
-            <MoveHorizontal size="1rem" />
+            <ArrowsHorizontalIcon size="1rem" />
           </div>
         </div>
       </div>

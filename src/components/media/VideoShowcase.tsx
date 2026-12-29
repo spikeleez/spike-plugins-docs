@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Maximize2, Pause, Play } from 'lucide-react';
-import { getMotionLevel } from '@utils/motion';
+import { ArrowsOutSimpleIcon } from '@phosphor-icons/react/dist/ssr/ArrowsOutSimple';
+import { PauseIcon } from '@phosphor-icons/react/dist/ssr/Pause';
+import { PlayIcon } from '@phosphor-icons/react/dist/ssr/Play';
 import { withBase } from '@utils/url';
-import WindowDots from '@components/ui/WindowDots';
 import Lightbox from './Lightbox';
 
 export interface VideoShowcaseProps {
@@ -52,7 +52,7 @@ export default function VideoShowcase({
     const video = videoRef.current;
     if (!video || !resolvedSrc) return;
 
-    const reducedMotion = getMotionLevel() === 'off';
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // React does not serialize `muted`, and browsers block unmuted autoplay
     if (ambientLoop) video.muted = true;
     userPaused.current = reducedMotion;
@@ -91,7 +91,6 @@ export default function VideoShowcase({
     <figure className="frame kit-block">
       {windowTitle && (
         <div className="frame-head">
-          <WindowDots />
           <span className="frame-title">{windowTitle}</span>
           <span className="frame-note">{youtubeId ? 'YouTube' : vimeoId ? 'Vimeo' : 'Video'}</span>
         </div>
@@ -122,7 +121,7 @@ export default function VideoShowcase({
                 onClick={toggleLoop}
                 aria-label={playing ? 'Pause loop' : 'Play loop'}
               >
-                {playing ? <Pause size="0.9375rem" /> : <Play size="0.9375rem" />}
+                {playing ? <PauseIcon size="0.9375rem" /> : <PlayIcon size="0.9375rem" />}
               </button>
               <button
                 type="button"
@@ -133,7 +132,7 @@ export default function VideoShowcase({
                 }}
                 aria-label={`View in full screen: ${title}`}
               >
-                <Maximize2 size="0.9375rem" />
+                <ArrowsOutSimpleIcon size="0.9375rem" />
               </button>
             </div>
           )}
@@ -156,7 +155,7 @@ export default function VideoShowcase({
               <img src={resolvedPoster} alt="" loading="lazy" decoding="async" />
             )}
             <span className="video-play">
-              <Play size="0.875rem" fill="currentColor" />
+              <PlayIcon size="0.875rem" weight="fill" />
               {title}
             </span>
           </button>

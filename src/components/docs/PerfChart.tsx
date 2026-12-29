@@ -1,6 +1,3 @@
-import { motion } from 'motion/react';
-import { useMotionOff } from '@components/ui/useMotionOff';
-
 export interface PerfMetricRow {
   label: string;
   /** Baseline value (e.g. default engine path) */
@@ -22,7 +19,7 @@ export interface PerfChartProps {
 }
 
 /**
- * Animated hardware benchmark comparison chart for Unreal / Unity plugins.
+ * Hardware benchmark comparison chart for Unreal / Unity plugins.
  * Displays Baseline vs Plugin metrics with clear improvement deltas.
  */
 export default function PerfChart({
@@ -34,20 +31,12 @@ export default function PerfChart({
   lowerIsBetter = true,
   rows,
 }: PerfChartProps) {
-  const reduced = useMotionOff();
   const maxValue = Math.max(...rows.flatMap((row) => [row.baseline, row.optimized]), Number.EPSILON);
 
-  const bar = (value: number, kind: 'baseline' | 'optimized', delay = 0) => (
+  const bar = (value: number, kind: 'baseline' | 'optimized') => (
     <div className="perf-bar">
       <div className="perf-track">
-        <motion.div
-          data-kind={kind}
-          initial={reduced ? false : { scaleX: 0 }}
-          whileInView={{ scaleX: 1 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
-          style={{ width: `${(value / maxValue) * 100}%`, originX: 0 }}
-        />
+        <div data-kind={kind} style={{ width: `${(value / maxValue) * 100}%` }} />
       </div>
       <code>
         {value} {unit}
@@ -88,7 +77,7 @@ export default function PerfChart({
               )}
             </div>
             {bar(row.baseline, 'baseline')}
-            {bar(row.optimized, 'optimized', 0.08)}
+            {bar(row.optimized, 'optimized')}
           </div>
         );
       })}

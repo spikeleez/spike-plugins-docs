@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, Play } from 'lucide-react';
+import { ArrowUpRightIcon } from '@phosphor-icons/react/dist/ssr/ArrowUpRight';
+import { PlayIcon } from '@phosphor-icons/react/dist/ssr/Play';
 import { withBase } from '@utils/url';
 import { useCopy } from '@components/ui/useCopy';
 
@@ -215,7 +216,7 @@ export default function BlueprintGraph({
           )}
           {isRemote && (
             <a href={remotePageHref} target="_blank" rel="noopener noreferrer" className="copy-btn">
-              Open source <ExternalLink size="0.6875rem" />
+              Open source <ArrowUpRightIcon size="0.6875rem" />
             </a>
           )}
           <button type="button" className="copy-btn" aria-pressed={expanded} onClick={toggleFullscreen}>
@@ -250,7 +251,7 @@ export default function BlueprintGraph({
                 className="btn btn-primary"
                 onClick={() => setEmbedLoaded(true)}
               >
-                <Play size="0.875rem" fill="currentColor" />
+                <PlayIcon size="0.875rem" weight="fill" />
                 Load graph
               </button>
             </div>

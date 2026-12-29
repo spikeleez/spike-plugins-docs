@@ -90,11 +90,9 @@ cannot find, and stop for my approval after phase 3, before writing pages.
 │   │   ├── docs/              # Your Markdown / MDX documentation pages
 │   │   └── changelog/         # Release notes & engine version updates
 │   ├── components/
-│   │   ├── core/              # Command rail, workspace bar, mobile nav, search, footer
+│   │   ├── core/              # Top bar, search, footer, icons
 │   │   ├── docs-shell/        # Manual switcher, sidebar, table of contents
 │   │   ├── hub/               # Manual cards & filterable catalog
-│   │   ├── motion/            # Motion Reveal & GSAP ScrollChoreography
-│   │   ├── fx/                # High-DPI Canvas ParticleField
 │   │   ├── media/             # ScreenshotFrame, ImageCompare, VideoShowcase, MediaGallery
 │   │   └── docs/              # Blueprint, CVar, benchmark, code & reference blocks
 │   ├── layouts/
@@ -107,7 +105,7 @@ cannot find, and stop for my approval after phase 3, before writing pages.
 ```
 
 <Callout variant="tip" title="No Lock-In by Design">
-  Want a pure documentation site with no landing page? Replace `src/pages/index.astro` with a redirect to `/docs/getting-started` or build your own custom sections. Want zero smooth scroll or particles? Flip `smoothScroll: false` or `particles: false` in `src/config/site.config.ts`.
+  Want a pure documentation site with no landing page? Replace `src/pages/index.astro` with a redirect to `/docs/getting-started` or build your own custom sections. Want zero smooth scroll? Flip `smoothScroll: false` in `src/config/site.config.ts`.
 </Callout>
 
 ## Available Scripts

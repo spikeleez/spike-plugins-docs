@@ -41,7 +41,7 @@ if (!example && /'Your Plugin'/.test(configText)) {
 if (siteConfig.manuals.length === 0) errors.push(`${where(configFile)}  manuals[] needs at least one entry`);
 
 for (const manual of siteConfig.manuals) {
-  for (const item of [{ src: manual.coverImage }, { src: manual.theme?.scene?.image }, ...(manual.gallery ?? [])]) {
+  for (const item of [{ src: manual.coverImage }, ...(manual.gallery ?? [])]) {
     for (const path of [item.src, item.poster]) {
       if (path?.startsWith('/') && !existsSync(join(root, 'public', path))) {
         errors.push(`${where(configFile)}  ${manual.id}: missing file public${path}`);
@@ -64,7 +64,7 @@ if (siteConfig.features.devConsole) routes.add('/dev');
 
 /** React blocks do nothing without a `client:` directive; Astro blocks must not have one. */
 const ISLANDS = new Set();
-for (const folder of ['docs', 'media', 'motion', 'fx']) {
+for (const folder of ['docs', 'media']) {
   for (const name of readdirSync(join(root, 'src/components', folder))) {
     if (/^[A-Z].*\.tsx$/.test(name) && name !== 'Lightbox.tsx') ISLANDS.add(name.replace('.tsx', ''));
   }

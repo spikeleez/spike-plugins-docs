@@ -1,12 +1,10 @@
 /**
  * Spike Plugins documentation.
- * One entry in `manuals` per plugin: it appears in the list, in the switcher of the docs and, ordered by
- * the date of its newest release note, in the carousel of the home page.
+ * One entry in `manuals` per plugin: it appears in the lists and in the switcher of the docs, the newest
+ * release first on the home page.
  * All options are described in `types.ts`; `examples/site.config.ts` shows every one filled in.
  */
 import type { SiteConfig } from './types';
-import { gameplayCommonUI } from './themes/gameplay-common-ui.ts';
-import { tweenMotion } from './themes/tween-motion.ts';
 
 export const siteConfig: SiteConfig = {
   site: {
@@ -32,27 +30,14 @@ export const siteConfig: SiteConfig = {
   theme: {
     defaultMode: 'dark',
     allowToggle: true,
-    accent: 'custom',
-  },
-
-  motion: {
-    level: 'full',
-    allowToggle: true,
-    scrollWeight: true,
-    reveal: true,
-    tilt: true,
-    float: false,
-    pageTransitions: true,
   },
 
   features: {
     smoothScroll: true,
-    particles: true,
     search: true,
     toc: true,
     prevNext: true,
     copyCode: true,
-    scrollProgress: true,
     keyboardNav: true,
     devConsole: false,
   },
@@ -69,7 +54,6 @@ export const siteConfig: SiteConfig = {
       engineVersions: ['UE 5.7', 'UE 5.8', 'UE 5.9'],
       entryHref: '/docs/gameplay-common-ui/overview',
       coverImage: '/media/gameplay-common-ui/cover.jpg',
-      theme: gameplayCommonUI,
       gallery: [
         {
           src: '/media/gameplay-common-ui/showcase.mp4',
@@ -131,7 +115,6 @@ export const siteConfig: SiteConfig = {
       engineVersions: ['UE 5.9'],
       entryHref: '/docs/tween-motion/overview',
       coverImage: '/media/tween-motion/cover.jpg',
-      theme: tweenMotion,
       gallery: [
         {
           src: '/media/tween-motion/showcase.mp4',
@@ -187,10 +170,9 @@ export const siteConfig: SiteConfig = {
   ],
 
   nav: [
-    { label: 'Home', href: '/', icon: 'home', shortcut: 'g' },
-    { label: 'All plugins', shortLabel: 'Plugins', href: '/hub', icon: 'grid', shortcut: 'h', requires: 'hub' },
-    { label: 'Documentation', shortLabel: 'Docs', href: '/docs', icon: 'book', shortcut: 'd' },
-    { label: 'Changelog', shortLabel: 'Log', href: '/changelog', icon: 'clock', shortcut: 'c' },
+    { label: 'Plugins', href: '/hub', shortcut: 'h', requires: 'hub' },
+    { label: 'Documentation', href: '/docs', shortcut: 'd' },
+    { label: 'Changelog', href: '/changelog', shortcut: 'c' },
   ],
 
   // `section` in the frontmatter of a page picks one of these. Empty sections stay hidden.

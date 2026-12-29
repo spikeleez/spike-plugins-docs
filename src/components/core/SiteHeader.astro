@@ -1,0 +1,104 @@
+---
+/** Top bar of every page, and the navigation drawer of small screens (native <dialog>). */
+import { siteConfig, type ManualProjectConfig } from '@config/site';
+import { getNavItems, isNavItemActive } from '@utils/nav';
+import { withBase } from '@utils/url';
+import DocsMenu from '@components/docs-shell/DocsMenu.astro';
+import BrandMark from './BrandMark.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  /** Manual being read; the drawer then lists its pages */
+  manual?: ManualProjectConfig;
+}
+
+const { manual } = Astro.props;
+const { site, features, theme } = siteConfig;
+const items = getNavItems().map((item) => ({
+  ...item,
+  current: isNavItemActive(Astro.url.pathname, item) ? ('page' as const) : undefined,
+  link: {
+    href: withBase(item.href),
+    target: item.external ? '_blank' : undefined,
+    rel: item.external ? 'noopener noreferrer' : undefined,
+  },
+}));
+const isDiscord = /discord\.(gg|com)/.test(site.support?.href ?? '');
+---
+
+<header class="site-header">
+  <div class="site-bar">
+    <a href={withBase('/')} class="brand" aria-label={`${site.name} home`}>
+      <BrandMark />
+      <span>{site.name}</span>
+    </a>
+
+    <nav class="site-nav desktop-only" aria-label="Primary">
+      {
+        items.map(({ label, shortcut, current, link }) => (
+          <a {...link} aria-current={current} data-shortcut={features.keyboardNav ? shortcut : undefined}>
+            {label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="site-tools">
+      {
+        features.search && (
+          <>
+            <button type="button" class="search-trigger desktop-only" data-open-search>
+              <Icon name="search" size={15} />
+              <span>Search</span>
+              <kbd class="kbd" data-search-kbd>Ctrl K</kbd>
+            </button>
+            <button type="button" class="icon-btn mobile-only" aria-label="Search" data-open-search>
+              <Icon name="search" />
+            </button>
+          </>
+        )
+      }
+      {
+        site.support && (
+          <a
+            href={withBase(site.support.href)}
+            class="icon-btn desktop-only"
+            aria-label={site.support.label}
+            title={site.support.label}
+            target={site.support.external ? '_blank' : undefined}
+            rel={site.support.external ? 'noopener noreferrer' : undefined}
+          >
+            <Icon name={isDiscord ? 'discord' : 'help'} />
+          </a>
+        )
+      }
+      {
+        theme.allowToggle && (
+          <button type="button" class="icon-btn theme-toggle" aria-label="Switch between dark and light" title="Dark or light" data-toggle-theme>
+            <Icon name="sun" class="theme-sun" />
+            <Icon name="moon" class="theme-moon" />
+          </button>
+        )
+      }
+      <button type="button" class="icon-btn mobile-only" aria-label="Open navigation" aria-haspopup="dialog" data-open-dialog="nav-drawer">
+        <Icon name="menu" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog id="nav-drawer" class="drawer" aria-label="Navigation" data-lenis-prevent>
+  <div class="drawer-head">
+    <span class="brand">
+      <BrandMark />
+      <span>{site.name}</span>
+    </span>
+    <button type="button" class="icon-btn" aria-label="Close navigation" data-close-dialog>
+      <Icon name="close" />
+    </button>
+  </div>
+  <nav class="drawer-nav" aria-label="Primary">
+    {items.map(({ label, current, link }) => <a {...link} aria-current={current}>{label}</a>)}
+  </nav>
+  {manual && <DocsMenu manual={manual} />}
+</dialog>

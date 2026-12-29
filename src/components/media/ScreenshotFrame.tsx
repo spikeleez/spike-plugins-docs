@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { Maximize2 } from 'lucide-react';
+import { ArrowsOutSimpleIcon } from '@phosphor-icons/react/dist/ssr/ArrowsOutSimple';
 import { withBase } from '@utils/url';
-import WindowDots from '@components/ui/WindowDots';
 import Lightbox from './Lightbox';
 
 export interface ScreenshotFrameProps {
@@ -18,8 +17,6 @@ export interface ScreenshotFrameProps {
   chrome?: 'editor' | 'clean';
   /** Allow click-to-inspect in the fullscreen Lightbox */
   lightbox?: boolean;
-  /** Turn towards the pointer in 3D */
-  tilt?: boolean;
   /** Set on above-the-fold images */
   priority?: boolean;
 }
@@ -32,7 +29,6 @@ export default function ScreenshotFrame({
   meta,
   chrome = 'editor',
   lightbox = true,
-  tilt = true,
   priority = false,
 }: ScreenshotFrameProps) {
   const [open, setOpen] = useState(false);
@@ -48,10 +44,9 @@ export default function ScreenshotFrame({
   );
 
   return (
-    <figure className="frame kit-block" data-tilt={tilt ? '' : undefined}>
+    <figure className="frame kit-block">
       {chrome === 'editor' && (
         <div className="frame-head">
-          <WindowDots />
           <span className="frame-title">{windowTitle || alt}</span>
           {meta && <code className="frame-meta">{meta}</code>}
         </div>
@@ -66,7 +61,7 @@ export default function ScreenshotFrame({
         >
           {image}
           <span className="frame-hint" aria-hidden="true">
-            <Maximize2 size="0.875rem" /> Full screen
+            <ArrowsOutSimpleIcon size="0.875rem" /> Full screen
           </span>
         </button>
       ) : (

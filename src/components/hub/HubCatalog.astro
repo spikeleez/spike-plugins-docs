@@ -1,8 +1,8 @@
 ---
 /**
  * Filterable list of plugins. Cards are static HTML: without JavaScript the full
- * list stays usable and only the toolbar is hidden. One plugin needs no filters, and
- * its card takes the whole row.
+ * list stays usable and only the toolbar is hidden. The filters
+ * appear from the fifth plugin on.
  */
 import type { ManualProjectConfig } from '@config/site';
 import Icon from '@components/core/Icon.astro';
@@ -21,7 +21,7 @@ const engines = [...new Set(manuals.flatMap((m) => m.engineVersions))].sort((a, 
 ---
 
 <div data-hub>
-  {manuals.length > 1 && (
+  {manuals.length > 4 && (
   <div class="hub-tools" hidden data-hub-tools>
     <div class="hub-cats" role="group" aria-label="Category">
       <button type="button" class="pill" data-filter="" aria-pressed="true">All</button>
@@ -63,8 +63,6 @@ const engines = [...new Set(manuals.flatMap((m) => m.engineVersions))].sort((a, 
 </div>
 
 <script>
-  import { rearrange } from '../../scripts/rearrange';
-
   document.querySelectorAll<HTMLElement>('[data-hub]').forEach((hub) => {
     const tools = hub.querySelector<HTMLElement>('[data-hub-tools]');
     if (!tools) return;
@@ -93,22 +91,19 @@ const engines = [...new Set(manuals.flatMap((m) => m.engineVersions))].sort((a, 
       empty.hidden = visible > 0;
     };
 
-    const grid = hub.querySelector<HTMLElement>('.hub-grid')!;
-    const applyAnimated = () => rearrange(grid, cards, apply);
-
     pills.forEach((pill) =>
       pill.addEventListener('click', () => {
         category = pill.dataset.filter ?? '';
-        applyAnimated();
+        apply();
       })
     );
-    input.addEventListener('input', applyAnimated);
-    select?.addEventListener('change', applyAnimated);
+    input.addEventListener('input', apply);
+    select?.addEventListener('change', apply);
     hub.querySelector('[data-hub-reset]')?.addEventListener('click', () => {
       category = '';
       input.value = '';
       if (select) select.value = '';
-      applyAnimated();
+      apply();
       input.focus();
     });
 

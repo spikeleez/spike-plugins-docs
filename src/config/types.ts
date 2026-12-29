@@ -1,11 +1,6 @@
 /** Shape of `site.config.ts`. Every option is documented here; editors show it on hover. */
 
-import type { IconName } from './icons';
-
 export type ThemeMode = 'dark' | 'light' | 'system';
-export type AccentPreset = 'amber' | 'cobalt' | 'emerald' | 'crimson' | 'custom';
-
-export type MotionLevel = 'full' | 'subtle' | 'off';
 
 export interface LinkItem {
   label: string;
@@ -13,12 +8,8 @@ export interface LinkItem {
   external?: boolean;
 }
 
-/** Destination in the Command Rail (desktop) and the navigation drawer (mobile). */
+/** Destination in the top bar and in the navigation drawer of small screens. */
 export interface NavItem extends LinkItem {
-  /** Icon drawn in the rail. Add new ones in `src/config/icons.ts`. */
-  icon: IconName;
-  /** Short label for the mobile drawer tabs (falls back to `label`) */
-  shortLabel?: string;
   /** Single letter pressed after `G` to jump here (e.g. "h" -> `G` then `H`) */
   shortcut?: string;
   /** Path prefix that marks the item as active (defaults to `href`) */
@@ -34,8 +25,6 @@ export interface AnnouncementConfig {
   message: string;
   linkLabel?: string;
   href?: string;
-  /** Defaults to the accent of the current page */
-  accent?: AccentPreset;
 }
 
 export interface SidebarSectionConfig {
@@ -52,84 +41,6 @@ export interface ManualMedia {
   caption?: string;
   /** Still shown before a video starts, and in the film strip */
   poster?: string;
-}
-
-/** Colors of a plugin theme, for one mode. Any CSS color works. */
-export interface ThemePalette {
-  /** Behind everything; the scene fades into it */
-  canvas: string;
-  /** Panels that float over the scene (sidebar, text, page tools). Keep it at 85% opacity or more */
-  panel: string;
-  /** Solid surfaces: cards, menus, dialogs */
-  surface: string;
-  elevated: string;
-  inset: string;
-  text: string;
-  textSecondary: string;
-  textMuted: string;
-  /** Hairlines are mixed from this color */
-  line: string;
-  accent: string;
-  accentHover: string;
-  /** The accent as text: needs 4.5:1 on `surface` */
-  accentText: string;
-  /** Text on an accent fill */
-  accentInk: string;
-  /** How much the canvas covers the scene, 0 to 1 */
-  veil: number;
-}
-
-/** A point in the pixels of the scene image. */
-export type ScenePoint = [x: number, y: number];
-
-/** A light of the picture that comes alive: it switches on when the plugin opens, then breathes. */
-export type SceneLight =
-  | { kind: 'strip'; from: ScenePoint; to: ScenePoint; color: string; width: number }
-  | { kind: 'ring'; at: ScenePoint; radius: number; color: string; width: number }
-  | { kind: 'glow'; at: ScenePoint; radius: number; color: string };
-
-export interface SceneParticles {
-  /** `dust` floats everywhere, `embers` rise from the points in `from` */
-  kind: 'dust' | 'embers';
-  /** Number on a 1600x900 window */
-  count: number;
-  colors: string[];
-  from?: ScenePoint[];
-}
-
-export interface ManualScene {
-  /** Wide picture inside `public/`, without text or UI in it */
-  image: string;
-  /** Size of the picture that the points below are measured in */
-  size: [width: number, height: number];
-  /** Part of the picture that stays visible on every screen, 0 to 1 */
-  focus?: [x: number, y: number];
-  lights?: SceneLight[];
-  particles?: SceneParticles[];
-  /** Brightness of lights and particles while the page is read, 0 to 1 (default 0.5). The arrival is always bright. */
-  strength?: number;
-  /** How far the scene steps back behind a page of text, 0 to 1 (default 0.55). The first page shows more of it. */
-  quiet?: number;
-}
-
-/**
- * Look of a plugin. Its pages take these colors, shapes and scene, and opening the plugin turns the
- * site into it. Write one per plugin in `src/config/themes/`.
- */
-export interface ManualTheme {
-  dark: ThemePalette;
-  light: ThemePalette;
-  shape: {
-    /** Corners of the large panels, in px */
-    panel: number;
-    /** Corners of cards, code and media, in px */
-    card: number;
-    /** Buttons, search and menu entries */
-    controls: 'pill' | 'soft' | 'sharp';
-  };
-  /** `caps` sets the title of the first page in capitals */
-  titles?: 'caps';
-  scene?: ManualScene;
 }
 
 export interface ManualProjectConfig {
@@ -153,15 +64,11 @@ export interface ManualProjectConfig {
   coverImage?: string;
   /** Captures and clips for the fullscreen viewer, after the cover */
   gallery?: ManualMedia[];
-  /** Optional per-manual accent color override */
-  accent?: AccentPreset;
-  /** Colors, shapes and animated scene of its pages. Wins over `accent`. */
-  theme?: ManualTheme;
   /** Optional Fab / Marketplace / Repo URL */
   externalUrl?: string;
   /** Label of the button to `externalUrl` (default: "Get the plugin") */
   externalLabel?: string;
-  /** Page or download of a demo. The home page shows a "Try the demo" button for it. */
+  /** Page or download of a demo. The banner of the plugin shows a "Try the demo" button for it. */
   demoHref?: string;
 }
 
@@ -176,13 +83,11 @@ export interface SiteConfig {
     name: string;
     /** 1–3 characters drawn in the brand mark when no `logoSrc` is set */
     mark: string;
-    /** Version shown next to the breadcrumb (e.g. "v2.0") */
-    badge?: string;
     /** Name of the multi-manual catalog at `/hub` */
     hubLabel: string;
     /** `auto` opens the catalog from the second manual on, `always` from the first */
     hub?: 'auto' | 'always';
-    /** Where readers get help. Shown in the page tools of every doc and on the home page. */
+    /** Where readers get help. Shown in the top bar and in the page tools of every doc. */
     support?: LinkItem;
     /** Concise tagline for meta tags and hero defaults */
     tagline: string;
@@ -221,57 +126,32 @@ export interface SiteConfig {
   theme: {
     defaultMode: ThemeMode;
     allowToggle: boolean;
-    /** Built-in accent palette defined in `src/styles/tokens.css` */
-    accent: AccentPreset;
-  };
-
-  /**
-   * Spatial motion: how alive the site feels. Every part works on its own, and
-   * `prefers-reduced-motion` always wins. Fine-tune weights in `src/config/motion.ts`.
-   */
-  motion: {
-    /** Starting level: `subtle` shortens every movement, `off` ships a still site */
-    level: MotionLevel;
-    /** Let readers pick their own level in the Appearance panel */
-    allowToggle: boolean;
-    /** Scrolling pushes elements up and down, each with its own weight */
-    scrollWeight: boolean;
-    /** Content below the fold rises into place when first seen */
-    reveal: boolean;
-    /** Cards turn towards the pointer in 3D */
-    tilt: boolean;
-    /** Elements marked with `data-float` hover while idle (`full` level only) */
-    float: boolean;
-    /** Animated navigation between pages, theme switch and hub filter */
-    pageTransitions: boolean;
   };
 
   /**
    * Toggle kit capabilities globally without editing component code.
-   * Every animation & particle feature also respects `prefers-reduced-motion`.
    */
   features: {
+    /** Eased wheel scrolling (Lenis). The only motion of the site; off with `prefers-reduced-motion` */
     smoothScroll: boolean;
-    particles: boolean;
     search: boolean;
     toc: boolean;
     prevNext: boolean;
     copyCode: boolean;
-    scrollProgress: boolean;
     /** `G` + letter navigation, `/` to search */
     keyboardNav: boolean;
     /** Optional `/dev` maintainer page (static: it stores nothing and asks for no login) */
     devConsole: boolean;
   };
 
-  /** Site-wide banner above the workspace bar. Draft it visually in `/dev`. */
+  /** Site-wide banner above the top bar. Draft it visually in `/dev`. */
   announcement?: AnnouncementConfig;
 
   /**
    * Documentation Manuals (Single-Plugin OR Multi-Plugin Hub).
    * - Keep 1 entry for a focused single-plugin docs site.
    * - Add multiple entries to run a unified studio Documentation Hub with
-   *   scoped sidebars, per-manual accent colors, and the `/hub` directory.
+   *   scoped topics and sidebars, and the `/hub` directory.
    */
   manuals: ManualProjectConfig[];
 

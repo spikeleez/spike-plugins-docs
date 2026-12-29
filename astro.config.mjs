@@ -5,6 +5,7 @@ import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
+import { monoDark, monoLight } from './code-theme.mjs';
 import { breakPoints, isCpp, isTypeName, tokenizeCpp } from './src/utils/cpp.ts';
 
 /**
@@ -110,22 +111,11 @@ const el = (tagName, properties, children = []) => ({
 // Trailing `// [!code ++]`, `# [!code --]`, `<!-- [!code ++] -->`, ...
 const DIFF_MARKER = /\s*(?:\/\/|\/\*|#|;|--|<!--)?\s*\[!code (\+\+|--)\]\s*(?:\*\/|-->)?\s*$/;
 
-/** One Light colors that miss 4.5:1 on our light code background, darkened in hue. */
-const LIGHT_CONTRAST = {
-  '#A0A1A7': '#6B7280',
-  '#50A14F': '#2F7034',
-  '#C18401': '#8F5505',
-  '#986801': '#855A00',
-  '#E45649': '#B8322A',
-  '#0184BC': '#0B6C8F',
-  '#4078F2': '#2A5FD0',
-};
-
 /**
  * Zero-dependency Shiki transformer that renders every fence as an IDE window
  * at build time (no layout shift, works without JavaScript):
  * - `title="Source/MyPlugin/MyActor.h"` -> filename in the header
- * - the language as a colored badge, next to the filename or on its own
+ * - the language, next to the filename or on its own
  * - `{2,5-8}` -> highlighted lines
  * - line numbers on blocks of 3+ lines (`no-numbers` hides, `numbers` forces)
  * - `diff` fences, or `// [!code ++]` / `// [!code --]` markers -> added/removed lines
@@ -143,14 +133,6 @@ const ideCodeTransformer = {
     this.meta.diffLines = diff;
     this.meta.highlighted = parseHighlightLines(this.options.meta?.__raw);
     return lines.join('\n');
-  },
-  span(node) {
-    const { style } = node.properties;
-    if (typeof style !== 'string') return;
-    node.properties.style = style.replace(
-      /(--shiki-light:)(#[0-9a-f]{6})/i,
-      (_, name, color) => name + (LIGHT_CONTRAST[color.toUpperCase()] ?? color)
-    );
   },
   line(node, lineNumber) {
     if (this.meta.highlighted?.has(lineNumber)) node.properties['data-highlighted'] = '';
@@ -181,15 +163,9 @@ const ideCodeTransformer = {
       pre.properties['data-line-numbers'] = '';
     }
 
-    const dots = el('span', { class: 'window-dots', 'aria-hidden': 'true' }, [
-      el('i', {}),
-      el('i', {}),
-      el('i', {}),
-    ]);
     // Diagrams and console output have no language worth a badge
     const badge = isPlain && label === 'Text' ? [] : [el('span', { class: 'code-lang', 'data-lang': label }, [label])];
     const header = el('div', { class: 'code-head', 'data-pagefind-ignore': '' }, [
-      dots,
       ...badge,
       el('span', { class: 'code-title' }, title ? [title] : []),
       el('button', { type: 'button', class: 'copy-btn', 'data-copy-code': '' }, ['Copy']),
@@ -325,7 +301,7 @@ export default defineConfig({
   base,
   output: 'static',
   trailingSlash: 'ignore',
-  // Pages load while the pointer is still over the link, so transitions start at once
+  // Pages load while the pointer is still over the link, so the next one opens at once
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   integrations: [
     react(),
@@ -337,8 +313,8 @@ export default defineConfig({
     processor: satteri({ hastPlugins: [markdownBasePath, inlineCpp, typeHeadings, referenceTables] }),
     shikiConfig: {
       themes: {
-        dark: 'one-dark-pro',
-        light: 'one-light',
+        dark: monoDark,
+        light: monoLight,
       },
       defaultColor: false,
       wrap: false,

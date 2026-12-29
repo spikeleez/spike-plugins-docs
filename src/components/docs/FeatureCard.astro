@@ -1,4 +1,5 @@
 ---
+import Icon from '@components/core/Icon.astro';
 import { withBase } from '@utils/url';
 
 interface Props {
@@ -17,11 +18,13 @@ const Tag = href ? 'a' : 'div';
 <Tag
   href={href ? withBase(href) : undefined}
   class="feature-card"
-  data-tilt
   target={external ? '_blank' : undefined}
   rel={external ? 'noopener noreferrer' : undefined}
 >
   {eyebrow && <span class="eyebrow">{eyebrow}</span>}
-  <h3>{title}</h3>
+  <h3>
+    {title}
+    {href && <Icon name={external ? 'external' : 'arrow'} size={15} />}
+  </h3>
   <p>{description}</p>
 </Tag>

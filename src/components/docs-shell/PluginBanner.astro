@@ -1,0 +1,49 @@
+---
+/** Top of the first page of a plugin: which plugin this is, for which engines, and its cover. */
+import type { ManualProjectConfig } from '@config/site';
+import Icon from '@components/core/Icon.astro';
+import FullscreenButton from '@components/media/FullscreenButton';
+import { getManualMedia } from '@utils/docs';
+import { formatEngineRange } from '@utils/nav';
+import { withBase } from '@utils/url';
+
+interface Props {
+  manual: ManualProjectConfig;
+  title: string;
+}
+
+const { manual, title } = Astro.props;
+---
+
+<header class="plugin-banner" data-pagefind-body data-pagefind-filter={`manual:${manual.id}`}>
+  <div class="plugin-banner-inner">
+    <div class="plugin-banner-text">
+      <p class="eyebrow" data-pagefind-ignore>{manual.category}</p>
+      <h1 data-pagefind-meta="title">{title}</h1>
+      <p class="lead">{manual.tagline}</p>
+      <p class="facts" data-pagefind-ignore>
+        <span>Version {manual.version}</span>
+        <span>{formatEngineRange(manual.engineVersions)}</span>
+      </p>
+      <div class="actions" data-pagefind-ignore>
+        {
+          manual.externalUrl && (
+            <a href={manual.externalUrl} class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+              {manual.externalLabel ?? 'Get the plugin'}
+              <Icon name="external" size={15} />
+            </a>
+          )
+        }
+        {manual.demoHref && <a href={withBase(manual.demoHref)} class="btn btn-secondary">Try the demo</a>}
+      </div>
+    </div>
+    {
+      manual.coverImage && (
+        <div class="plugin-banner-cover">
+          <img src={withBase(manual.coverImage)} alt={`${manual.name} cover`} width="1920" height="1080" fetchpriority="high" />
+          <FullscreenButton client:idle items={getManualMedia(manual)} title={manual.name} />
+        </div>
+      )
+    }
+  </div>
+</header>

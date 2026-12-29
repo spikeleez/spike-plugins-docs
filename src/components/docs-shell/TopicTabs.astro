@@ -1,0 +1,24 @@
+---
+/** The topics of a manual, as tabs under the top bar. Each one opens the first page of its topic. */
+import type { SidebarGroup } from '@utils/docs';
+import { withBase } from '@utils/url';
+
+interface Props {
+  groups: SidebarGroup[];
+  active: string;
+}
+
+const { groups, active } = Astro.props;
+---
+
+<nav class="topic-bar desktop-only" aria-label="Topics">
+  <div class="topic-tabs">
+    {
+      groups.map((group) => (
+        <a href={withBase(group.items[0].slug)} aria-current={group.id === active ? 'true' : undefined}>
+          {group.label}
+        </a>
+      ))
+    }
+  </div>
+</nav>

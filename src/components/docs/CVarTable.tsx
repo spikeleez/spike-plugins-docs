@@ -1,7 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
-import { Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/ssr/MagnifyingGlass';
 import { useCopy } from '@components/ui/useCopy';
-import { useSmoothHeight } from '@components/ui/useSmoothHeight';
 
 export interface CVarItem {
   /** Console variable name (e.g. "r.MyPlugin.Quality") */
@@ -42,15 +41,13 @@ export default function CVarTable({ items, title = 'Console variables' }: CVarTa
       `${item.name} ${item.description} ${item.category ?? ''}`.toLowerCase().includes(q)
   );
 
-  const rootRef = useRef<HTMLElement>(null);
-  useSmoothHeight(rootRef, filtered.map((item) => item.name).join());
 
   return (
-    <section ref={rootRef} className="cvars kit-block" aria-label={title}>
+    <section className="cvars kit-block" aria-label={title}>
       <div className="cvars-bar">
         <strong>{title}</strong>
         <label className="filter-input">
-          <Search size="0.8125rem" aria-hidden="true" />
+          <MagnifyingGlassIcon size="0.8125rem" aria-hidden="true" />
           <input
             type="search"
             value={query}

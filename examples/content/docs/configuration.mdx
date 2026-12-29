@@ -34,25 +34,13 @@ export const siteConfig: SiteConfig = {
   theme: {
     defaultMode: 'dark',
     allowToggle: true,
-    accent: 'amber', // 'amber' | 'cobalt' | 'emerald' | 'crimson' | 'custom'
-  },
-  motion: {
-    level: 'full', // 'full' | 'subtle' | 'off'
-    allowToggle: true,
-    scrollWeight: true,
-    reveal: true,
-    tilt: true,
-    float: false,
-    pageTransitions: true,
   },
   features: {
     smoothScroll: true,
-    particles: true,
     search: true,
     toc: true,
     prevNext: true,
     copyCode: true,
-    scrollProgress: true,
     keyboardNav: true,
     devConsole: true,
   },
@@ -68,13 +56,7 @@ export const siteConfig: SiteConfig = {
       name: 'smoothScroll',
       type: 'boolean',
       default: 'true',
-      description: 'Enables Lenis smooth wheel scrolling. Always disabled when motion is off.',
-    },
-    {
-      name: 'particles',
-      type: 'boolean',
-      default: 'true',
-      description: 'Enables the ambient Canvas 2D particle field on the landing hero.',
+      description: 'Enables Lenis smooth wheel scrolling. Off when the system asks for reduced motion.',
     },
     {
       name: 'search',
@@ -101,12 +83,6 @@ export const siteConfig: SiteConfig = {
       description: 'Shows the Copy button on Markdown/MDX code windows.',
     },
     {
-      name: 'scrollProgress',
-      type: 'boolean',
-      default: 'true',
-      description: 'Displays a 2px reading progress bar under the workspace bar on documentation pages.',
-    },
-    {
       name: 'keyboardNav',
       type: 'boolean',
       default: 'true',
@@ -116,28 +92,22 @@ export const siteConfig: SiteConfig = {
       name: 'devConsole',
       type: 'boolean',
       default: 'true',
-      description: 'Publishes /dev, a static helper that drafts config snippets. Set to false to remove the route and its rail icon.',
+      description: 'Publishes /dev, a static helper that drafts config snippets. Set to false to remove the route.',
     },
   ]}
 />
 
-## Motion
-
-`motion.level` sets how strong the movement is when a reader first arrives, and each effect has its own switch. See [Motion, Scroll & Particles](/docs/components/motion-and-particles) for what each one does.
-
 ## Navigation
 
-Each `nav` entry is a destination in the command rail on desktop and in the drawer on mobile:
+Each `nav` entry is a destination in the top bar on desktop and in the drawer on mobile:
 
 ```ts title="src/config/site.config.ts"
 nav: [
-  { label: 'Home', href: '/', icon: 'home', shortcut: 'g' },
+  { label: 'Home', href: '/', shortcut: 'g' },
   {
     label: 'Documentation',
-    shortLabel: 'Docs',          // used in the mobile drawer
     href: '/docs/getting-started',
     match: '/docs',              // path prefix that marks it active
-    icon: 'book',                // add more in src/config/icons.ts
     shortcut: 'd',               // press G, then D
   },
 ],
@@ -160,7 +130,6 @@ manuals: [
     status: 'stable',
     engineVersions: ['UE 5.4', 'UE 5.5'],
     entryHref: '/docs/lumenforge/install',
-    accent: 'cobalt',
   },
 ],
 ```

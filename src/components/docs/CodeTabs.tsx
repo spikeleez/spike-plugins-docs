@@ -1,9 +1,6 @@
-import { Fragment, useId, useMemo, useRef, useState } from 'react';
-import WindowDots from '@components/ui/WindowDots';
+import { Fragment, useId, useMemo, useState } from 'react';
 import { handleTabKeys } from '@components/ui/tabs';
 import { useCopy } from '@components/ui/useCopy';
-import { useSmoothHeight } from '@components/ui/useSmoothHeight';
-import { useTabMarker } from '@components/ui/useTabMarker';
 import { highlightLine } from './highlight';
 
 export interface CodeTabItem {
@@ -27,10 +24,6 @@ export default function CodeTabs({ items, defaultIndex = 0, showLineNumbers = tr
   const [active, setActive] = useState(defaultIndex);
   const { copied, copy } = useCopy();
   const id = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const tabsRef = useRef<HTMLDivElement>(null);
-  useSmoothHeight(rootRef, active);
-  useTabMarker(tabsRef, active);
 
   const current = items[active] ?? items[0];
   const language = (current?.language ?? 'text').toLowerCase();
@@ -42,11 +35,9 @@ export default function CodeTabs({ items, defaultIndex = 0, showLineNumbers = tr
   if (!current) return null;
 
   return (
-    <div ref={rootRef} className="code-window kit-block">
+    <div className="code-window kit-block">
       <div className="code-head code-head-tabs">
-        <WindowDots />
         <div
-          ref={tabsRef}
           className="code-tabs"
           role="tablist"
           aria-label="Code variants"
@@ -67,7 +58,7 @@ export default function CodeTabs({ items, defaultIndex = 0, showLineNumbers = tr
             </button>
           ))}
         </div>
-        {current.filename && <span className="code-title" data-swap="">{current.filename}</span>}
+        {current.filename && <span className="code-title">{current.filename}</span>}
         <button
           type="button"
           className="copy-btn"
@@ -85,7 +76,7 @@ export default function CodeTabs({ items, defaultIndex = 0, showLineNumbers = tr
         tabIndex={0}
         data-line-numbers={showLineNumbers && language !== 'text' && language !== 'bash' ? '' : undefined}
       >
-        <code data-swap="">
+        <code>
           {lines.map((line, idx) => (
             // The newline sits between lines, as in Shiki, so selecting text copies it once
             <Fragment key={idx}>

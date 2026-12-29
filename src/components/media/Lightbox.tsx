@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Maximize, Minimize, Play, X } from 'lucide-react';
+import { ArrowsInIcon } from '@phosphor-icons/react/dist/ssr/ArrowsIn';
+import { ArrowsOutIcon } from '@phosphor-icons/react/dist/ssr/ArrowsOut';
+import { CaretLeftIcon } from '@phosphor-icons/react/dist/ssr/CaretLeft';
+import { CaretRightIcon } from '@phosphor-icons/react/dist/ssr/CaretRight';
+import { PlayIcon } from '@phosphor-icons/react/dist/ssr/Play';
+import { XIcon } from '@phosphor-icons/react/dist/ssr/X';
 import { withBase } from '@utils/url';
 
 export interface LightboxItem {
@@ -137,12 +142,12 @@ export default function Lightbox({
             )}
             {canFull && (
               <button type="button" onClick={toggleFull} aria-label={full ? 'Exit full screen' : 'Full screen'}>
-                {full ? <Minimize size="0.9375rem" /> : <Maximize size="0.9375rem" />}
+                {full ? <ArrowsInIcon size="0.9375rem" /> : <ArrowsOutIcon size="0.9375rem" />}
                 <span>{full ? 'Exit full screen' : 'Full screen'}</span>
               </button>
             )}
             <button type="button" onClick={() => dialogRef.current?.close()}>
-              <X size="0.9375rem" />
+              <XIcon size="0.9375rem" />
               Close
             </button>
           </div>
@@ -174,10 +179,10 @@ export default function Lightbox({
         {many && (
           <>
             <button type="button" className="lightbox-nav" data-dir="prev" aria-label="Previous" onClick={() => step(-1)}>
-              <ChevronLeft size="1.375rem" />
+              <CaretLeftIcon size="1.375rem" />
             </button>
             <button type="button" className="lightbox-nav" data-dir="next" aria-label="Next" onClick={() => step(1)}>
-              <ChevronRight size="1.375rem" />
+              <CaretRightIcon size="1.375rem" />
             </button>
           </>
         )}
@@ -195,7 +200,7 @@ export default function Lightbox({
                   onClick={() => onIndexChange(idx)}
                 >
                   <img src={withBase(thumb.poster ?? thumb.src)} alt="" loading="lazy" />
-                  {isVideo(thumb.src) && <Play size="0.875rem" fill="currentColor" aria-hidden="true" />}
+                  {isVideo(thumb.src) && <PlayIcon size="0.875rem" weight="fill" aria-hidden="true" />}
                 </button>
               ))}
             </div>

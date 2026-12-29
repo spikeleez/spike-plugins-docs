@@ -1,57 +1,17 @@
 /**
- * Site shell behaviour: appearance, dialogs, keyboard navigation, code copy.
+ * Site shell behaviour: theme, dialogs, keyboard navigation, code copy, smooth scroll.
  * Plain DOM on purpose: it runs on every page and must stay tiny.
  */
 
-import { getMotionLevel, onMotionChange } from '@utils/motion';
-import { withTransition } from './transition';
-import './motion';
-import './glide';
-
 const root = document.documentElement;
-const THEME_KEY = 'ue-kit-theme';
-const ACCENT_KEY = 'ue-kit-accent';
-const MOTION_KEY = 'ue-kit-motion';
 
-function read(key: string): string | null {
+function write(key: string, value: string) {
   try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function write(key: string, value: string | null) {
-  try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
+    localStorage.setItem(key, value);
   } catch {
     // Storage can be blocked (private mode): the choice then lasts for this page
   }
 }
-
-/* ---- Appearance --------------------------------------------------------- */
-
-const prefersLight = window.matchMedia('(prefers-color-scheme: light)');
-
-function syncAppearance() {
-  const mode = root.dataset.themeMode ?? 'dark';
-  root.dataset.theme = mode === 'system' ? (prefersLight.matches ? 'light' : 'dark') : mode;
-
-  document.querySelectorAll<HTMLElement>('[data-set-theme]').forEach((btn) => {
-    btn.setAttribute('aria-pressed', String(btn.dataset.setTheme === mode));
-  });
-  const accent = read(ACCENT_KEY) ?? 'auto';
-  document.querySelectorAll<HTMLElement>('[data-set-accent]').forEach((btn) => {
-    btn.setAttribute('aria-pressed', String(btn.dataset.setAccent === accent));
-  });
-  document.querySelectorAll<HTMLElement>('[data-set-motion]').forEach((btn) => {
-    btn.setAttribute('aria-pressed', String(btn.dataset.setMotion === root.dataset.motion));
-  });
-}
-
-prefersLight.addEventListener('change', syncAppearance);
-syncAppearance();
 
 /* ---- Click delegation --------------------------------------------------- */
 
@@ -77,11 +37,6 @@ async function copyText(button: HTMLElement, text: string) {
   );
 }
 
-function closeAppearance() {
-  const panel = document.getElementById('appearance-popover');
-  if (panel?.matches(':popover-open')) panel.hidePopover();
-}
-
 document.addEventListener('click', (event) => {
   const target = event.target;
   if (!(target instanceof Element)) return;
@@ -96,40 +51,15 @@ document.addEventListener('click', (event) => {
     if (!el.contains(target)) el.open = false;
   });
 
-  // The Appearance panel closes on a click elsewhere. The browser's own version of this would
-  // also close it on clicks that land on a running transition (see `transition.ts`).
-  if (target !== root && !target.closest('#appearance-popover, [popovertarget="appearance-popover"]')) {
-    closeAppearance();
-  }
-
   const el = target.closest<HTMLElement>(
-    '[data-set-theme],[data-set-accent],[data-set-motion],[data-open-search],[data-open-dialog],[data-close-dialog],[data-copy-code],[data-copy-source],[data-dismiss-announcement],dialog a[href^="#"]'
+    '[data-toggle-theme],[data-open-search],[data-open-dialog],[data-close-dialog],[data-copy-code],[data-copy-source],[data-dismiss-announcement],dialog a[href^="#"]'
   );
   if (!el) return;
   if (event.detail > 0) el.dataset.byPointer = '';
 
-  if (el.dataset.setTheme) {
-    const mode = el.dataset.setTheme;
-    // The new theme opens from the button that was pressed
-    const rect = el.getBoundingClientRect();
-    root.style.setProperty('--iris-x', `${rect.left + rect.width / 2}px`);
-    root.style.setProperty('--iris-y', `${rect.top + rect.height / 2}px`);
-    write(THEME_KEY, mode);
-    withTransition('theme', () => {
-      root.dataset.themeMode = mode;
-      syncAppearance();
-    });
-  } else if (el.dataset.setAccent) {
-    const accent = el.dataset.setAccent;
-    write(ACCENT_KEY, accent === 'auto' ? null : accent);
-    withTransition('accent', () => {
-      root.dataset.accent = accent === 'auto' ? root.dataset.pageAccent : accent;
-      syncAppearance();
-    });
-  } else if (el.dataset.setMotion) {
-    root.dataset.motion = el.dataset.setMotion;
-    write(MOTION_KEY, el.dataset.setMotion);
-    syncAppearance();
+  if ('toggleTheme' in el.dataset) {
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    write('ue-kit-theme', root.dataset.theme);
   } else if ('openSearch' in el.dataset) {
     window.dispatchEvent(new CustomEvent('ue-kit:open-search'));
   } else if (el.dataset.openDialog) {
@@ -229,7 +159,6 @@ let awaitingJump = 0;
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
-    closeAppearance();
     document.querySelectorAll<HTMLDetailsElement>('details[data-switcher][open]').forEach((el) => {
       el.open = false;
       el.querySelector('summary')?.focus();
@@ -264,35 +193,19 @@ document.addEventListener('keydown', (event) => {
   awaitingJump = key === 'g' ? Date.now() : 0;
 });
 
-/* ---- Smooth scroll (optional) ------------------------------------------- */
+/* ---- Smooth scroll ------------------------------------------------------ */
 
-if (root.dataset.smoothScroll === 'true' && window.matchMedia('(pointer: fine)').matches) {
-  let lenis: import('lenis').default | undefined;
-
-  const sync = async () => {
-    if (getMotionLevel() === 'off') {
-      lenis?.destroy();
-      lenis = undefined;
-      return;
-    }
-    if (lenis) return;
-    const { default: Lenis } = await import('lenis');
-    if (lenis || getMotionLevel() === 'off') return;
-    lenis = new Lenis({
+if (
+  root.dataset.smoothScroll === 'true' &&
+  window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches
+) {
+  void import('lenis').then(({ default: Lenis }) => {
+    new Lenis({
       autoRaf: true,
-      lerp: 0.085,
+      lerp: 0.1,
       anchors: true,
       // Dialogs scroll natively, and the page behind them stays put
       prevent: () => document.querySelector('dialog[open]') !== null,
     });
-  };
-  // The page is about to jump (`navigate.ts`): whatever is left of the last wheel turn stops here
-  document.addEventListener('ue-kit:jump', () => {
-    lenis?.stop();
-    lenis?.start();
   });
-  document.addEventListener('ue-kit:page', () => lenis?.resize());
-  onMotionChange(() => void sync());
-  if ('requestIdleCallback' in window) window.requestIdleCallback(() => void sync());
-  else setTimeout(() => void sync(), 300);
 }

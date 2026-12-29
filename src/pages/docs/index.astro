@@ -14,8 +14,7 @@ const manuals = await Promise.all(
 
 <BaseLayout title="All pages" description="Every documentation page, grouped by manual and section.">
   <div class="container page">
-    <header data-enter>
-      <p class="eyebrow">Documentation</p>
+    <header class="page-head">
       <h1>All pages</h1>
     </header>
 
@@ -27,16 +26,15 @@ const manuals = await Promise.all(
 
     {
       manuals.filter(({ groups }) => groups.length > 0).map(({ manual, groups }) => (
-        <section class="manual" data-accent={manual.accent ?? siteConfig.theme.accent}>
+        <section class="manual">
           <div class="manual-title">
-            <span class="accent-dot" aria-hidden="true" />
             <h2>{manual.name}</h2>
-            <span class="tag">v{manual.version}</span>
+            <span>Version {manual.version}</span>
           </div>
           <div class="groups">
             {groups.map((group) => (
               <div>
-                <h3 class="docs-nav-label">{group.label}</h3>
+                <h3 class="menu-label">{group.label}</h3>
                 <ul>
                   {group.items.map((item) => (
                     <li>
@@ -57,44 +55,48 @@ const manuals = await Promise.all(
 </BaseLayout>
 
 <style>
-  .manual {
-    margin-top: 3.5rem;
-    padding-top: 2.5rem;
-    border-top: 1px solid var(--border-subtle);
+  .manual + .manual {
+    margin-top: 5rem;
   }
   .manual-title {
     display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    margin-bottom: 2rem;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-default);
   }
   .manual-title h2 {
     font-size: var(--text-2xl);
   }
+  .manual-title span {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
   .groups {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-    gap: 3.5rem 3rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 2.5rem 2.5rem;
   }
   ul {
     list-style: none;
   }
   li a {
     display: grid;
-    gap: 0.25rem;
-    padding: 0.9375rem 0;
-    border-top: 1px solid var(--border-subtle);
+    gap: 0.125rem;
+    padding-block: 0.625rem;
   }
   li strong {
     font-size: var(--text-md);
-    font-weight: 600;
+    font-weight: 500;
   }
   li a:hover strong {
-    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
   }
   li span {
     font-size: var(--text-sm);
-    line-height: 1.3125rem;
+    line-height: 1.45;
     color: var(--text-secondary);
   }
 </style>

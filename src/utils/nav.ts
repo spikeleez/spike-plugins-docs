@@ -17,11 +17,6 @@ export function isNavItemActive(pathname: string, item: NavItem): boolean {
   return isActivePath(pathname, item.match ?? item.href);
 }
 
-export interface Crumb {
-  label: string;
-  href?: string;
-}
-
 /** Compact "UE 5.3–5.5" label for a list of engine versions. */
 export function formatEngineRange(versions: string[]): string {
   if (versions.length === 0) return '';

@@ -1,10 +1,7 @@
-import { useId, useRef, useState } from 'react';
-import { Maximize2 } from 'lucide-react';
+import { useId, useState } from 'react';
+import { ArrowsOutSimpleIcon } from '@phosphor-icons/react/dist/ssr/ArrowsOutSimple';
 import { withBase } from '@utils/url';
 import { handleTabKeys } from '@components/ui/tabs';
-import { useCrossfade } from '@components/ui/useCrossfade';
-import { useSmoothHeight } from '@components/ui/useSmoothHeight';
-import { useTabMarker } from '@components/ui/useTabMarker';
 import Lightbox from './Lightbox';
 
 export interface RenderPassItem {
@@ -31,21 +28,14 @@ export default function RenderPassViewer({
   const [active, setActive] = useState(0);
   const [zoomed, setZoomed] = useState(false);
   const id = useId();
-  const rootRef = useRef<HTMLElement>(null);
-  const tabsRef = useRef<HTMLDivElement>(null);
-  const stackRef = useRef<HTMLSpanElement>(null);
-  useSmoothHeight(rootRef, active);
-  useCrossfade(stackRef, active);
-  useTabMarker(tabsRef, active);
   const current = passes[active];
   if (!current) return null;
 
   return (
-    <figure ref={rootRef} className="frame kit-block">
+    <figure className="frame kit-block">
       <div className="frame-head frame-head-code">
         <span className="frame-title">{windowTitle}</span>
         <div
-          ref={tabsRef}
           className="pill-tabs"
           role="tablist"
           aria-label="Render passes"
@@ -76,7 +66,7 @@ export default function RenderPassViewer({
           aria-label={`View in full screen: ${current.alt}`}
         >
           {/* All passes stay mounted so switching never flashes an empty viewport */}
-          <span ref={stackRef} className="pass-stack">
+          <span className="pass-stack">
             {passes.map((pass, idx) => (
               <img
                 key={pass.src + idx}
@@ -89,11 +79,11 @@ export default function RenderPassViewer({
             ))}
           </span>
           <span className="frame-hint" aria-hidden="true">
-            <Maximize2 size="0.875rem" /> Full screen
+            <ArrowsOutSimpleIcon size="0.875rem" /> Full screen
           </span>
         </button>
         {(current.description || current.meta) && (
-          <figcaption className="frame-caption" data-swap="">
+          <figcaption className="frame-caption">
             <span>{current.description}</span>
             {current.meta && <code>{current.meta}</code>}
           </figcaption>
