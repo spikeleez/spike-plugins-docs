@@ -1,0 +1,146 @@
+---
+title: The editor
+description: How to draw, read and organize a Narrative Graph, with the Toolbox, the Format button, the wires and every shortcut.
+manual: narrative-graph
+section: core
+order: 1
+updatedAt: 2026-12-29
+---
+import example from '@/content/graphs/narrative-graph/concept-beat.json';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import ShortcutBar from '@components/docs/ShortcutBar.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+The window works like the one of a Blueprint: the graph in the middle, the **Toolbox** with everything that fits in a narrative, the **Details** of what is selected and the **Compiler Results**. Saving and playing compile by themselves.
+
+<ScreenshotFrame
+  client:visible
+  src="/media/narrative-graph/editor-window.jpg"
+  alt="The Narrative Graph editor, with the Toolbox, the graph and the Details"
+  windowTitle="Narrative Graph editor"
+/>
+
+To create a graph, right-click in the Content Browser and choose **Narrative > Narrative Graph**.
+
+## Read the graph
+
+The colored line that crosses each node is the story, going from one pin to the other. The name is above it, and what happens is below. The color says what the node is:
+
+<FlowGraph {...example} caption="A Beat with its five lists. Blue squares are Tasks, and green ones are Conditions." />
+
+| Kind | Color | What it is | Examples |
+| --- | --- | --- | --- |
+| Beat, Story | Amber | A moment of the story, or something that changes the story itself | Narrative Beat, Reveal Narrative, nodes of your project |
+| Task | Blue | Something that happens, or that needs to happen | Wait, Spawn Actor, Play Sound |
+| Condition | Green | A question with a yes or a no | Narrative Fact, Distance |
+| Flow | Gray | Only the path | Branch, Sequence, Loop, Narrative Checkpoint, Narrative Subgraph |
+| Start And End | Red | Where it begins and how it ends | Start, Narrative Outcome |
+
+The colors are in **Project Settings > Plugins > Narrative Settings > Graph Colors**.
+
+## Put things in it
+
+- **Drag** from the Toolbox to the graph, to a pin, to a node or to one of its lists. A blue line shows where it goes.
+- The **+** of each list opens the same items. Type to find one, and press **Enter**.
+- **Double-click** an item to open its Blueprint or its code.
+- **New** creates a Task, a Condition or a node of yours, in Blueprint or C++.
+- A Condition dropped in an empty place becomes a **Branch** with it inside.
+- A key in a frame, beside an item, is its shortcut. The ones of your project have the drawing of a Blueprint.
+
+## Copy a single Task or Condition
+
+Select it inside its node, and use **Ctrl+C** or **Ctrl+X**. **Ctrl+V** puts it:
+
+- below another one, when a Task or a Condition is selected;
+- in the list of another node, when that node is selected;
+- in the empty graph, as a node of its own.
+
+**Delete** removes only what is selected, and the Beat stays. A copy also works between graphs and between projects. If it uses a Blueprint that the other project does not have, the rest is pasted and a notice says what was missing.
+
+## Organize it
+
+**Format** puts the story from left to right, with the main path in a straight line and the other ones below it. With two or more nodes selected, it only touches them. **Ctrl+Z** undoes it.
+
+**Automatic**, in the menu of the button, says what the graph does by itself:
+
+| Option | What happens |
+| --- | --- |
+| Never | Nothing |
+| New Nodes | A node created from a wire lines up with it, and never falls on top of another one. This is the default |
+| Whole Graph | Everything is organized again at each change |
+
+## The settings of the narrative
+
+With nothing selected, the Details show the graph itself:
+
+<ParamTable
+  params={[
+    { name: 'Narrative Title', type: 'FText', description: 'What the player reads about it. Without it, only its Beats appear in the interface.' },
+    { name: 'Narrative Audience', type: 'UNarrativeAudience*', default: 'None', description: 'Who takes part in it. None means every player.' },
+    { name: 'Narrative Player Policy', type: 'UNarrativePlayerPolicy*', default: 'None', description: 'What happens when its players leave, return or go to another level. None uses the one of the project.' },
+    { name: 'Narrative Awareness', type: 'ENarrativeAwareness', default: 'Aware', description: 'How much the player knows when the narrative starts.' },
+    { name: 'Active Narrative Tag', type: 'FGameplayTag', description: 'Lets the game know while this narrative is running.' },
+    { name: 'Narrative Roles', type: 'TArray<FNarrativeRole>', description: 'Roles that this narrative finds in its own way. The others are found among the actors of the level.' },
+    { name: 'Narrative Variables', type: 'FInstancedPropertyBag', description: 'What each narrative of this graph keeps only for itself.' },
+  ]}
+/>
+
+## Shortcuts
+
+<ShortcutBar
+  title="Edit"
+  items={[
+    { keys: ['F7'], action: 'Compile' },
+    { keys: ['C'], action: 'Comment around the selection' },
+    { keys: ['Q'], action: 'Straighten the wires' },
+    { keys: ['Shift', 'W A S D'], action: 'Align the nodes' },
+    { keys: ['F2'], action: 'Rename the Beat' },
+    { keys: ['Ctrl', 'C X V D'], action: 'Copy, cut, paste, duplicate', context: 'Nodes, or a single Task or Condition' },
+    { keys: ['Shift', 'Delete'], action: 'Delete, and link what was before to what was after' },
+    { keys: ['Alt', 'F'], action: 'Format the selected nodes, or the whole graph' },
+    { keys: ['Alt', 'Shift', 'F'], action: 'Format the whole graph' },
+    { keys: ['Double click'], action: 'Create a point that bends a wire', context: 'On the wire' },
+  ]}
+/>
+
+<ShortcutBar
+  title="Move around"
+  items={[
+    { keys: ['Alt', 'G'], action: 'Open the Blueprint or the code', context: 'Or double-click the node' },
+    { keys: ['Alt', '→'], action: 'Select everything that comes after' },
+    { keys: ['Alt', '←'], action: 'Select everything that comes before' },
+    { keys: ['Ctrl', '→'], action: 'Go to the next node' },
+    { keys: ['Ctrl', '←'], action: 'Go to the previous node' },
+    { keys: ['Alt', 'W'], action: 'Change the style of the wires' },
+    { keys: ['Alt', 'Shift', 'W'], action: 'Show or hide the dots that run in the wires' },
+  ]}
+/>
+
+<ShortcutBar
+  title="Hold and click to place a node"
+  items={[
+    { keys: ['T'], action: 'Narrative Beat' },
+    { keys: ['B'], action: 'Branch' },
+    { keys: ['S'], action: 'Sequence' },
+    { keys: ['J'], action: 'Join' },
+    { keys: ['L'], action: 'Loop' },
+    { keys: ['G'], action: 'Gate' },
+    { keys: ['O'], action: 'Do Once' },
+    { keys: ['R'], action: 'Reroute' },
+    { keys: ['W'], action: 'Wait' },
+    { keys: ['E'], action: 'Wait For Narrative Event' },
+    { keys: ['D'], action: 'Switch On Narrative Decision' },
+    { keys: ['X'], action: 'Narrative Outcome' },
+  ]}
+/>
+
+While you drag a wire, pressing the key is enough: the node is created already linked. To change a key, or to give one to a node of yours, use **Narrative Settings > Node Shortcuts**.
+
+## Make it yours
+
+Wires, spacing and keys are in **Editor Preferences > Plugins > Narrative Graph**. They belong to each person and change no asset. The full list is in [Settings](/docs/narrative-graph/settings).
+
+During Play the graph is read-only, because what is running depends on it. See [Watch it run](/docs/narrative-graph/debugging).
+
+To know which actors of the level use a graph, see [Who uses a narrative](/docs/narrative-graph/references-window).

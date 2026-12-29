@@ -1,0 +1,174 @@
+---
+title: Create your own Task
+description: Make a Task in Blueprint or C++, choose its outputs, title and icon, and make it survive a save and multiplayer.
+manual: narrative-graph
+section: guides
+order: 2
+updatedAt: 2026-12-29
+---
+import BlueprintGraph from '@components/docs/BlueprintGraph';
+import Callout from '@components/docs/Callout.astro';
+import CodeTabs from '@components/docs/CodeTabs';
+import ParamTable from '@components/docs/ParamTable.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+
+A Task of yours appears in the Toolbox beside the ones of the plugin, and works in the same places. There is nothing to register and no editor code to write.
+
+## In Blueprint
+
+<Steps>
+  <StepItem title="Create it">
+    In the Toolbox, **New > Narrative Task**. The Content Browser has the same option in **Narrative**.
+  </StepItem>
+  <StepItem title="Say what it does">
+    Link **On Narrative Task Enter** to your logic, and the end of it to **Finish Narrative Task**.
+  </StepItem>
+  <StepItem title="Turn values into fields">
+    Variables marked as **Instance Editable** become fields in the Details.
+  </StepItem>
+  <StepItem title="Compile">
+    The Task appears in the Toolbox. Its name, category and description are in **Class Settings**.
+  </StepItem>
+</Steps>
+
+This is a whole Task, made in Blueprint. It shows a subtitle:
+
+<BlueprintGraph
+  client:visible
+  src="/blueprints/narrative-graph/show-subtitle.txt"
+  title="BPT_ShowSubtitle: Event Graph"
+  caption="Writes a line on the screen, and waits until it goes away."
+/>
+
+```text no-numbers
+On Narrative Task Enter  >  Print String (Message, Seconds)  >  Delay (Seconds)  >  Finish Narrative Task
+```
+
+## In C++
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'Header',
+      language: 'cpp',
+      filename: 'Source/MyGame/GiveItemTask.h',
+      code: `#include "NarrativeTask.h"
+#include "GiveItemTask.generated.h"
+
+UCLASS(meta = (DisplayName = "Give Item", Category = "Inventory", NodeTitle = "Give {Item} x{Count}", NarrativeIcon = "Icons.Tag", NarrativeIconColor = "#A884FF"))
+class UGiveItemTask : public UNarrativeTask
+{
+\tGENERATED_BODY()
+
+public:
+\tUPROPERTY(EditAnywhere, Category = "Item", meta = (RequiredField))
+\tFGameplayTag Item;
+
+\tUPROPERTY(EditAnywhere, Category = "Item")
+\tint32 Count = 1;
+
+protected:
+\tvirtual void OnNarrativeTaskEnter() override;
+};`,
+    },
+    {
+      label: 'Source',
+      language: 'cpp',
+      filename: 'Source/MyGame/GiveItemTask.cpp',
+      code: `#include "GiveItemTask.h"
+
+void UGiveItemTask::OnNarrativeTaskEnter()
+{
+\tSuper::OnNarrativeTaskEnter();
+
+\tconst bool bGiven = GiveItem(GetNarrativeInstigator(), Item, Count);
+\tFinishNarrativeTask(bGiven ? NarrativePins::Completed : NarrativePins::Failed);
+}`,
+    },
+  ]}
+/>
+
+Call `Super` in the enter and exit functions, so that a Blueprint made from your Task also receives the events.
+
+## From a function
+
+Something simple does not need a class. A function of a **Function Library** can appear in the Toolbox, and its parameters become the fields. In Blueprint, check **Narrative Task** in the details of the function, under **Narrative**. In C++, it is a meta:
+
+```cpp title="InventoryLibrary.h"
+UFUNCTION(BlueprintCallable, Category = "Inventory", meta = (NarrativeTask, DisplayName = "Give Item", NodeTitle = "Give {Item} x{Count}", NarrativeIcon = "Icons.Plus"))
+static void GiveItem(AActor* Receiver, FGameplayTag Item, int32 Count = 1);
+```
+
+| The function | The Task |
+| --- | --- |
+| Returns nothing | Leaves through **Completed** |
+| Returns a `bool` | Leaves through **Completed** for a yes, and through **Failed** for a no |
+| Is latent, as **Delay** | Waits until it finishes |
+
+- **Narrative Condition**, or the `NarrativeCondition` meta, does the same for a function that returns a `bool`. A function can be both.
+- An actor is never chosen inside an asset. Use the link button beside the field: a Role, or who caused it. The compiler warns when it is empty.
+- To wait for an event, to show progress or to keep something in the save, make a Task.
+
+## How it lives
+
+| Event | When |
+| --- | --- |
+| On Narrative Task Enter | It started |
+| On Narrative Event | An event that it listens to arrived, after **Listen To Narrative Event** |
+| On Narrative Task Resume | It continues from the middle: after loading, a pause or another level. Without it, Enter comes again |
+| On Narrative Task Save | The state is about to be kept |
+| On Narrative Task Exit | Its last instant, with the reason: Completed, Failed, Aborted or Paused |
+
+| Function | What it does |
+| --- | --- |
+| Finish Narrative Task | Ends it, with one of its outcomes. Only the first call counts |
+| Set Narrative Progress | Shows "2 of 5" |
+| Show Narrative Time Left | Shows a countdown, which needs no updates |
+| Get Narrative Instigator | Who made the narrative get here |
+| Get Narrative Role | Who plays a Role in this narrative |
+| Get Narrative | The running narrative |
+
+Timers, **Delay** and events of the Task are canceled by themselves when it ends.
+
+**Wants Narrative Event** says if an event is of any use now. One that is not wanted does not arrive, and a trigger with **Wait For Narrative** is not spent on it.
+
+## What you can choose
+
+<ParamTable
+  params={[
+    { name: 'Narrative Outcomes', type: 'TArray<FName>', default: 'Completed, Failed', description: 'The ways in which it can end. Each one is an output.' },
+    { name: 'Title Format', type: 'FString', description: 'The title, with the current values, such as "Give {Item} x{Count}".' },
+    { name: 'Required Fields', type: 'TArray<FName>', description: 'Variables that cannot be left empty. The graph does not compile without them.' },
+    { name: 'Narrative Icon', type: 'FName', description: 'Any icon of the engine. Type a part of the name to find it. One of another plugin has the name of its style before it, as in NarrativeStyle|Distance.' },
+    { name: 'Narrative Icon Color', type: 'FLinearColor', description: 'Off, it is the color of its kind.' },
+    { name: 'Narrative Node Widget', type: 'TSoftClassPtr<UObject>', description: 'A widget of yours in place of the content of the node.' },
+    { name: 'Can Resume', type: 'bool', default: 'true', description: 'Turn it off when the Task makes no sense from the middle. The narrative then goes back to its last Checkpoint.' },
+    { name: 'Stays For Narrative Audience', type: 'bool', default: 'false', description: 'Who arrives after it ended also hears about it. For a Task that leaves something in the level, and never for a moment.' },
+  ]}
+/>
+
+The same choices in C++ are metas:
+
+| Meta | What it does |
+| --- | --- |
+| `NodeTitle` | The title. It accepts a field of a struct: `{NarrativeEvent.Tag}` |
+| `NarrativeIcon`, `NarrativeIconColor` | The icon, and a color such as `"#A884FF"` |
+| `RequiredField` | In a field, empty becomes an error when compiling |
+| `OnlyWrittenHere` | In a field, never offers the link button |
+| `HideFromToolbox` | Does not appear in the Toolbox. In a Function Library, it is for all of its functions |
+| `AllowOtherOptions` | In an `FString` with `GetOptions`, you can type when the list is empty |
+
+## Make it continue after a save
+
+Mark as **Save Game** (`UPROPERTY(SaveGame)`) the variables that should come back, and fill them in **On Narrative Task Save**.
+
+<Callout variant="danger" title="A Task that gives something and then waits">
+  If it gives an item in **On Narrative Task Enter** and only ends later, loading gives the item again. Use **On Narrative
+  Task Resume**, or give the item in a Task that ends at once.
+</Callout>
+
+## Show something to each player
+
+The logic of a Task runs on the server. For sound, camera or screen, use **On Narrative Audience Enter**, which runs on the machine of each player. A flash of color, for example, is one node: **Start Camera Fade**, on the **Player** that comes with the event. The details, and what to do for who arrives late, are in [Multiplayer](/docs/narrative-graph/multiplayer).

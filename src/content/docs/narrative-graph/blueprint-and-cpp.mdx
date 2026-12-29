@@ -1,0 +1,155 @@
+---
+title: Talk to the narratives
+description: Start stories, send events, ask questions and listen to changes from any Blueprint or C++ class of your game.
+manual: narrative-graph
+section: guides
+order: 1
+updatedAt: 2026-12-29
+---
+import BlueprintNode from '@components/docs/BlueprintNode.astro';
+import Callout from '@components/docs/Callout.astro';
+import CodeTabs from '@components/docs/CodeTabs';
+
+Everything goes through one point, the **Narrative Subsystem** (`UNarrativeSubsystem`). The component, the Blueprint nodes and C++ are ways to talk to it.
+
+## The nodes that you use the most
+
+<BlueprintNode
+  title="Start Narrative"
+  subtitle="Starts any graph, at any moment"
+  inputs={[
+    { name: 'In', type: 'exec' },
+    { name: 'Narrative Graph', type: 'object' },
+    { name: 'Instigator', type: 'object' },
+  ]}
+  outputs={[
+    { name: 'Out', type: 'exec' },
+    { name: 'Return Value', type: 'object' },
+  ]}
+  cppSignature="UNarrativeInstance* StartNarrative(UNarrativeGraph* NarrativeGraph, AActor* Instigator = nullptr);"
+/>
+
+It returns the running narrative, or nothing when it cannot run. The Instigator says which player started it.
+
+<BlueprintNode
+  title="Send Narrative Event"
+  subtitle="Tells every narrative that something happened"
+  inputs={[
+    { name: 'In', type: 'exec' },
+    { name: 'Narrative Event', type: 'struct' },
+    { name: 'Instigator', type: 'object' },
+    { name: 'Target', type: 'object' },
+    { name: 'Amount', type: 'int', defaultValue: '1' },
+    { name: 'Keep Until Expected', type: 'bool', defaultValue: 'false' },
+  ]}
+  outputs={[{ name: 'Out', type: 'exec' }]}
+  cppSignature="static void SendNarrativeEvent(const UObject* WorldContext, FGameplayTag NarrativeEvent, AActor* Instigator = nullptr, AActor* Target = nullptr, int32 Amount = 1, bool bKeepUntilExpected = false);"
+/>
+
+<BlueprintNode
+  title="Listen To Narrative Beat"
+  subtitle="Knows when something starts and stops"
+  kind="latent"
+  inputs={[
+    { name: 'In', type: 'exec' },
+    { name: 'Active Tag', type: 'struct' },
+  ]}
+  outputs={[
+    { name: 'Out', type: 'exec' },
+    { name: 'Begin', type: 'exec' },
+    { name: 'Already Active', type: 'bool' },
+    { name: 'End', type: 'exec' },
+  ]}
+/>
+
+The listening ends together with who asked for it. It continues in the next level when that object travels too, as a Player Controller does.
+
+## In C++
+
+```cpp title="Source/MyGame/MyDoor.cpp"
+#include "NarrativeFunctionLibrary.h"
+#include "NarrativeSubsystem.h"
+
+void AMyDoor::BeginPlay()
+{
+	Super::BeginPlay();
+
+	UNarrativeSubsystem* Narrative = UNarrativeSubsystem::Get(this);
+	Narrative->ListenToNarrativeFact(MyGameTags::Power_On, this, &ThisClass::HandlePowerChanged);
+}
+
+void AMyDoor::HandlePowerChanged(const FNarrativeFactChange& Change)
+{
+	SetOpen(Change.NewTypedValue.IsTrue());
+}
+
+void AMyDoor::Interact(APawn* Player)
+{
+	UNarrativeFunctionLibrary::SendNarrativeEvent(this, MyGameTags::Door_Used, Player, this);
+}
+```
+
+The last call has the player as the Instigator and the door as the Target. `UNarrativeSubsystem` has a shorter one, with only the tag and the Instigator. The module needs `"NarrativeGraph"` in its `Build.cs`. See [Installation](/docs/narrative-graph/installation).
+
+## What the subsystem offers
+
+| To | Use |
+| --- | --- |
+| Start and stop | Start Narrative, Stop Narrative, Get Running Narratives, Get World Narrative |
+| Tell what happened | Send Narrative Event, Is Narrative Event Expected |
+| Remember | Set, Get and Add To Narrative Fact, Record Narrative Decision, Get Narrative Decision |
+| Know who is who | Assign Narrative Role, Remove From Narrative Role, Get Narrative Role, Get Narrative Role Actors |
+| Know what is going on | Is Narrative Tag Active |
+| Use a [Narrative Database](/docs/narrative-graph/database) | Start Narrative Entry, Find Available Narrative Entry, Get Narrative Availability, Set Narrative Lock |
+| Save | Get, Restore, Reset and Save Narrative State |
+| Listen | On Narrative Started, On Narrative Ended, On Narrative Event, On Narrative Fact Changed, On Narrative Decision Made, On Narrative Role Changed, On Narrative Awareness Changed |
+
+A running narrative (`UNarrativeInstance`) has its own functions, such as **Set Narrative Paused**, **Return To Narrative Checkpoint**, **Start Narrative Over** and **Reveal Narrative To**. The [C++ reference](/docs/narrative-graph/cpp-reference) lists them.
+
+## Without touching the component
+
+An actor, or one of its components, can implement `INarrativeListener`. It is called when an event arrives with that actor as the Target, and needs no registration:
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'Header',
+      language: 'cpp',
+      filename: 'MyGuard.h',
+      code: `#include "GameFramework/Character.h"
+#include "NarrativeListener.h"
+#include "MyGuard.generated.h"
+
+UCLASS()
+class AMyGuard : public ACharacter, public INarrativeListener
+{
+\tGENERATED_BODY()
+
+public:
+\tvirtual void OnNarrativeEvent_Implementation(const FNarrativeEvent& NarrativeEvent) override;
+};`,
+    },
+    {
+      label: 'Source',
+      language: 'cpp',
+      filename: 'MyGuard.cpp',
+      code: `void AMyGuard::OnNarrativeEvent_Implementation(const FNarrativeEvent& NarrativeEvent)
+{
+\tif (NarrativeEvent.Tag == MyGameTags::Guard_Alert) { RaiseAlarm(); }
+}`,
+    },
+  ]}
+/>
+
+## When it happens
+
+- **Nothing runs until every actor of the level has begun.** An event sent in a Begin Play waits in line. The value of a Fact changes at once.
+- **Everything goes through a queue.** If the narrative asks to open the door and the door answers right away, the answer still arrives in time.
+- **There is no tick.** A narrative that waits for an event costs nothing per frame.
+- **Before any level**, as in the Event Init of a Game Instance, there is no narrative yet. The log says so.
+
+<Callout variant="warning" title="In a client">
+  Only the server changes the state. A call from a client is refused, with a warning in the log. The exceptions are in
+  [Multiplayer](/docs/narrative-graph/multiplayer).
+</Callout>

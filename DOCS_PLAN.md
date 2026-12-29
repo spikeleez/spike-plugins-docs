@@ -7,9 +7,9 @@ The brief and the state of this site. The steps are explained in `AGENTS.md`, se
 | Question | Answer |
 | --- | --- |
 | Site | Spike Plugins: one manual per plugin sold on Fab |
-| Plugins documented | Gameplay Common UI 3.0, Tween Motion 1.0 |
-| Readers | UI designers and gameplay programmers, in Blueprint and C++ |
-| Engine versions and platforms | Unreal Engine 5.7, 5.8 and 5.9 (Tween Motion: 5.9). Win64, Mac, Linux |
+| Plugins documented | Gameplay Common UI 3.0, Tween Motion 1.0, Narrative Graph 1.0 |
+| Readers | UI designers, narrative designers and gameplay programmers, in Blueprint and C++ |
+| Engine versions and platforms | Unreal Engine 5.7, 5.8 and 5.9 (Tween Motion: 5.9; Narrative Graph: 5.8 and 5.9). Win64, Mac, Linux (Narrative Graph: only tested on Windows) |
 | Language | English |
 | Look | Black, white and grays for every plugin (`AGENTS.md`, section 1) |
 
@@ -22,6 +22,7 @@ The brief and the state of this site. The steps are explained in `AGENTS.md`, se
 | Guides | The previous manual, with every name checked against the source |
 | Captures and videos | The plugin's own examples, on a demo level |
 | Nodes and properties of Tween Motion | Read from the plugin's public headers and its property list |
+| Narrative Graph | The manual that lived in the site of Layoff Studios until 2026-12-29, written from the source of 1.0.0. Captures from the art of the store page |
 
 ## 3. Adding another plugin
 
@@ -110,3 +111,52 @@ The brief and the state of this site. The steps are explained in `AGENTS.md`, se
 | `debugger.mdx` | Debugger | reference |
 | `troubleshooting.mdx` | Troubleshooting | help |
 
+## 6. Pages of Narrative Graph
+
+| File in `src/content/docs/narrative-graph/` | Title | Section |
+| --- | --- | --- |
+| `overview.mdx` | Narrative Graph | getting-started |
+| `installation.mdx` | Installation | getting-started |
+| `first-narrative.mdx` | Your first narrative | getting-started |
+| `editor.mdx` | The editor | core |
+| `beats.mdx` | Narrative Beat | core |
+| `flow-nodes.mdx` | Flow nodes | core |
+| `tasks.mdx` | Tasks | core |
+| `conditions.mdx` | Conditions | core |
+| `facts-decisions-events.mdx` | Facts, Decisions and Events | core |
+| `variables-and-bindings.mdx` | Variables and linked values | core |
+| `roles-and-awareness.mdx` | Roles and Awareness | core |
+| `actors.mdx` | Connect actors | systems |
+| `cutscenes.mdx` | Cutscenes | systems |
+| `multiplayer.mdx` | Multiplayer | systems |
+| `save-and-players.mdx` | Save, checkpoints and players | systems |
+| `database.mdx` | Narrative Database | systems |
+| `database-window.mdx` | The database window | systems |
+| `director.mdx` | Narrative Director | systems |
+| `references-window.mdx` | Who uses a narrative | systems |
+| `blueprint-and-cpp.mdx` | Talk to the narratives | guides |
+| `custom-tasks.mdx` | Create your own Task | guides |
+| `custom-types.mdx` | Conditions, nodes and other types | guides |
+| `scripting.mdx` | Build graphs by script | guides |
+| `ai-toolset.mdx` | AI assistants | guides |
+| `settings.mdx` | Settings | reference |
+| `cpp-reference.mdx` | C++ reference | reference |
+| `debugging.mdx` | Watch it run | help |
+| `troubleshooting.mdx` | Troubleshooting | help |
+
+Its graphs that are not Blueprint ones are drawn by `FlowGraph`, from the files in `src/content/graphs/narrative-graph/`.
+
+Waiting for the page on Fab to be public: `externalUrl` in the config, and the note "Where to get it" in `installation.mdx`.
+
+Captures still missing, with the page where each one goes:
+
+| Page | What it shows |
+| --- | --- |
+| `actors.mdx` | Clip: a door that opens when a Fact becomes true |
+| `custom-tasks.mdx` | The Class Defaults of a Task made in Blueprint |
+| `custom-types.mdx` | A node that shows a letter, drawn by a widget |
+| `database-window.mdx` | Clip: a wire dragged from one narrative to another, in the Map |
+| `editor.mdx` | Clips: a Task dragged from the Toolbox into a Beat, and a graph before and after Format |
+| `first-narrative.mdx` | Clip: the player walks through three places and a wall disappears |
+| `tasks.mdx` | The Details of a Wait For Narrative Event |
+| `variables-and-bindings.mdx` | The menu of the link button, open beside a field |

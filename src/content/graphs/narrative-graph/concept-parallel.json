@@ -1,0 +1,19 @@
+{
+  "title": "Two paths at the same time",
+  "nodes": [
+    {"id": "start", "title": "Start", "kind": "terminal"},
+    {"id": "seq", "title": "Sequence", "kind": "flow", "outputs": ["Then 0", "Then 1"]},
+    {"id": "guided", "title": "Repair the radio", "kind": "story", "lists": [{"label": "Narrative Tasks", "kind": "task", "items": ["Wait For Radio.Part (3)"]}]},
+    {"id": "hidden", "title": "Narrative Beat", "kind": "story", "lists": [{"label": "Narrative Tasks", "kind": "task", "items": ["Wait For Grave.Visited (1)"]}]},
+    {"id": "join", "title": "Join All", "kind": "flow"},
+    {"id": "end", "title": "Narrative Outcome: Both", "kind": "terminal"}
+  ],
+  "links": [
+    ["start", "seq"],
+    ["seq:Then 0", "guided"],
+    ["seq:Then 1", "hidden"],
+    ["guided", "join"],
+    ["hidden", "join"],
+    ["join", "end"]
+  ]
+}

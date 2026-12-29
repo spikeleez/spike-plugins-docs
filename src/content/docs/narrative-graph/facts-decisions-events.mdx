@@ -1,0 +1,174 @@
+---
+title: Facts, Decisions and Events
+description: The three ways in which the game and the narratives talk, when to use each one and how to call them in Blueprint and C++.
+manual: narrative-graph
+section: core
+order: 6
+updatedAt: 2026-12-29
+---
+import Callout from '@components/docs/Callout.astro';
+import CodeTabs from '@components/docs/CodeTabs';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import decision from '@/content/graphs/narrative-graph/concept-decision.json';
+
+The game and the narratives talk through gameplay tags, and none of them has to know the other. A tag is the **name** of something. What kind of thing it is depends on where you use it:
+
+| | What it is | Example | Lasts |
+| --- | --- | --- | --- |
+| **Event** | Something that happened now | `World.PartFound` | A moment |
+| **Fact** | What the world remembers | `World.Power` | Until somebody changes it |
+| **Decision** | What the players chose | `Thief.Spared` | Until another answer, or forever when it is final |
+
+If you need something that belongs to a single narrative, such as how many lives are left, use a [variable](/docs/narrative-graph/variables-and-bindings).
+
+## Events
+
+Every running narrative receives every event, and only the ones that wait for that tag react. Who listens to `Enemy.Killed` also receives `Enemy.Killed.Boss`.
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'C++',
+      language: 'cpp',
+      filename: 'MyItem.cpp',
+      code: `UNarrativeSubsystem* Narrative = UNarrativeSubsystem::Get(this);
+Narrative->SendNarrativeEvent(MyGameTags::Item_Placed, Player);`,
+    },
+    {
+      label: 'Blueprint',
+      language: 'text',
+      code: `Send Narrative Event
+\x20 Narrative Event      Item.Placed
+\x20 Instigator           the pawn who placed it
+\x20 Target               the actor that it happened to
+\x20 Amount               1
+\x20 Keep Until Expected  off`,
+    },
+  ]}
+/>
+
+<ParamTable
+  nameLabel="Field"
+  params={[
+    { name: 'Tag', type: 'FGameplayTag', required: true, description: 'What happened.' },
+    { name: 'Instigator', type: 'AActor*', description: 'Who caused it. It is how the narrative knows which player did it.' },
+    { name: 'Target', type: 'AActor*', description: 'Who or what it happened to. That actor also receives the event.' },
+    { name: 'Amount', type: 'int32', default: '1', description: 'How many times it counts, such as 5 coins at once.' },
+    { name: 'Payload', type: 'FInstancedStruct', description: 'Extra data, in any struct of the project.' },
+    { name: 'Keep Until Expected', type: 'bool', default: 'false', description: 'When no narrative is waiting for it, the next one that waits still receives it. The level hears about it only now.' },
+  ]}
+/>
+
+## Facts
+
+The tag says what the Fact is about, and the value says the answer. The type is the one of who wrote last.
+
+| Type | When to use it | Example |
+| --- | --- | --- |
+| Bool | Yes or no | `World.Power` |
+| Integer | How many | `Player.Deaths` |
+| Float | How much | `Storm.Intensity` |
+| Gameplay Tag | Which one, among many | `City.Owner` |
+| Object | Who, or which asset | `Case.Suspect` |
+| Instanced Struct | Several values together | `World.Weather` |
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'C++',
+      language: 'cpp',
+      code: `UNarrativeSubsystem* Narrative = UNarrativeSubsystem::Get(this);
+
+Narrative->SetNarrativeFact(MyGameTags::Power_On, true);
+Narrative->SetNarrativeFact(MyGameTags::Player_Deaths, 3);
+Narrative->AddToNarrativeFact(MyGameTags::Storm_Intensity, 0.25);
+Narrative->SetNarrativeFact(MyGameTags::City_Owner, MyGameTags::Faction_Keepers);
+Narrative->SetNarrativeFact(MyGameTags::Case_Suspect, Guard);
+Narrative->SetNarrativeFact(MyGameTags::World_Weather, FInstancedStruct::Make(Weather));
+
+const FNarrativeFactValue Weather = Narrative->GetNarrativeFactValue(MyGameTags::World_Weather);`,
+    },
+    {
+      label: 'Blueprint',
+      language: 'text',
+      code: `Set Narrative Fact As Bool | As Integer | As Float
+Set Narrative Fact As Gameplay Tag | As Object | As Instanced Struct
+
+Get Narrative Fact As ...         the same types
+Listen To Narrative Fact As ...   the same types, but Instanced Struct`,
+    },
+  ]}
+/>
+
+- To listen to an **Instanced Struct**, use **On Narrative Fact Changed**, in the Narrative Subsystem.
+- A Fact that was never set is false, zero and nothing, so you can ask before anybody writes it.
+- Types talk to each other: any number but zero, any tag and any object count as true.
+- **Object** keeps the path. An asset or an actor placed in the level is still valid after loading. An actor created during the game only counts while it exists. For those, prefer a [Role](/docs/narrative-graph/roles-and-awareness).
+
+A graph writes a Fact with the **Set Narrative Fact** Task, asks about it with the **Narrative Fact** Condition and chooses a path with [Switch On Narrative Fact](/docs/narrative-graph/flow-nodes). An actor writes one without any graph, with the [reaction of the same name](/docs/narrative-graph/actors).
+
+## Decisions
+
+The parent tag is the question, and its children are the answers. `Thief` has `Thief.Spared` and `Thief.Killed`, so a single tag says everything.
+
+<FlowGraph {...decision} caption="The choice is made in one moment, and matters in another." />
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'C++',
+      language: 'cpp',
+      code: `Narrative->RecordNarrativeDecision(MyGameTags::Decision_Thief_Spared, Player);
+
+FNarrativeDecision Decision;
+if (Narrative->GetNarrativeDecision(MyGameTags::Decision_Thief, Decision))
+{
+\t// Decision.NarrativeAnswer is the chosen one
+}`,
+    },
+    {
+      label: 'Graph',
+      language: 'text',
+      code: `Wait For Narrative Decision    the players choose by what they do
+Record Narrative Decision      the narrative writes the answer
+Narrative Decision             a Condition that asks for it
+Switch On Narrative Decision   one path for each answer`,
+    },
+  ]}
+/>
+
+`GetNarrativeDecision` returns false when nothing was decided, which is an answer too. With **Final**, nobody changes it anymore.
+
+## Listen to them
+
+The listening ends together with who asked for it.
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'C++',
+      language: 'cpp',
+      code: `Narrative->ListenToNarrativeFact(MyGameTags::Power_On, this, &ThisClass::HandlePowerChanged);`,
+    },
+    {
+      label: 'Blueprint',
+      language: 'text',
+      code: `Listen To Narrative Event         On Narrative Event
+Listen To Narrative Fact As ...   Begin, End
+Listen To Narrative Decision      Begin, End
+Listen To Narrative Beat          Begin, End`,
+    },
+  ]}
+/>
+
+**Already Active**, in **Begin**, says that it was true before the listening started.
+
+<Callout variant="warning" title="Only the server changes them">
+  In multiplayer, a client that tries to change a Fact is refused, with a warning in the log. What a client can know and
+  send is in [Multiplayer](/docs/narrative-graph/multiplayer).
+</Callout>

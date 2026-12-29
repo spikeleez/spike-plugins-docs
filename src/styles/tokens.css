@@ -83,6 +83,13 @@
     --syn-string: #ce9178;
     --syn-number: #b5cea8;
     --syn-comment: #7ca668;
+
+    /* Kinds of node in a FlowGraph */
+    --flow-terminal: #e8554e;
+    --flow-story: #e8a030;
+    --flow-task: #55a9f2;
+    --flow-condition: #7cc36a;
+    --flow-flow: #a3a9b0;
   }
 
   [data-theme='light'] {
@@ -120,6 +127,13 @@
     --syn-string: #a31515;
     --syn-number: #08754d;
     --syn-comment: #007a00;
+
+    /* Kinds of node in a FlowGraph */
+    --flow-terminal: #c93a33;
+    --flow-story: #b26f06;
+    --flow-task: #1f74c4;
+    --flow-condition: #3f8a2d;
+    --flow-flow: #6d747d;
   }
 
   /* Pages of a manual have the topics under the top bar */

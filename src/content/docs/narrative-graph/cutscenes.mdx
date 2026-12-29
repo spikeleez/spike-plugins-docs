@@ -1,0 +1,167 @@
+---
+title: Cutscenes
+description: Play your Level Sequences from the story, choose who appears in them, react to a point of the scene and let the players skip it.
+manual: narrative-graph
+section: systems
+order: 2
+updatedAt: 2026-12-29
+---
+import Accordion from '@components/docs/Accordion';
+import CodeTabs from '@components/docs/CodeTabs';
+import ParamTable from '@components/docs/ParamTable.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+You build the scene in the Sequencer, as always. The graph decides when it starts, who appears in it and what comes after. This part lives in the `NarrativeSequencer` module, and nothing else depends on it.
+
+<Steps>
+  <StepItem title="Add the Task">
+    Place **Play Level Sequence** in the graph, alone or inside a Beat.
+  </StepItem>
+  <StepItem title="Choose the scene">
+    Set your asset in **Level Sequence**.
+  </StepItem>
+  <StepItem title="Continue the story">
+    Link **Completed** to what comes next. When players can skip it, there is also **Skipped**.
+  </StepItem>
+</Steps>
+
+If the sequence has a Camera Cut, each player watches through its camera, stands still, and goes back to normal at the end. If it does not, it happens around whoever keeps playing.
+
+<ScreenshotFrame
+  client:visible
+  src="/media/narrative-graph/sequence-task.jpg"
+  alt="Play Level Sequence selected in a graph, with a mark of the scene in its Details"
+  windowTitle="Narrative Graph editor"
+/>
+
+<ScreenshotFrame
+  client:visible
+  src="/media/narrative-graph/sequence-sequencer.jpg"
+  alt="A Level Sequence with a Marked Frame named StarsAppear, in the Sequencer"
+  windowTitle="Sequencer"
+/>
+
+## Who appears in it
+
+**Narrative Roles** gives the place of an actor of the sequence to somebody of the narrative:
+
+| Sequence Actor | Narrative Role | Who does it |
+| --- | --- | --- |
+| `Gate` | `Harbor.Gate` | The actor of the level that plays this Role |
+| `Hero` | Empty | The pawn of **who is watching**. In multiplayer, each player sees themselves |
+
+The name comes from a list, with the actors of the sequence and its **Binding Tags**. Prefer a Binding Tag: it stays the same when somebody renames the actor.
+
+**At Narrative Role** makes the scene happen around somebody, where they are when it starts. Animate the sequence around the origin of the world.
+
+## React to a point of the scene
+
+In the Sequencer, create a **Marked Frame** and name it. In **Narrative Events**, link that name to an event. The graph waits for it and the actors react to it, as with any other.
+
+**Also When Skipped** is on by default: who skips the scene before the mark still gets the event, so the story loses nothing. Turn it off for what only makes sense at that moment, such as a scare. The mark where the scene begins also counts.
+
+## Let players skip it
+
+Choose an event in **Skip Narrative Event**. Without one, nobody skips. In your input, call **Skip Narrative Sequence**:
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'C++',
+      language: 'cpp',
+      filename: 'MyController.cpp',
+      code: `#include "NarrativeSequenceLibrary.h"
+
+void AMyController::HandleSkipHeld()
+{
+\tUNarrativeSequenceLibrary::SkipNarrativeSequence(this);
+}`,
+    },
+    {
+      label: 'Blueprint',
+      language: 'text',
+      code: `Get Narrative Sequence            what this player is watching now
+Is Watching Narrative Sequence    to hide your own widgets
+Can Skip Narrative Sequence       to show "hold to skip"
+Skip Narrative Sequence           asks to skip it`,
+    },
+  ]}
+/>
+
+Who skips leaves through **Skipped**, and the level stays as if the scene had gone until the end. In multiplayer, put the event in **Client Narrative Events**, in the [Narrative Settings](/docs/narrative-graph/settings).
+
+## The five Tasks
+
+| Task | What it does |
+| --- | --- |
+| Play Level Sequence | Plays it for each player, all at the same point, and waits for the end |
+| Control Level Sequence | From another path: pauses, continues, goes to a mark, changes the speed, skips or stops |
+| Wait For Level Sequence | Waits for a mark, or for the end. One that is already over does not make it wait |
+| Play Level Sequence Actor | Plays one that is already placed in the level. In multiplayer, turn on its **Replicate Playback** |
+| Load Level Sequence | Keeps it loaded. Put it in the **Background Narrative Tasks** of the Beat before, and a heavy scene starts without a wait |
+
+<ParamTable
+  nameLabel="Play Level Sequence"
+  params={[
+    { name: 'Level Sequence', type: 'TSoftObjectPtr<ULevelSequence>', required: true, description: 'Loaded only when it is going to be played.' },
+    { name: 'Narrative Roles', type: 'TArray<FNarrativeSequenceRole>', description: 'Who takes the place of the actors of the sequence.' },
+    { name: 'At Narrative Role', type: 'FGameplayTag', description: 'Everything happens around who plays this Role.' },
+    { name: 'Narrative Events', type: 'TArray<FNarrativeSequenceMark>', description: 'Events at the Marked Frames.' },
+    { name: 'Times To Play', type: 'int32', default: '1', description: 'Zero plays it until something else stops the Task.' },
+    { name: 'Play Rate', type: 'float', default: '1.0', description: 'The speed.' },
+    { name: 'Player Control', type: 'ENarrativeSequenceControl', default: 'Automatic', description: 'Automatic stands still only when the sequence has a camera. Stand Still, always. Free plays as always.' },
+    { name: 'Hide Hud', type: 'bool', default: 'true', description: 'The HUD of the engine, only while the player stands still. Your widgets are yours to hide.' },
+    { name: 'Hide Player', type: 'bool', default: 'false', description: 'Each player does not see their own pawn.' },
+    { name: 'Skip Narrative Event', type: 'FGameplayTag', description: 'Sending this event asks to skip it.' },
+    { name: 'Who Has To Ask', type: 'ENarrativeQuorum', default: 'Anyone', description: 'How many of the players have to ask to skip.' },
+    { name: 'Seconds Before Skip', type: 'float', default: '0', description: 'Before this it does not count, so that nobody skips by accident.' },
+  ]}
+/>
+
+<Accordion
+  client:visible
+  defaultOpenIndex={-1}
+  items={[
+    {
+      title: 'Advanced fields',
+      content:
+        'From Mark and To Mark play only a part of the sequence. Plays On Server (true) also moves the level on a dedicated server. When Finished (None) says what happens to what the scene moved. Go To End When Stopped (false) leaves the level as at the end when something else stops the Task. Stays For Late Players (true) gives who arrives after the end the level as the scene left it. When Resumed (Continue) says what happens after loading a save in the middle: continue, start over or go to the end.',
+    },
+  ]}
+/>
+
+**Control Level Sequence** also works while the scene is still loading. If another path asks to pause it or to change its speed before it appears, it already begins like that. Skipping it then also works: the narrative waits for the scene to arrive and goes to its end, and the marks with **Also When Skipped** send their events.
+
+## With many players
+
+- Each machine plays its own copy, and the server only says at which point it is. Who takes long to load does not delay the others.
+- **Seen By** says who watches: everybody, only who knows about the narrative, or only who caused it. The others keep playing. On a split screen, the players of the same screen watch together.
+- **Each player only sees their own body.** If the scene moves who is watching, all the pawns go to the same place. Each screen hides the pawns of the others who watch, with what they carry, and only while the scene lasts. Who is not watching stays visible.
+- To send each one back to where they were, choose **Restore State** in **When Finished**, in the Transform section of the player.
+- **Plays On Server** also moves the level on a dedicated server. Leave it on for a door that people go through.
+
+### Who arrives late
+
+| When they arrive | What they find |
+| --- | --- |
+| In the middle of the scene | They enter at that point |
+| After the end | The level as the scene left it: the gate is open, and the lift is already up |
+
+Who arrives after the end does not see the scene, does not lose the camera, does not move, and no mark sends its event again. It is also like this for a scene that was skipped or stopped in the middle. If many scenes moved the same actor, the last one counts.
+
+This is for the same players of the scene, by the **Narrative Audience** and **Seen By**. To turn it off in one scene, uncheck **Stays For Late Players**.
+
+## In an actor
+
+The **Play Level Sequence** reaction, in the [Narrative Component](/docs/narrative-graph/actors), plays a sequence with that actor in it: a gate with many parts, a bridge that comes down. While the rule is true, the actor stays at the end of the sequence. When it stops, it plays backwards. It never touches the camera nor the player.
+
+## Good to know
+
+- The **Transform** track also writes the scale. If who enters the scene has another size, turn off **Scale** in the **Transform Channels** of the track.
+- What has to be true for everybody after the scene, such as an open door, is better as a Fact with a reaction. It also works for who does not take part in the narrative, after loading a save, and in a part of the world that is only loaded later.
+- **A save in the middle** keeps the exact point. What the narrative asked for comes back too: a scene that it paused is still paused, with the speed that it chose. The marks that already passed do not send their events again, unless the scene starts over.
+- In the Task, on the server, there are also **Set Narrative Sequence Paused**, **Set Narrative Sequence Play Rate**, **Go To Narrative Sequence Mark** and **Stop Narrative Sequence**.
+

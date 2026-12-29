@@ -1,0 +1,208 @@
+---
+title: C++ reference
+description: The public classes of Narrative Graph by module, with the functions that a game calls and the ones that it overrides.
+manual: narrative-graph
+section: reference
+order: 2
+updatedAt: 2026-12-29
+---
+import Callout from '@components/docs/Callout.astro';
+
+Every type begins with `Narrative`. The functions below also exist in Blueprint, with the same name in separate words.
+
+## Modules and headers
+
+| Module | Main headers | What is in it |
+| --- | --- | --- |
+| `NarrativeCore` | `NarrativeSettings.h` | The settings of the project |
+| `NarrativeGraph` | `NarrativeSubsystem.h`, `NarrativeTask.h`, `NarrativeCondition.h`, `NarrativeNode.h`, `NarrativeDatabase.h`, `NarrativeDirector.h` | What runs in the game, and what you extend |
+| `NarrativeTasks` | `NarrativeWaitTasks.h`, `NarrativeActionTasks.h`, `NarrativeAudienceTasks.h`, `NarrativeDecisionTask.h` | The ready-made Tasks |
+| `NarrativeGameplay` | `NarrativeComponent.h`, `NarrativeTrigger.h`, `NarrativeReaction.h` | The connection with actors |
+| `NarrativeSequencer` | `NarrativeSequenceLibrary.h`, `NarrativeSequenceTasks.h` | Cutscenes |
+| `NarrativeEditor` | `NarrativeGraphEditingLibrary.h`, `NarrativeDatabaseEditingLibrary.h` | [Graphs and databases by script](/docs/narrative-graph/scripting), only in the editor |
+| `NarrativeToolsets` | `NarrativeToolset.h` | [Tools for AI assistants](/docs/narrative-graph/ai-toolset), only in the editor and optional |
+
+## UNarrativeSubsystem
+
+The single point between the game and the narratives. Get it with `UNarrativeSubsystem::Get(WorldContext)`.
+
+```cpp title="NarrativeSubsystem.h"
+// Narratives
+UNarrativeInstance* StartNarrative(UNarrativeGraph* NarrativeGraph, AActor* Instigator = nullptr);
+void StopNarrative(UNarrativeInstance* NarrativeInstance);
+TArray<UNarrativeInstance*> GetRunningNarratives() const;
+UNarrativeInstance* GetWorldNarrative() const;
+bool IsNarrativeTagActive(FGameplayTag Tag) const;
+
+// Events
+void SendNarrativeEvent(const FNarrativeEvent& NarrativeEvent);
+bool IsNarrativeEventExpected(FGameplayTag NarrativeEvent, AActor* Target = nullptr, AActor* Instigator = nullptr);
+
+// Facts
+void SetNarrativeFactValue(FGameplayTag NarrativeFact, FNarrativeFactValue Value, AActor* Instigator = nullptr);
+void SetNarrativeFact(FGameplayTag NarrativeFact, int32 Value = 1, AActor* Instigator = nullptr);
+void AddToNarrativeFact(FGameplayTag NarrativeFact, int32 Amount = 1, AActor* Instigator = nullptr);
+FNarrativeFactValue GetNarrativeFactValue(FGameplayTag NarrativeFact) const;
+int32 GetNarrativeFact(FGameplayTag NarrativeFact) const;
+
+// Decisions
+bool RecordNarrativeDecision(FGameplayTag NarrativeAnswer, AActor* DecidedBy = nullptr, bool bFinal = false);
+bool GetNarrativeDecision(FGameplayTag NarrativeDecision, FNarrativeDecision& OutNarrativeDecision) const;
+bool IsNarrativeDecisionMade(FGameplayTag NarrativeDecisionOrAnswer) const;
+FGameplayTag GetNarrativeDecisionAnswer(FGameplayTag NarrativeDecision) const;
+
+// Roles
+void AssignNarrativeRole(FGameplayTag NarrativeRole, AActor* Actor);
+void RemoveFromNarrativeRole(FGameplayTag NarrativeRole, AActor* Actor);
+AActor* GetNarrativeRole(FGameplayTag NarrativeRole) const;
+TArray<AActor*> GetNarrativeRoleActors(FGameplayTag NarrativeRole) const;
+
+// State
+FNarrativeState GetNarrativeState() const;
+bool RestoreNarrativeState(const FNarrativeState& NarrativeState, bool bWaitForItsLevel = true);
+void ResetNarrativeState();
+void SaveNarrativeState();
+FNarrativeState GetNarrativeStateOfPlayer(const APlayerState* Player) const;
+bool RestoreNarrativeStateOfPlayer(APlayerState* Player, const FNarrativeState& NarrativeState);
+
+// Players
+void ReportNarrativePlayerArrived(APlayerState* Player);
+void ReportNarrativePlayerLeft(APlayerState* Player);
+TArray<APlayerState*> GetNarrativePlayers() const;
+double GetNarrativeServerTime() const;
+
+// Narrative Databases
+UNarrativeInstance* StartNarrativeEntry(const UNarrativeDatabaseEntry* NarrativeEntry, AActor* Instigator = nullptr);
+UNarrativeDatabaseEntry* FindAvailableNarrativeEntry(const FNarrativeEntryReference& NarrativeEntry, const APlayerState* Player = nullptr) const;
+ENarrativeAvailability GetNarrativeAvailability(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player = nullptr) const;
+FNarrativeEntryState GetNarrativeEntryState(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player = nullptr) const;
+void SetNarrativeLock(const UNarrativeDatabaseEntry* NarrativeEntry, ENarrativeLock NarrativeLock, const APlayerState* Player = nullptr);
+void ForgetNarrativeEntry(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player = nullptr);
+bool AddNarrativeDatabase(UNarrativeDatabase* NarrativeDatabase);
+bool RemoveNarrativeDatabase(UNarrativeDatabase* NarrativeDatabase);
+TArray<UNarrativeDatabase*> GetNarrativeDatabases() const;
+UNarrativeDirector* GetNarrativeDirector(const UNarrativeDatabaseEntry* NarrativeEntry = nullptr) const;
+void UpdateNarrativeAvailability();
+```
+
+To listen in C++, bind a function that ends with your object:
+
+```cpp title="NarrativeSubsystem.h" no-numbers
+ListenToNarrativeEvent(Tag, this, &ThisClass::HandleEvent);        // const FNarrativeEvent&
+ListenToNarrativeFact(Tag, this, &ThisClass::HandleFact);          // const FNarrativeFactChange&
+ListenToNarrativeDecision(Tag, this, &ThisClass::HandleDecision);  // const FNarrativeDecision&
+```
+
+**Set** and **Add To Narrative Fact** also accept a `bool`, a `double`, a tag, an object and a struct in C++, as in [Facts](/docs/narrative-graph/facts-decisions-events).
+
+## UNarrativeInstance
+
+A narrative that is running. It is what `StartNarrative` returns.
+
+| Group | Functions |
+| --- | --- |
+| About it | `GetNarrativeGraph`, `IsNarrativeRunning`, `GetNarrativeStatus`, `GetNarrativeOutcome`, `GetNarrativeInstigator`, `GetNarrativeId`, `GetParentNarrative` |
+| Control | `SetNarrativePaused`, `IsNarrativePaused`, `ReturnToNarrativeCheckpoint`, `StartNarrativeOver`, `HasNarrativeCheckpoint` |
+| Roles | `GetNarrativeRole`, `AssignNarrativeRole` |
+| Awareness | `GetNarrativeAwareness`, `SetNarrativeAwareness`, `GetNarrativeAwarenessFor`, `RevealNarrativeTo` |
+| Players | `GetNarrativeStarter`, `HasNarrativePlayer`, `GetNarrativePlayers`, `AddNarrativePlayer`, `RemoveNarrativePlayer`, `SetNarrativeParticipation`, `GetNarrativeParticipation`, `GiveUpNarrativePlace`, `WaitForNarrativePlayer` |
+
+## UNarrativePlayerSubsystem
+
+What each local player knows. Interfaces read from here.
+
+```cpp title="NarrativePlayerSubsystem.h"
+TArray<FNarrativeView> GetNarratives() const;
+bool FindNarrative(int32 Id, FNarrativeView& OutNarrative) const;
+bool IsNarrativeTagActive(FGameplayTag Tag) const;
+float GetNarrativeTimeLeft(const FNarrativeTaskView& NarrativeTask) const;
+bool IsNarrativeReady() const;
+FOnNarrativeChanged OnNarrativeChanged;
+
+TArray<FNarrativeEntryView> GetNarrativeEntries() const;
+bool FindNarrativeEntry(const UNarrativeDatabaseEntry* NarrativeEntry, FNarrativeEntryView& OutNarrativeEntryView) const;
+FOnNarrativeEntryChanged OnNarrativeEntryChanged;
+```
+
+| Struct | What it has |
+| --- | --- |
+| `FNarrativeView` | `NarrativeId`, `ParentNarrativeId`, `NarrativeGraph`, `NarrativeTitle`, `NarrativeAwareness`, `NarrativeStatus`, `NarrativeOutcome`, `NarrativeBeats` |
+| `FNarrativeBeatView` | `Index`, `NarrativeBeatTitle`, `NarrativeAwareness`, `NarrativeStatus`, `NarrativeTasks`, `Template` |
+| `FNarrativeTaskView` | `Index`, `NarrativeTaskText`, `NarrativeStatus`, `Progress`, `Goal`, `EndTime`, `Template` |
+| `FNarrativeEntryView` | `Index`, `NarrativeEntry`, `NarrativeAwareness`, `NarrativeAvailability`, `LastNarrativeOutcome`, `EndCount` |
+
+## What you override
+
+```cpp title="UNarrativeTask"
+virtual void OnNarrativeTaskEnter();
+virtual void OnNarrativeTaskExit(ENarrativeExitReason Reason);
+virtual void OnNarrativeTaskResume();
+virtual void OnNarrativeTaskSave();
+virtual void OnNarrativeEvent(const FNarrativeEvent& NarrativeEvent);
+virtual void OnNarrativeAudienceEnter(APlayerController* Player, bool bAlreadyActive);
+virtual void OnNarrativeAudienceUpdate(APlayerController* Player);
+virtual void OnNarrativeAudienceExit(APlayerController* Player);
+virtual bool WantsNarrativeEvent_Implementation(const FNarrativeEvent& NarrativeEvent) const;
+virtual void ReplacePlayerNumbers(TFunctionRef<int32(int32)> FindNumber);
+
+bool bRunsForNarrativeAudience = false;    // Turn it on to use the Audience events
+bool bStaysForNarrativeAudience = false;   // Who arrives after the end also gets them
+bool bIsLateForNarrativeAudience = false;  // Only to read: it had already ended
+```
+
+```cpp title="UNarrativeNode"
+virtual void OnNarrativeNodeInput(FName Pin);
+virtual void OnNarrativeNodeExit(ENarrativeExitReason Reason);
+virtual void OnNarrativeNodeResume();
+virtual void OnNarrativeNodeSave();
+virtual void OnNarrativePathEnded(FName Pin);
+virtual void OnNarrativeTaskFinished(UNarrativeTask& NarrativeTask, FName NarrativeOutcome);
+```
+
+```cpp title="UNarrativeDirector"
+virtual bool CanNarrativeStart_Implementation(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player, FText& Reason) const;
+virtual bool IsNarrativeTurn_Implementation(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player, FText& Reason) const;
+virtual bool AreNarrativeConditionsMet_Implementation(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player, FText& Reason) const;
+virtual bool CanNarrativeRepeat_Implementation(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player, FText& Reason) const;
+virtual bool HasNarrativeRoom_Implementation(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player, FText& Reason) const;
+virtual bool ShouldNarrativeStartByItself_Implementation(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player) const;
+virtual TArray<FNarrativeCandidate> ChooseNarratives_Implementation(const TArray<FNarrativeCandidate>& Candidates);
+virtual float GetNarrativeWeight_Implementation(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player) const;
+virtual ENarrativeStateFlags GetWatchedState() const;
+```
+
+The [Director](/docs/narrative-graph/director) has a page of its own. The other types are in [Conditions, nodes and other types](/docs/narrative-graph/custom-types).
+
+## Interfaces
+
+| Interface | What it is for |
+| --- | --- |
+| `INarrativeListener` | An actor or a component that [hears the events](/docs/narrative-graph/blueprint-and-cpp) with it as the Target |
+| `INarrativeReferencer` | An actor or a component that says what it does, for the [Narrative References](/docs/narrative-graph/references-window) window |
+
+## Names of the pins
+
+```cpp title="NarrativeTypes.h" no-numbers
+NarrativePins::In    NarrativePins::Out    NarrativePins::Completed    NarrativePins::Failed
+```
+
+## Metas
+
+| Meta | Where | What it does |
+| --- | --- | --- |
+| `NodeTitle` | Class | The title, with the values: `"Give {Item} x{Count}"` |
+| `NarrativeIcon`, `NarrativeIconColor` | Class | The icon and its color |
+| `NarrativeNodeStyle` | Node class | `Beat`, `Task`, `Condition`, `Story`, `Flow` or `StartAndEnd` |
+| `HideFromToolbox` | Class | Does not appear in the Toolbox. In a Function Library, it is for all of its functions |
+| `NarrativeTask`, `NarrativeCondition` | Function of a library | Appears in the Toolbox as a Task or as a Condition |
+| `RequiredField` | Field | Empty becomes a compile error |
+| `OnlyWrittenHere` | Field | Never offers the link button |
+| `DefaultLayer` | Array of a node | The list that receives what is dropped on the node |
+| `NarrativeIconName` | `FName` field | Searches the icons of the engine |
+| `AllowOtherOptions` | `FString` field with `GetOptions` | You can type when the list is empty |
+| `NarrativeEventData` | Struct | Appears as a source in **Narrative Event Data** |
+
+<Callout variant="note" title="Icons of your own classes">
+  A C++ class shows the icon of its type. To give it one, register `ClassIcon.YourClass` (16 px) and
+  `ClassThumbnail.YourClass` (64 px) in a style, as with any class of Unreal.
+</Callout>

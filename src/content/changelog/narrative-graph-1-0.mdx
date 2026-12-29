@@ -1,0 +1,36 @@
+---
+version: '1.0'
+title: 'Narrative Graph 1.0: a graph made for story'
+date: 2026-12-29
+manual: narrative-graph
+engineVersions: ['UE 5.8', 'UE 5.9']
+tag: 'release'
+summary: 'The first public version. Quests, secrets, choices and scenes in a graph of their own, for one or many players, with a database of narratives and a live debugger.'
+changes:
+  - type: added
+    text: 'The Narrative Graph editor, with 16 nodes, a Toolbox, automatic layout, wires that avoid nodes, and errors written on the node.'
+  - type: added
+    text: '27 Tasks and 9 Conditions, ready to use inside a Narrative Beat or as nodes.'
+  - type: added
+    text: 'A component that connects any actor without code, with 6 triggers and 9 reactions.'
+  - type: added
+    text: 'Decisions, with a vote for more than one player, and Facts of 6 types that the world remembers.'
+  - type: added
+    text: 'Awareness for each player: `Unaware`, `Hinted` or `Aware`.'
+  - type: added
+    text: 'Cutscenes with your own Level Sequences: skipping, events from Marked Frames, and players who arrive after the end.'
+  - type: added
+    text: 'Multiplayer, with the legacy replication and with Iris. A secret stays on the server until the player finds it.'
+  - type: added
+    text: 'State for the save that a project already has, a Save Game storage ready to use, and Checkpoints.'
+  - type: added
+    text: 'Narrative Database, as a List and as a Map, and the Narrative Director that chooses what happens next.'
+  - type: added
+    text: 'Narrative References: every actor of a level that starts a narrative, sends something to it or reacts to it.'
+  - type: added
+    text: 'Live debugging: the graph lights up during Play, with breakpoints, step over and step into.'
+  - type: added
+    text: 'Tasks, Conditions, nodes, triggers, reactions and Directors of your own, in Blueprint or C++.'
+  - type: added
+    text: 'Python and Blueprint libraries that build graphs, and optional toolsets for AI assistants over the MCP server of Unreal.'
+---

@@ -1,0 +1,170 @@
+---
+title: Connect actors
+description: Make any actor tell the narrative what happened to it, and react to the story, with one component and no code.
+manual: narrative-graph
+section: systems
+order: 1
+updatedAt: 2026-12-29
+---
+import Accordion from '@components/docs/Accordion';
+import Callout from '@components/docs/Callout.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+An actor joins the narrative in two steps, and needs no base class.
+
+<Steps>
+  <StepItem title="Add the component">
+    In the actor, use **Add > Narrative**.
+  </StepItem>
+  <StepItem title="Fill in only what you need">
+    | List | What it answers | Example |
+    | --- | --- | --- |
+    | Narrative Roles | Who it is | `Guard.Captain` |
+    | Narrative Triggers | What it tells | When touched, send `Secret.PartFound` |
+    | Narrative Reactions | What it does | While `Secret.Open` is true, disappear |
+  </StepItem>
+</Steps>
+
+<ScreenshotFrame
+  client:visible
+  src="/media/narrative-graph/component-details.jpg"
+  alt="A Narrative Component on an actor, with its trigger and reactions in the Details"
+  windowTitle="Level editor"
+/>
+
+## The narrative of the level
+
+The drop-down beside **Play** chooses the narrative that starts with the level, after every actor is ready. The choice is saved in the level. It is optional: a level without one works as always, and **Start Narrative** starts any graph at any moment.
+
+## Triggers
+
+| Trigger | When it tells |
+| --- | --- |
+| On Start | The actor appeared |
+| On Overlap | Something entered its collision, or was already there when it appeared |
+| On Leave | Something left its collision. Who disappears inside it did not leave |
+| On Damage | It took damage |
+| On Destroyed | It was destroyed. Changing the level, closing the game or removing only the component does not count |
+| On Dispatcher | An **Event Dispatcher** that the actor, or one of its components, already has was called |
+
+**On Dispatcher** is the most useful one in a project that already exists. If your interaction already calls `OnUsed`, just choose it in the list. An actor in the parameters goes with it, as who caused it.
+
+<ParamTable
+  params={[
+    { name: 'Narrative Event', type: 'FGameplayTag', description: 'The event to send. The actor goes as its Target.' },
+    { name: 'Narrative To Start', type: 'UNarrativeGraph*', default: 'None', description: 'A narrative to start. It can have both.' },
+    { name: 'Narrative Entry To Start', type: 'FNarrativeEntryReference', default: 'None', description: 'A narrative of a Narrative Database to start. The trigger only works while it is available.' },
+    { name: 'Only Once', type: 'bool', default: 'false', description: 'Works only the first time. An actor placed in the level is remembered, also after loading a save, and after its part of the map is unloaded and comes back.' },
+    { name: 'When Too Early', type: 'ENarrativeEarlyTrigger', default: 'Send Anyway', description: 'What to do when no narrative is waiting for the event yet.' },
+    { name: 'Narrative Conditions', type: 'TArray<UNarrativeCondition*>', description: 'It only works while all of them are true. Who is still there when they become true counts right away.' },
+    { name: 'Only Players', type: 'bool', default: 'true', description: 'In On Overlap and On Leave, ignores everything that is not controlled by a player.' },
+  ]}
+/>
+
+### When the player arrives too early
+
+A fast player takes the first item while the story is still in its opening. Nobody was waiting for that event, so it does not count. If the item disappears, the count never closes. **When Too Early** solves it:
+
+| Option | While no narrative waits for the event |
+| --- | --- |
+| Send Anyway | The event goes out, the level hears it, and no narrative counts it |
+| Wait For Narrative | The trigger does not work yet. The item stays there, and **Only Once** is not spent |
+| Count Later | The level reacts now, and the next narrative that waits for that event already counts it |
+
+With **Wait For Narrative**, who is already inside the area counts as soon as the narrative asks. A visit counts once: if the next Beat asks for the same event, who stayed there has to enter again.
+
+## Reactions
+
+Each rule has one of two modes:
+
+| Mode | For | Who arrives later |
+| --- | --- | --- |
+| While | What lasts: an open door, a light that is on | Sees the right world |
+| When | What is a moment: an explosion, a sound | Does not receive it |
+
+**While** asks the same [Conditions](/docs/narrative-graph/conditions) as the graph, and undoes the reaction when they stop being true. **When** waits for an event.
+
+| Reaction | What it does |
+| --- | --- |
+| Set Visibility | Shows or hides the actor, with or without its collision |
+| Activate Component | Turns a light, sound, particle or mesh on or off |
+| Move | Takes the actor, or one of its components, to another place, and brings it back |
+| Set Material | Changes the material of a mesh, and gives the old one back |
+| Set Narrative Fact | Changes a Fact, or adds to a number. It stays after that |
+| Call Event | Calls an event of its own Blueprint |
+| Play Animation, Play Sound | Plays on the actor |
+| Play Level Sequence | Plays a sequence with the actor in it, and backwards at the end. See [Cutscenes](/docs/narrative-graph/cutscenes) |
+
+<Accordion
+  client:visible
+  defaultOpenIndex={-1}
+  items={[
+    {
+      title: 'Set Visibility, Activate Component',
+      content:
+        'Visible (true) and Activate (true) choose what happens while the rule is true. With Affect Collision (true), what is hidden also stops blocking the way. What comes back returns as it was before: a mesh that your Blueprint had already hidden stays hidden.',
+    },
+    {
+      title: 'Move',
+      content:
+        'Offset and Rotation follow the direction of the object itself. Rotation turns the whole angle, so 360 is a full turn. Seconds (1.0) is the time to go and to come back, and Easing (Ease In Out) is how it moves. Without a Component Name, the whole actor moves. If the rule changes halfway, it returns from where it is.',
+    },
+    {
+      title: 'Set Material',
+      content: 'Material, and the Slot (0) of the mesh. Without a Component Name, it uses the first mesh of the actor.',
+    },
+    {
+      title: 'Set Narrative Fact',
+      content:
+        'The same fields as the Task: Narrative Fact, Value Type (Bool), Operation (Set) and the value. In a While, it changes the Fact once, when the rule becomes true. Loading a save, or opening the level again, with the rule still true does not add another time. When the rule stops being true, the Fact stays as it is. Only the server does it.',
+    },
+    {
+      title: 'Call Event',
+      content:
+        'Begin Event is called when the rule becomes true. End Event, which is optional, when it stops. Both are events of the Blueprint of the actor.',
+    },
+  ]}
+/>
+
+<ParamTable
+  nameLabel="Rule"
+  params={[
+    { name: 'Mode', type: 'ENarrativeReactionMode', default: 'While', description: 'While something is true, or when something happens.' },
+    { name: 'Seen By', type: 'ENarrativeReactionViewer', default: 'Everyone', description: 'With Each Player, each one sees it only while they know about it.' },
+    { name: 'Narrative Conditions', type: 'TArray<UNarrativeCondition*>', description: 'In While. All of them must be true.' },
+    { name: 'Narrative Event', type: 'FGameplayTag', description: 'In When. Also accepts any tag below this one.' },
+    { name: 'Only When Target', type: 'bool', default: 'false', description: 'In When. Ignores the event when its Target is another actor.' },
+    { name: 'Narrative Reactions', type: 'TArray<UNarrativeReaction*>', description: 'What the actor does. One rule can have many.' },
+  ]}
+/>
+
+- Two rules can ask for the same thing. The light only goes off when none of them asks for it anymore. With **Set Material**, the last one that began is what appears, and with **Move** the distances are added.
+- A rule that can never work, such as one without a Condition, warns in the log when you press Play.
+- An actor created during the game already appears with the right look.
+- To react with nodes, use the events of the component: **On Narrative Reaction Begin**, **On Narrative Reaction End** and **On Narrative Event Received**.
+
+### Remember what happened to an actor
+
+**When** is only a moment. It hides an item for who is there, and who arrives later sees it again. Two rules in the same actor make it last:
+
+| Rule | Reaction |
+| --- | --- |
+| **When** `Lighthouse.FusePicked`, with **Only When Target** | **Set Narrative Fact** `Lighthouse.Fuse.One`: true |
+| **While** `Lighthouse.Fuse.One is True` | **Set Visibility**, with **Visible** turned off |
+
+Now who arrives later does not see the item, and neither does who loads a save. It takes no graph, no Blueprint and no code.
+
+- If the Fact has to go back, use another rule with the opposite question.
+- A Fact belongs to the whole world. In a rule with **Seen By** in **Each Player**, it does not change, and the log warns you.
+
+## Without the component
+
+Any Blueprint can use **Send Narrative Event**, **Start Narrative**, **Is Narrative Event Expected** and the **Listen To** nodes. In an animation, the **Send Narrative Event** notify tells it at the right frame. An actor can also implement the `INarrativeListener` interface, which is called when an event arrives with it as the Target. See [Talk to the narratives](/docs/narrative-graph/blueprint-and-cpp).
+
+<Callout variant="note" title="Actors that are already in the level">
+  They follow the Blueprint: changing a trigger or a reaction there reaches all of them. What you changed in one actor of
+  the level stays as you chose. **Reset to Default** makes it follow the Blueprint again.
+</Callout>

@@ -1,0 +1,283 @@
+---
+title: Tasks
+description: The 27 ready-made Tasks of Narrative Graph, what each field does and which value it starts with.
+manual: narrative-graph
+section: core
+order: 4
+updatedAt: 2026-12-29
+---
+import Callout from '@components/docs/Callout.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+A Task is something that happens, or that needs to happen. It works in the lists of a [Beat](/docs/narrative-graph/beats), inside a [Loop](/docs/narrative-graph/flow-nodes) or alone in the graph, where it has one output for each result.
+
+<ScreenshotFrame
+  client:visible
+  src="/media/narrative-graph/waiting-tasks.jpg"
+  alt="Four Tasks that wait, and the Task that each one starts"
+  windowTitle="Narrative Graph editor"
+/>
+
+| To wait | To act on the story | To act on the level |
+| --- | --- | --- |
+| Wait | Set Narrative Fact | Spawn Actor |
+| Wait For Narrative Event | Set Narrative Variable | Destroy Actor |
+| Wait For Narrative Events | Record Narrative Decision | Set Data Layer |
+| Wait For Narrative Decision | Assign Narrative Role | Play Sound |
+| Wait For Distance | Send Narrative Event | Show View |
+| Wait For Narrative Condition | Start Narrative, Stop Narrative | Fade Screen |
+| | Start Narrative Entry, Set Narrative Lock | Play Level Sequence, and four more in [Cutscenes](/docs/narrative-graph/cutscenes) |
+| | | Log Message |
+
+## In every Task
+
+<ParamTable
+  params={[
+    { name: 'Narrative Player Text', type: 'FText', description: 'What the player reads about it. Empty keeps the Task out of the interface.' },
+    { name: 'Override Narrative Awareness', type: 'bool', default: 'false', description: 'Uses an Awareness of its own, instead of the one of the narrative.' },
+    { name: 'Seen By', type: 'ENarrativeTaskViewer', default: 'Everyone', description: 'For a Task with sound, camera or screen: everyone who takes part, only who knows about the narrative, or only who caused it.' },
+  ]}
+/>
+
+Almost every field can also take its value from somewhere else when it runs, with the link button beside it. See [Variables and linked values](/docs/narrative-graph/variables-and-bindings).
+
+## How many players
+
+Several Tasks have the field **Who**:
+
+| Who | It counts when |
+| --- | --- |
+| Anyone | Any player does it, or all of them together |
+| Majority | More than half of them do it |
+| Everybody | Each one does their part |
+
+Only the players who are in the match now count. If the one who was missing leaves, the others are enough. With a single player the three are the same, so one graph works for one and for four.
+
+## Tasks that wait
+
+### Wait
+
+<ParamTable
+  params={[
+    { name: 'Duration', type: 'float', default: '1.0 s', description: 'How long it waits. With a Narrative Player Text, the player sees how much is left.' },
+    { name: 'Count While Away', type: 'bool', default: 'false', description: 'The time also passes while the game is closed or the narrative is paused.' },
+  ]}
+/>
+
+### Wait For Narrative Event
+
+The most used one. It waits for something to happen, once or many times.
+
+<ParamTable
+  params={[
+    { name: 'Narrative Event Tag', type: 'FGameplayTag', required: true, description: 'Also accepts any tag below this one.' },
+    { name: 'Count', type: 'int32', default: '1', description: 'How many times.' },
+    { name: 'Target Narrative Role', type: 'FGameplayTag', description: 'Counts only what happens to who plays this Role.' },
+    { name: 'Who', type: 'ENarrativeQuorum', default: 'Anyone', description: 'With anything but Anyone, each player has a count of their own.' },
+    { name: 'Only Narrative Audience', type: 'bool', default: 'true', description: 'Ignores what is done by a player who does not take part in this narrative.' },
+  ]}
+/>
+
+### Wait For Narrative Events
+
+A list of events: a set to complete, or a sequence to repeat, as a password.
+
+<ParamTable
+  params={[
+    { name: 'Narrative Events', type: 'TArray<FGameplayTag>', required: true, description: 'The same event can be here more than once.' },
+    { name: 'In Order', type: 'bool', default: 'false', description: 'Turns the set into a sequence.' },
+    { name: 'When Wrong', type: 'ENarrativeWrongEvent', default: 'Start Over', description: 'When one of them arrives before its turn: ignore it, start over or fail.' },
+    { name: 'Seconds Between', type: 'float', default: '0', description: 'The most time between one and the next. Zero has no limit.' },
+    { name: 'Only Narrative Audience', type: 'bool', default: 'true', description: 'Ignores who does not take part in this narrative.' },
+  ]}
+/>
+
+### Wait For Narrative Decision
+
+The players choose by what they do. Each answer has an event, such as pulling a lever, and becomes an output.
+
+<ParamTable
+  params={[
+    { name: 'Options', type: 'TArray<FNarrativeDecisionOption>', required: true, description: 'Pairs of an event and the answer that it chooses. The parent tag of the answer is the Decision.' },
+    { name: 'Who', type: 'ENarrativeQuorum', default: 'Anyone', description: 'How many players have to agree. Each one has a single vote, and can change it until then.' },
+    { name: 'Seconds To Decide', type: 'float', default: '0', description: 'Zero waits for as long as it takes. After it, the answer with more votes is chosen.' },
+    { name: 'Narrative Answer Without Votes', type: 'FGameplayTag', description: 'What not choosing means, when nobody voted. None fails.' },
+    { name: 'Final', type: 'bool', default: 'false', description: 'Nothing can change the answer later.' },
+  ]}
+/>
+
+### Wait For Distance
+
+<ParamTable
+  params={[
+    { name: 'Narrative Role', type: 'FGameplayTag', required: true, description: 'Where the distance is measured from.' },
+    { name: 'Other Narrative Role', type: 'FGameplayTag', description: 'Who has to be close to it. None means the players of the narrative.' },
+    { name: 'Proximity', type: 'ENarrativeProximity', default: 'Closer', description: 'Closer than the distance, or farther than it.' },
+    { name: 'Distance', type: 'float', default: '300 cm', description: 'The limit.' },
+    { name: 'Who', type: 'ENarrativeQuorum', default: 'Anyone', description: 'How many of the players.' },
+    { name: 'Seconds To Stay', type: 'float', default: '0', description: 'How long it has to stay like that.' },
+  ]}
+/>
+
+### Wait For Narrative Condition
+
+Waits until every Condition in **Narrative Conditions** is true. The list is in [Conditions](/docs/narrative-graph/conditions).
+
+## Act on the story
+
+### Set Narrative Fact
+
+<ParamTable
+  params={[
+    { name: 'Narrative Fact', type: 'FGameplayTag', required: true, description: 'What the world is going to remember.' },
+    { name: 'Value Type', type: 'ENarrativeFactType', default: 'Bool', description: 'Bool, Integer, Float, Gameplay Tag, Object or Instanced Struct. The value follows it.' },
+    { name: 'Operation', type: 'ENarrativeFactOperation', default: 'Set', description: 'Set writes the value. Add sums it to the one that is there, for a number.' },
+    { name: 'Value', type: 'by type', default: 'true, 1 or 1.0', description: 'What it says.' },
+  ]}
+/>
+
+### Set Narrative Variable
+
+<ParamTable
+  params={[
+    { name: 'Narrative Variable', type: 'FName', required: true, description: 'One of the variables of this graph.' },
+    { name: 'Operation', type: 'ENarrativeFactOperation', default: 'Set', description: 'Add only works with numbers.' },
+    { name: 'Value', type: 'FString', description: 'The editor offers what fits the type: True and False, the values of an enum, tags or a number.' },
+  ]}
+/>
+
+### Record Narrative Decision
+
+<ParamTable
+  params={[
+    { name: 'Narrative Answer', type: 'FGameplayTag', required: true, description: 'The answer. Its parent tag is the Decision.' },
+    { name: 'Final', type: 'bool', default: 'false', description: 'Nothing can change it later.' },
+  ]}
+/>
+
+### Assign Narrative Role
+
+<ParamTable
+  params={[
+    { name: 'Narrative Role', type: 'FGameplayTag', required: true, description: 'The Role that somebody is going to play.' },
+    { name: 'Actor', type: 'AActor*', required: true, description: 'An actor is only known during the game, so choose where it comes from with the link button.' },
+    { name: 'For Whole Level', type: 'bool', default: 'false', description: 'In every narrative of the level, and not only in this one.' },
+  ]}
+/>
+
+### Send Narrative Event and Start Narrative
+
+**Send Narrative Event** tells the game that something happened. With **Target Narrative Role**, only who plays that Role is the target. If nobody plays it, the event goes without a Target, with a warning. **Start Narrative** starts another graph and moves on without waiting. To wait for it, use a [Subgraph](/docs/narrative-graph/flow-nodes).
+
+Both speak in the name of who made the narrative get there. If nobody did, in the name of who started it.
+
+### Stop Narrative
+
+Stops the narratives of a graph that are running now, wherever they are. It leaves through **Failed** when there was none.
+
+<ParamTable
+  params={[
+    { name: 'Narrative Graph', type: 'UNarrativeGraph*', required: true, description: 'Which one. With the graph that this Task is in, the narrative ends here.' },
+  ]}
+/>
+
+- What stops has no Outcome. A **Narrative Subgraph** that was waiting for it leaves through **Failed**, so nothing gets stuck.
+- From a narrative of a single player, it stops the one of that player, and the ones of the others go on.
+- To end the narrative with a result, use a **Narrative Outcome**.
+
+### Start Narrative Entry and Set Narrative Lock
+
+They are for a [Narrative Database](/docs/narrative-graph/database). **Start Narrative Entry** starts a narrative of it, or the first one of a group that can start, and moves on without waiting. It leaves through **Failed** when none is available. **Set Narrative Lock** goes over its rules:
+
+<ParamTable
+  nameLabel="Set Narrative Lock"
+  params={[
+    { name: 'Narrative Entry', type: 'FNarrativeEntryReference', required: true, description: 'A narrative, or a whole group.' },
+    { name: 'Narrative Lock', type: 'ENarrativeLock', default: 'Unlocked', description: 'Unlocked, Locked or Follow The Rules.' },
+    { name: 'Only Who Caused It', type: 'bool', default: 'false', description: 'Only for who made the narrative get here, when each player has a progress of their own.' },
+  ]}
+/>
+
+## Act on the level
+
+### Spawn Actor
+
+<ParamTable
+  params={[
+    { name: 'Actor Class', type: 'TSubclassOf<AActor>', required: true, description: 'What is created.' },
+    { name: 'At Narrative Role', type: 'FGameplayTag', description: 'The Role of the actor that marks the place. None uses who made the narrative get here.' },
+    { name: 'Offset', type: 'FVector', default: '0, 0, 0', description: 'How far from that place.' },
+    { name: 'Narrative Role', type: 'FGameplayTag', description: 'The Role that the new actor plays in this narrative.' },
+    { name: 'Lifetime', type: 'ENarrativeActorLifetime', default: 'Stays', description: 'With Until Task Ends, the actor leaves when the Task is stopped. Use it in the Background Narrative Tasks of a Beat.' },
+  ]}
+/>
+
+### Destroy Actor
+
+Takes out of the level who plays a Role. It leaves through **Failed** when nobody plays it.
+
+<ParamTable
+  params={[
+    { name: 'Narrative Role', type: 'FGameplayTag', required: true, description: 'When many actors of the level share it, only the first one is destroyed.' },
+  ]}
+/>
+
+- **What a player controls is never destroyed**, because the player would be stuck without it. The Task warns in the log and leaves through **Failed**. To defeat a player, send an event to your game.
+- In multiplayer, the actor needs **Replicates** turned on to disappear for the clients too. The log warns you.
+- **An actor that was placed in the level comes back when the level opens again**, also after loading a save, and the Task does not run again. For something that is gone for good, write a Fact and use the **Set Visibility** reaction in the actor.
+
+### Set Data Layer
+
+<ParamTable
+  params={[
+    { name: 'Data Layers', type: 'TArray<UDataLayerAsset*>', required: true, description: 'Parts of a level with World Partition, of the Runtime type. All of them change, and the log says which one is not of this level.' },
+    { name: 'State', type: 'EDataLayerRuntimeState', default: 'Activated', description: 'Loads or unloads them.' },
+  ]}
+/>
+
+### Play Sound
+
+<ParamTable
+  params={[
+    { name: 'Sound', type: 'USoundBase*', required: true, description: 'Plays on the screen of each player who can hear it, by Seen By.' },
+    { name: 'At Narrative Role', type: 'FGameplayTag', description: 'Comes from who plays this Role. None plays it in the same way everywhere, as a voice or a music.' },
+    { name: 'Wait Until End', type: 'bool', default: 'false', description: 'The narrative only moves on after the sound. Nobody knows how long a one-shot MetaSound is, so it does not wait for one: use a Wait after it.' },
+    { name: 'Seconds To Fade Out', type: 'float', default: '0.5', description: 'When the Task is stopped in the middle of the sound.' },
+  ]}
+/>
+
+### Show View
+
+<ParamTable
+  params={[
+    { name: 'Narrative Role', type: 'FGameplayTag', required: true, description: 'A camera placed in the level, or any actor that has one.' },
+    { name: 'Duration', type: 'float', default: '3.0 s', description: 'Zero shows it until something else stops the Task.' },
+    { name: 'Seconds To Blend', type: 'float', default: '0.5', description: 'To go there, and to come back.' },
+  ]}
+/>
+
+### Fade Screen
+
+Covers the screen of each player with a color, and gives it back.
+
+<ParamTable
+  params={[
+    { name: 'Color', type: 'FLinearColor', default: 'Black', description: 'What covers it.' },
+    { name: 'Opacity', type: 'float', default: '1.0', description: 'How much of the game it hides. Less than one shows the game behind it, as in a flash.' },
+    { name: 'Seconds To Fade In', type: 'float', default: '0.5', description: 'To cover it.' },
+    { name: 'Duration', type: 'float', default: '1.0 s', description: 'How long it stays covered. Zero is until something else stops the Task, for the Background Narrative Tasks of a Beat.' },
+    { name: 'Seconds To Fade Out', type: 'float', default: '0.5', description: 'To give the screen back, also when the Task is stopped in the middle.' },
+  ]}
+/>
+
+Nobody gets stuck in the dark: the screen comes back in any way that the Task ends. A fade that your game started after it is not touched. Who joins late finds a screen that is still covered, and does not see the rest of a flash.
+
+### Log Message
+
+Writes **Message** in the log and, with **Show On Screen**, on the screen. It is for following the story while you build it.
+
+<Callout variant="tip" title="Is something missing?">
+  Making a Task takes a Blueprint with two nodes, and a function of yours can also be one. See [Create your own
+  Task](/docs/narrative-graph/custom-tasks).
+</Callout>

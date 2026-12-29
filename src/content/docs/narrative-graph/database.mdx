@@ -1,0 +1,222 @@
+---
+title: Narrative Database
+description: Put the narratives of a game in one place, say when each one can start and who starts it, and let nothing begin before its time.
+manual: narrative-graph
+section: systems
+order: 5
+updatedAt: 2026-12-29
+---
+import Accordion from '@components/docs/Accordion';
+import Callout from '@components/docs/Callout.astro';
+import CodeTabs from '@components/docs/CodeTabs';
+import ParamTable from '@components/docs/ParamTable.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+A **Narrative Database** has the narratives of a game, and knows when each one can start. It is optional: a graph still works alone.
+
+| Question | What answers it |
+| --- | --- |
+| What is there? | The list of every narrative of a chapter, of a map or of the whole project |
+| What can start now? | The rules of each one. The last mission never starts too early, in any way |
+| Who starts it? | The player, the narrative itself or the [Director](/docs/narrative-graph/director) |
+
+<ScreenshotFrame
+  client:visible
+  src="/media/narrative-graph/database-list.jpg"
+  alt="A Narrative Database with its narratives in groups, in the List"
+  windowTitle="Narrative Database"
+/>
+
+## Set it up
+
+<Steps>
+  <StepItem title="Create it">
+    In the Content Browser, **Narrative > Narrative Database**.
+  </StepItem>
+  <StepItem title="Drag your Narrative Graphs into its window">
+    Each one becomes a narrative of the database, inside a group. A group is a chapter, a place, a character.
+  </StepItem>
+  <StepItem title="Choose where it works">
+    In the notice at the top, **Use In Whole Project** or **Use In This Level**. **Works In**, in the toolbar, changes it later. A level can have one of its own, besides the ones of the project.
+  </StepItem>
+  <StepItem title="Start one from the level">
+    In a trigger of an [actor](/docs/narrative-graph/actors), set **Narrative Entry To Start**.
+  </StepItem>
+</Steps>
+
+A group called "The Old Story", with **In Order** and three chapters, needs nothing else. Who steps on the trigger of the third chapter first starts nothing, and the window says why: `Waits for The First Flame`.
+
+The window has a page of its own: [The database window](/docs/narrative-graph/database-window).
+
+## When each one can start
+
+Each narrative is always in one of four states:
+
+| State | What it means |
+| --- | --- |
+| Locked | It cannot start yet |
+| Available | It can start |
+| Active | It is running |
+| Ended | It is over, and does not come back |
+
+The rules are in the group, in the narrative or in both, and all of them count:
+
+<ParamTable
+  params={[
+    { name: 'Available When', type: 'TArray<UNarrativeCondition*>', description: 'In the group and in the narrative. Every Condition has to be true.' },
+    { name: 'Narrative Order', type: 'ENarrativeOrder', default: 'Any Order', description: 'In the group. With In Order, each one waits for the end of the ones before it.' },
+    { name: 'At Once', type: 'int32', default: '0', description: 'In the group. How many can run at the same time. Zero has no limit.' },
+    { name: 'Narrative Repeat', type: 'ENarrativeRepeat', default: 'Never', description: 'In the narrative. Never, Always, or Until An Outcome, for one that can be tried again until it is won.' },
+    { name: 'Final Narrative Outcomes', type: 'TArray<FName>', description: 'With Until An Outcome. Ending in one of these is what makes it over. None means any Outcome that is not a failure.' },
+    { name: 'Seconds Before Repeat', type: 'float', default: '0', description: 'In the narrative. How long it rests after it ends.' },
+    { name: 'Narrative Progress', type: 'ENarrativeProgress', default: 'Everyone', description: 'In the group, and the narrative can have another one. Everyone has a single progress. Each Player has one for each.' },
+  ]}
+/>
+
+- **No way around it.** A trigger, a Task, a Subgraph, Blueprint and C++ go through the same question, and the log says the reason of a no. To only show the state, and block nothing, turn off **Only Starts When Available** in the database.
+- **What has started goes to the end**, even if its rules change.
+- **To stop is not to end.** A narrative that somebody stopped is available again at once, without resting.
+- **Only what can move takes a place in At Once.** One that waits for a player to return, or for its level to open, does not hold the others.
+- **Each Player** is only for who started it, unless the graph has a **Narrative Audience**.
+
+### One that waits for another
+
+Use the **Narrative Availability** Condition. It accepts a narrative or a whole group, as in `The Old Story is Ended`. In a group, the ones that are off do not count. In the window, it is the wire of the **Map** and the first option of **+ Condition**, **After A Narrative**.
+
+## Who starts it
+
+| Start | Who |
+| --- | --- |
+| When Asked | A trigger, a Task or your code. It is the default |
+| By Itself | Nobody. It starts as soon as it is available |
+| By Director | The [Director](/docs/narrative-graph/director), when it wants to |
+
+### From the level
+
+**Narrative Entry To Start**, in any trigger. The trigger only works while the narrative is available. Who is **already there** when it opens counts at once, and does not have to leave and enter again.
+
+### From a graph
+
+| Piece | What it does |
+| --- | --- |
+| **Start Narrative Entry** Task | Starts a narrative, or the first one of a group that can. When none can, it leaves through **Failed** |
+| **Set Narrative Lock** Task | Locks, unlocks or gives it back to the rules |
+| **Stop Narrative** Task | Stops the narrative of a graph. One that starts by itself would start again at once, so lock it before |
+| **Narrative Availability** Condition | Asks its state. With **Wait For Narrative Condition**, it waits for it |
+
+### From Blueprint and C++
+
+Create a variable of the type **Narrative Entry Reference**, and choose the narrative or the group in its list. These are in the Narrative Subsystem:
+
+| Function | What it is for |
+| --- | --- |
+| Start Narrative Entry | Starts it, when it is available |
+| Find Available Narrative Entry | The first one of a group that can start |
+| Get Narrative Availability, Get Narrative Entry State | The state, the reason, how many times and how it ended |
+| Get Active Narrative Entries | The ones that take a place in a group now |
+| Find Narrative Entry Before | The one that still has to end, in a group **In Order** |
+| Set Narrative Lock, Forget Narrative Entry | Changes what the rules say, or forgets what happened |
+| Add Narrative Database, Remove Narrative Database | Uses another database while the game runs |
+| On Narrative Availability Changed | Tells every change |
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'C++',
+      language: 'cpp',
+      filename: 'JobBoard.cpp',
+      code: `// In the header:
+// UPROPERTY(EditAnywhere, Category = "Board")
+// FNarrativeEntryReference Jobs;
+
+void AJobBoard::Use(APawn* Pawn)
+{
+\tUNarrativeSubsystem* Narrative = UNarrativeSubsystem::Get(this);
+\tif (const UNarrativeDatabaseEntry* Job = Narrative->FindAvailableNarrativeEntry(Jobs, Pawn->GetPlayerState()))
+\t{
+\t\tNarrative->StartNarrativeEntry(Job, Pawn);
+\t}
+}`,
+    },
+    {
+      label: 'Blueprint',
+      language: 'text',
+      code: `Find Available Narrative Entry (Jobs, Player State)
+\x20 >  Is Valid
+\x20 >  Start Narrative Entry (Instigator: the pawn)`,
+    },
+  ]}
+/>
+
+## Lock and unlock
+
+**Set Narrative Lock** goes over the rules:
+
+| Lock | What it does |
+| --- | --- |
+| Locked | Nobody can start it |
+| Unlocked | Its order and its Conditions do not matter anymore. **Narrative Repeat** and **At Once** still count |
+| Follow The Rules | Takes the lock away |
+
+- **Without a player, it is for everybody**, also for who joins later. With a player, it is only for that one.
+- **In a Begin Play, it is only the first value.** An actor can lock a narrative while the level opens. If the game changed that lock later, the one of the save wins, so a gate that was opened stays open.
+- **To decide again in each level**, use **On Narrative Director Begin**, which comes after the save.
+
+## Columns of your game
+
+A column is something that your game needs to know about each narrative: a reward, an icon, how hard it is. Add one with **Add > Column** in the window, and fill it in the **List**. The value written in **Database Settings** is the one of a new narrative.
+
+**Get Narrative Column** reads it in Blueprint, in any type that it fits in.
+
+## Work in a team
+
+A group can point to another database, in the field **Include**. Each person works in their own asset, and a main database joins them. Dragging a Narrative Database into the window creates that group.
+
+- The Director, **Only Starts When Available** and **Loads Ahead** of each database are for its own narratives, also when another one includes it. Without a Director, it follows the one of who includes it.
+- The rules of the group that includes it are for all of them.
+
+## Multiplayer
+
+- **The server decides.** Each player only receives what they can know.
+- **A secret does not leak.** An Unaware narrative never gets to the client, not even its name. A Hinted one arrives without saying which one it is.
+- **A secret that was found stays with who found it.** After a **Reveal Narrative**, it stays in the list of who learned about it, also after it ends and in the save. It is what a journal needs.
+- **Who leaves does not hold who stays.** A narrative that waits for them gives its place to another one, and continues when they return.
+- **Players Can Start**, in the narrative, lets a client ask for it, as in a menu of jobs. The server checks everything again.
+- **In the interface**, use **Get Narrative Entries** and **On Narrative Entry Changed** of the [Narrative Player Subsystem](/docs/narrative-graph/multiplayer). They leave out what is locked.
+
+## Save
+
+There is nothing to do. What happened, the locks and the **Save Game** variables of the Director go with the rest of the [state](/docs/narrative-graph/save-and-players).
+
+- Renaming a narrative, or moving it to another group, does not break a save.
+- A game that already has saves can receive a database. What was running becomes part of it.
+
+<Accordion
+  client:visible
+  defaultOpenIndex={-1}
+  items={[
+    {
+      title: 'Add a database while the game runs, as the one of a DLC',
+      content:
+        'Add Narrative Database uses it from now on. After Remove Narrative Database, what is running goes to its end, what ended is still Ended, and the others are Locked with the reason. Adding it again continues from where it was. A client does not know about the narratives of one that was removed, so it answers Locked for all of them.',
+    },
+    {
+      title: 'I renamed or deleted a database that the whole project uses',
+      content:
+        'The Narrative Settings follow it by themselves, also with Replace References. When you rename it, Unreal asks about Find/Replace in the INI files, and the answer is OK. If you undo it in the source control, bring back the asset and DefaultGame.ini together.',
+    },
+    {
+      title: 'The notice about the Asset Manager',
+      content:
+        'With the first database of a project, the editor offers to add its type to Primary Asset Types To Scan, with one click. With it, every database goes to the packaged game, also the ones that are only found while the game runs. Warn About Asset Manager, in the Narrative Settings, turns the notice off.',
+    },
+  ]}
+/>
+
+<Callout variant="tip" title="A narrative does not start?">
+  Select it in the window during Play. **Why It Is Locked** has one line for each rule, with what is done and what is
+  missing. The messages of the log are in [Troubleshooting](/docs/narrative-graph/troubleshooting).
+</Callout>

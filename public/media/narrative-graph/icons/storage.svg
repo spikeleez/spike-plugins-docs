@@ -1,0 +1,25 @@
+<svg width="64" height="64" viewBox="-1 -2.5 66 66" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="D0" x1="0" y1="46" x2="0" y2="57" gradientUnits="userSpaceOnUse"><stop stop-color="#999999"/><stop offset="1" stop-color="#5E5E5E"/></linearGradient>
+<linearGradient id="D1" x1="0" y1="36" x2="0" y2="47" gradientUnits="userSpaceOnUse"><stop stop-color="#999999"/><stop offset="1" stop-color="#5E5E5E"/></linearGradient>
+<linearGradient id="M2" x1="0" y1="26" x2="0" y2="37" gradientUnits="userSpaceOnUse"><stop stop-color="#CCCCCC"/><stop offset="1" stop-color="#808080"/></linearGradient>
+<linearGradient id="L3" x1="0" y1="19" x2="0" y2="33" gradientUnits="userSpaceOnUse"><stop stop-color="#F7F7F7"/><stop offset="1" stop-color="#BFBFBF"/></linearGradient>
+<linearGradient id="L4" x1="0" y1="3.5" x2="0" y2="16.5" gradientUnits="userSpaceOnUse"><stop stop-color="#F7F7F7"/><stop offset="1" stop-color="#BFBFBF"/></linearGradient>
+</defs>
+<path d="M11 46v5.5c0 4 9.4 7.2 21 7.2s21-3.2 21-7.2V46z" fill="#1C1C1C" />
+<path d="M12 46v4.5c0 3.8 9 6.8 20 6.8s20-3 20-6.8V46z" fill="url(#D0)" />
+<ellipse cx="32" cy="46" rx="20" ry="6.8" fill="#707070"/>
+<path d="M11 36v5.5c0 4 9.4 7.2 21 7.2s21-3.2 21-7.2V36z" fill="#1C1C1C" />
+<path d="M12 36v4.5c0 3.8 9 6.8 20 6.8s20-3 20-6.8V36z" fill="url(#D1)" />
+<ellipse cx="32" cy="36" rx="20" ry="6.8" fill="#707070"/>
+<path d="M11 26v5.5c0 4 9.4 7.2 21 7.2s21-3.2 21-7.2V26z" fill="#1C1C1C" />
+<path d="M12 26v4.5c0 3.8 9 6.8 20 6.8s20-3 20-6.8V26z" fill="url(#M2)" />
+<ellipse cx="32" cy="26" rx="20" ry="6.8" fill="url(#L3)"/>
+<path d="M32 14v9.5" stroke="#1C1C1C" stroke-width="8" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M32 14v9.5" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M25.3 20.5h13.4a.8.8 0 0 1 .6 1.3l-6.7 7.4a.8.8 0 0 1-1.2 0l-6.7-7.4a.8.8 0 0 1 .6-1.3z" fill="#1C1C1C" stroke="#1C1C1C" stroke-width="3" stroke-linejoin="round"/>
+<path d="M32 14v8" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M25.3 20.5h13.4a.8.8 0 0 1 .6 1.3l-6.7 7.4a.8.8 0 0 1-1.2 0l-6.7-7.4a.8.8 0 0 1 .6-1.3z" fill="#FFFFFF" />
+<rect x="23.5" y="1.5" width="17" height="17" rx="3.5" fill="#1C1C1C" />
+<rect x="25.5" y="3.5" width="13" height="13" rx="2" fill="url(#L4)" />
+</svg>

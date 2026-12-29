@@ -1,0 +1,75 @@
+---
+title: Your first narrative
+description: Build a small secret from beginning to end, without code. Three places to find, a wall that opens and a story that reveals itself.
+manual: narrative-graph
+section: getting-started
+order: 3
+updatedAt: 2026-12-29
+---
+import Callout from '@components/docs/Callout.astro';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+import secret from '@/content/graphs/narrative-graph/concept-secret.json';
+
+The player walks through three places, without knowing that something is being told, and a wall disappears. You need a level with a player that can walk in it, three **Trigger Box** actors and a cube.
+
+## 1. Draw the story
+
+<Steps>
+  <StepItem title="Create the narrative of the level">
+    In the drop-down beside **Play**, choose **New...** and give it a name. The graph opens, and from now on it starts with this level.
+  </StepItem>
+  <StepItem title="Hide it from the player">
+    With nothing selected in the graph, set **Narrative Awareness** to **Unaware** in the Details.
+  </StepItem>
+  <StepItem title="Add a Beat after Start">
+    Drag a wire from **Start** and choose **Narrative Beat**. In its lists:
+
+    - **Narrative Tasks**: **Wait For Narrative Event**, with `Secret.PartFound` and **Count** 3.
+    - **Complete Narrative Tasks**: **Set Narrative Fact**, with `Secret.Open`.
+  </StepItem>
+  <StepItem title="Reveal it and finish">
+    After the Beat, add a **Reveal Narrative** and a **Narrative Outcome**.
+  </StepItem>
+</Steps>
+
+It should look like this:
+
+<FlowGraph {...secret} />
+
+<Callout variant="tip" title="Creating the tags">
+  `Secret.PartFound` and `Secret.Open` are common gameplay tags. The field of the tag has a button to add a new one.
+</Callout>
+
+## 2. Make the level talk to it
+
+<Steps>
+  <StepItem title="The three places tell what happened">
+    In each **Trigger Box**, use **Add > Narrative**. In **Narrative Triggers**, add an **On Overlap** with the event `Secret.PartFound`, and turn on **Only Once**.
+  </StepItem>
+  <StepItem title="The wall listens">
+    In the cube, use **Add > Narrative**. In **Narrative Reactions**, add a rule in the **While** mode:
+
+    - **Narrative Conditions**: a **Narrative Fact**, with `Secret.Open`.
+    - **Narrative Reactions**: a **Set Visibility**, with **Visible** turned off.
+  </StepItem>
+  <StepItem title="Play">
+    Walk through the three boxes. The cube disappears, and nobody can hit it anymore.
+  </StepItem>
+</Steps>
+
+## What happened
+
+- The boxes do not know the graph. They send an event, and every narrative that waits for that tag receives it.
+- The cube does not know the graph either. It looks at a Fact, so it also starts hidden for who loads a save after the secret was found.
+- The graph never points to an actor. The same one works in another level, with other actors.
+
+If nothing happens, open the graph during Play. The node that is running has a green border and says how much is missing, such as `In progress (1/3)`. The [Output Log](/docs/narrative-graph/troubleshooting) also tells every step, under `LogNarrative`.
+
+## Try next
+
+- Turn off **Only Once** in the boxes, and see that the same one now counts three times.
+- Set the narrative to **Hinted**, and read about [what the player knows](/docs/narrative-graph/roles-and-awareness).
+- See [who uses the narrative](/docs/narrative-graph/references-window) in the level, in a list with the three boxes and the cube.
+- See how [Sequence and Join](/docs/narrative-graph/flow-nodes) run two parts of a story at the same time.

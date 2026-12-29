@@ -1,0 +1,158 @@
+---
+title: Save, checkpoints and players
+description: Continue a story after closing the game, try a hard part again, and choose what happens when players leave, return or change level.
+manual: narrative-graph
+section: systems
+order: 4
+updatedAt: 2026-12-29
+---
+import Accordion from '@components/docs/Accordion';
+import Callout from '@components/docs/Callout.astro';
+import CodeTabs from '@components/docs/CodeTabs';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import retry from '@/content/graphs/narrative-graph/concept-retry.json';
+
+The plugin knows everything that a narrative needs to continue later: what is active, the progress, the Facts, the Decisions and what each player knows. **Where to keep it is a choice of your game.**
+
+| Situation | What happens without any setup |
+| --- | --- |
+| Opening another level | The story continues there. The narrative of the first level waits until somebody returns to it |
+| Opening the same level again | It starts from nothing, as after losing |
+| A player drops and returns | Everything is as it was |
+| Everybody leaves | It pauses, and continues when somebody returns |
+| The pawn dies and respawns | Nothing changes. The narrative belongs to the player |
+| There is a [Narrative Database](/docs/narrative-graph/database) | What already happened, the locks and the **Save Game** variables of the Director go along |
+
+Only closing the game needs a choice.
+
+## Where to keep it
+
+| Your case | What to do |
+| --- | --- |
+| I still have no save | In **Narrative Settings > State > Narrative Storage**, choose **Save Game**. That is all |
+| I have my own Save Game | Add a variable of the type **Narrative State** to it, and use the two nodes below |
+| My save already writes actors by itself | Add the **Narrative State** component to one that it writes |
+| I keep it in a server | Make a Blueprint of **Narrative Storage** |
+| My system only accepts bytes | **Narrative State to Bytes** and **Bytes to Narrative State** |
+
+### In your own Save Game
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'Blueprint',
+      language: 'text',
+      code: `Save   Get Narrative State  >  Set Narrative (in your Save Game)  >  Save Game to Slot
+Load   Load Game from Slot  >  Restore Narrative State`,
+    },
+    {
+      label: 'C++',
+      language: 'cpp',
+      code: `// Save
+MySaveGame->Narrative = UNarrativeFunctionLibrary::GetNarrativeState(this);
+
+// Load
+UNarrativeFunctionLibrary::RestoreNarrativeState(this, MySaveGame->Narrative);`,
+    },
+  ]}
+/>
+
+- Both can be called at any moment, even inside an event of the narrative.
+- In the menu, before the level, **Restore Narrative State** waits for the level where it was saved. To continue in the current one, turn off **Wait For Its Level**. While it waits, a menu that did not tell any story yet does not save over it.
+- The first time that somebody plays, the variable is empty and **Restore Narrative State** returns false. **Is Narrative State Valid** asks it before.
+- For a new game, call **Reset Narrative State**. It forgets everything, and clears what the Storage kept.
+
+### Your own Storage
+
+| Event | When it comes |
+| --- | --- |
+| Save Narrative State | There is something new to keep. With **Is Last Chance**, the level is closing |
+| Load Narrative State | The game opened. Answer with **Finish Loading Narrative State**, now or when your server answers. No narrative starts before that |
+| Clear Narrative State | Somebody asked for a new game |
+
+**Save When** says how often: **Every Change**, with at least 5 seconds between them, **Checkpoints** or **Only When Asked**.
+
+## Continue without repeating
+
+What already ended never runs again: the cutscene does not play twice, and the item is not given twice. What was in the middle continues:
+
+| What was running | What happens |
+| --- | --- |
+| Wait | Continues with the time that was left |
+| Wait For Narrative Event, Wait For Narrative Events | Keeps counting from where it was |
+| Wait For Narrative Decision | The votes and the time come back |
+| Spawn Actor, with **Until Task Ends** | Creates the actor again |
+| Destroy Actor | Does not run again. An actor that was placed in the level comes back with it |
+| Play Level Sequence | By its **When Resumed** |
+| A reaction of an actor | Arrives as **Already Active**, so the door is already open, without an animation |
+| A trigger with **Only Once** | Remembers that it already worked |
+| A Task of yours | Calls **On Narrative Task Resume**. Without it, **On Narrative Task Enter** again |
+
+In your Tasks, mark the variables that should come back as **Save Game**. If a Task makes no sense from the middle, turn off **Can Resume**: the narrative goes back to its last Checkpoint.
+
+## Checkpoint and try again
+
+<FlowGraph {...retry} />
+
+**Narrative Checkpoint** keeps this moment, with the variables. **Return To Narrative Checkpoint** closes everything that is running and goes back. The Facts that you choose in the Checkpoint go back too. The others and the Decisions stay, because the rest of the world may depend on them.
+
+**Against the clock:** put the hard part in a [Subgraph](/docs/narrative-graph/flow-nodes), with one path for the Tasks and another for a **Wait**, each with its own Outcome. What ends first stops the other.
+
+<Callout variant="warning" title="Only Once and a second try">
+  A trigger with **Only Once** does not work again in the second try. For something that repeats in each one, leave it
+  off.
+</Callout>
+
+## When players come and go
+
+It is in **Narrative Player Policy**: in the graph, with nothing selected, or for the whole project in the Narrative Settings.
+
+<ParamTable
+  params={[
+    { name: 'When Player Leaves', type: 'ENarrativeLeaveAction', default: 'Keep Place', description: 'Or gives up the place, pauses the narrative or ends it.' },
+    { name: 'Seconds To Keep Place', type: 'float', default: '0', description: 'How long the place waits. It counts again each time that they leave, and after loading. Zero waits for the whole match.' },
+    { name: 'When Everybody Leaves', type: 'ENarrativeEmptyAction', default: 'Pause', description: 'Or continues, or ends.' },
+    { name: 'When Player Returns', type: 'ENarrativeReturnAction', default: 'Continue', description: 'Or returns to the Checkpoint, starts over or only watches.' },
+    { name: 'When Player Joins', type: 'ENarrativeParticipation', default: 'Takes Part', description: 'Or only watches, waits for the next Beat or stays out.' },
+    { name: 'When Pawn Is Lost', type: 'ENarrativePawnAction', default: 'Do Nothing', description: 'Or returns to the Checkpoint, pauses until there is another pawn, or ends.' },
+    { name: 'When Level Changes', type: 'ENarrativeLevelAction', default: 'Automatic', description: 'The narrative of the level waits for it, and the others go along. Or continues, waits for its level, or ends.' },
+    { name: 'Keep Players Until The End', type: 'bool', default: 'false', description: 'Who took part once stays until the end, even after changing teams.' },
+  ]}
+/>
+
+None of them fits? Make a Blueprint of **Narrative Player Policy**. Each situation is an event that you can replace.
+
+**One story in many levels:** choose the same graph as the narrative of each level, and set **When Level Changes** to **Continue**. It goes from one level to the other without starting over.
+
+<Accordion
+  client:visible
+  defaultOpenIndex={-1}
+  items={[
+    {
+      title: 'My game already handles reconnection',
+      content:
+        'Turn off Detect Players in the Narrative Settings, and tell the plugin from your own flow, with Report Narrative Player Arrived and Report Narrative Player Left. Without those calls, narratives only do not react to who comes and goes. Nothing stops working.',
+    },
+    {
+      title: 'The progress of a single player',
+      content:
+        'A narrative with the Audience Who Started It belongs to one player. Get Narrative State Of Player and Restore Narrative State Of Player, on the server, keep it with the profile. Or use the Narrative State component in the Player State or in the Pawn, with Scope in This Player. What the player brings takes the place of what they had there, and nothing is duplicated. Facts and Decisions belong to the world, and do not go along. The server decides if it accepts what a player brought.',
+    },
+    {
+      title: 'My C++ Task keeps the number of a player',
+      content:
+        'FindPlayerNumber gives each player a number, which is another one in another match. If your Task keeps it in a Save Game variable, write ReplacePlayerNumbers, and change each number for the one that FindNumber returns. Blueprint does not use these numbers.',
+    },
+    {
+      title: 'I changed the graph after somebody saved',
+      content:
+        'New nodes, another order of the Tasks and other texts: it continues normally. A new Task in the current Beat starts together with the ones that are missing. If the node where the player was is gone, it goes back to the last Checkpoint, or to the beginning, with a warning in the log.',
+    },
+  ]}
+/>
+
+## Warnings that you can listen to
+
+In the Narrative Subsystem: **On Narrative State Changed**, at most once per frame and good for an autosave, **On Narrative Checkpoint Reached** and **On Narrative State Restored**.

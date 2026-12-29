@@ -1,0 +1,12 @@
+{
+  "title": "Narrative Beat",
+  "nodes": [
+    {"id": "beat", "title": "Cross the bridge", "kind": "story", "outputs": ["Completed", "Failed"], "lists": [{"label": "Narrative Conditions", "kind": "condition", "items": ["World.Power is True"]}, {"label": "Enter Narrative Tasks", "kind": "task", "items": ["Say \"The bridge is awake.\""]}, {"label": "Narrative Tasks", "kind": "task", "items": ["Wait For Bridge.Crossed (1)"]}, {"label": "Background Narrative Tasks", "kind": "task", "items": ["Play Wind"]}, {"label": "Complete Narrative Tasks", "kind": "task", "items": ["Set Bridge.Done: True"]}]},
+    {"id": "next", "title": "The other side", "kind": "story", "lists": [{"label": "Narrative Tasks", "kind": "task", "items": ["Wait For Camp.Reached (1)"]}]},
+    {"id": "back", "title": "Return To Narrative Checkpoint", "kind": "flow"}
+  ],
+  "links": [
+    ["beat:Completed", "next"],
+    ["beat:Failed", "back"]
+  ]
+}

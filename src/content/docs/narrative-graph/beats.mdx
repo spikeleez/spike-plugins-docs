@@ -1,0 +1,81 @@
+---
+title: Narrative Beat
+description: A Beat is a moment of the story. Learn its five lists, when it ends and which outputs it has.
+manual: narrative-graph
+section: core
+order: 2
+updatedAt: 2026-12-29
+---
+import beat from '@/content/graphs/narrative-graph/concept-beat.json';
+import Callout from '@components/docs/Callout.astro';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+A Beat is a moment of the story. What happens in it stays in lists inside the node, so a moment with several objectives is still a single node.
+
+<FlowGraph {...beat} caption="It waits for the power, says a line, waits for the crossing with a sound behind it, and writes a Fact at the end." />
+
+<ScreenshotFrame
+  client:visible
+  src="/media/narrative-graph/beat-layers.jpg"
+  alt="A Beat with its five lists filled in"
+  windowTitle="Narrative Beat"
+/>
+
+## The five lists
+
+| List | When it runs | What it decides |
+| --- | --- | --- |
+| Narrative Conditions | Before everything | The Beat waits until all of them are true |
+| Enter Narrative Tasks | First | The Beat only moves on when all of them finish |
+| Narrative Tasks | Then | The end of the Beat |
+| Background Narrative Tasks | From Enter until the end | Nothing. They stop with the Beat |
+| Complete Narrative Tasks | Last, only if the Beat was completed | The Beat leaves when all of them finish |
+
+Empty lists stay hidden and appear while you drag something. They are also in the right-click menu, under **Add To**.
+
+## When it ends
+
+**Completion Mode** looks only at **Narrative Tasks**:
+
+| Mode | Completed when | Failed when |
+| --- | --- | --- |
+| All | Every Task is completed | Any of them fails |
+| Any | The first one is completed | All of them fail |
+| Count | **Required Count** of them are completed | That number cannot be reached anymore |
+| In Order | All of them, one after the other | Any of them fails |
+
+## The outputs
+
+The Beat leaves through **Completed** or **Failed**. Two things add others:
+
+- **A result of its own**, from a Task. A Task with the outcome `Refused` gives the Beat an output with that name. The first one that happens chooses the way.
+- **Stop When Narrative Conditions Fail**. If the Conditions stop being true while the Beat runs, it leaves through **Stopped**.
+
+## Fields
+
+<ParamTable
+  params={[
+    { name: 'Narrative Beat Title', type: 'FText', description: 'What the player reads about this moment, when they can know about it.' },
+    { name: 'Completion Mode', type: 'ENarrativeCompletionMode', default: 'All', description: 'When the Narrative Tasks are enough.' },
+    { name: 'Required Count', type: 'int32', default: '1', description: 'How many Tasks, with the Count mode.' },
+    { name: 'Stop When Narrative Conditions Fail', type: 'bool', default: 'false', description: 'Also leaves the Beat when the Conditions stop being true.' },
+    { name: 'Active Narrative Tag', type: 'FGameplayTag', description: 'Lets the game know while this Beat is running.' },
+    { name: 'Override Narrative Awareness', type: 'bool', default: 'false', description: 'Uses an Awareness of its own, instead of the one of the narrative.' },
+    { name: 'Narrative Awareness', type: 'ENarrativeAwareness', default: 'Unaware', description: 'How much the player knows about this Beat, with the option above turned on.' },
+  ]}
+/>
+
+## Good to know
+
+- **Enter** is for what prepares the moment, such as opening a gate. **Complete** is for what it leaves behind, such as a Fact.
+- A shade that walks around only while the Beat runs is a **Spawn Actor** in **Background Narrative Tasks**, with **Lifetime** set to **Until Task Ends**.
+- Right-click a Task in the list for **Remove**, **Move Up**, **Move Down** and **Go to Definition**.
+- A single Task or Condition can be [copied to another Beat](/docs/narrative-graph/editor).
+- After the **Narrative Tasks** are done, **Stop When Narrative Conditions Fail** does not interrupt the Beat anymore.
+
+<Callout variant="tip" title="One Beat or many?">
+  Things that happen together, or in a fixed order, fit in one Beat. Use another one when the path splits, or when the
+  player should read a new title.
+</Callout>

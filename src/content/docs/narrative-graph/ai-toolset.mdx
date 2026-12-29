@@ -1,0 +1,123 @@
+---
+title: AI assistants
+description: Let an AI assistant read, build and test narratives in your editor, through the MCP server of Unreal. Optional, and experimental on the side of Unreal.
+manual: narrative-graph
+section: guides
+order: 5
+updatedAt: 2026-12-29
+---
+import Callout from '@components/docs/Callout.astro';
+import CodeTabs from '@components/docs/CodeTabs';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+
+An AI assistant, such as Claude Code, Codex, Cursor or Gemini CLI, can read, build and test narratives in the editor. It uses the MCP server that comes with Unreal, the same one of Blueprints and of the rest of the editor.
+
+Ask for "a secret with three bells, where ringing them in the wrong order starts over". The assistant sees which Tasks the project has, writes the whole graph in one call, connects the bells of the level, presses Play, rings them and checks where the story is.
+
+<Callout variant="warning" title="It is optional, and needs an experimental plugin of Epic">
+  The tools only load when **Unreal MCP** or **All Toolsets** is on. Epic marks both as experimental, so they can change in
+  any version of the engine. Without them, the rest of Narrative Graph works in the same way, and nothing of this goes to
+  the packaged game.
+</Callout>
+
+## Turn it on
+
+<Steps>
+  <StepItem title="Turn on the plugins of Unreal">
+    In **Edit > Plugins**, turn on **Unreal MCP** and restart the editor. For the assistant to also change actors, assets and tags, and to press Play, turn on **All Toolsets**. In Unreal Engine 5.8 both start off. In 5.9 both already come on.
+  </StepItem>
+  <StepItem title="Start the server">
+    Type `ModelContextProtocol.StartServer` in the console of the editor. To start it every time, search for **Auto Start Server** in the Editor Preferences, on the page **Model Context Protocol**. It starts off in both versions.
+  </StepItem>
+  <StepItem title="Connect your assistant">
+    Type `ModelContextProtocol.GenerateClientConfig ClaudeCode` in the console. It creates the file that the assistant reads, in the folder of the project. `Codex`, `Cursor`, `VSCode` and `Gemini` do it for the others, and `All` for all of them.
+  </StepItem>
+</Steps>
+
+With two editors open at the same time, each one needs a port of its own. It is on the same page of the Editor Preferences, or in the command line: `-ModelContextProtocolPort=8001`.
+
+## What it can do
+
+The assistant only loads what it is going to use.
+
+| Toolset | What it does |
+| --- | --- |
+| `NarrativeInfoToolset` | Where it starts: the guide of the text, the types that the project has and the narratives that already exist |
+| `NarrativeGraphToolset` | Creates, reads, changes, compiles and organizes a Narrative Graph. Turns a Blueprint function into a Task or a Condition |
+| `NarrativeDatabaseToolset` | Creates, reads and changes a [Narrative Database](/docs/narrative-graph/database), and finds what would never open |
+| `NarrativeLevelToolset` | The narrative and the database of the level, who uses what, and the Narrative Component of an actor or of a Blueprint |
+| `NarrativePlayToolset` | During Play: where each story is and what it waits for. Sends events, changes Facts, decides, starts and stops |
+
+There is also an Agent Skill, `NarrativeAgentSkill`, with what no tool says by itself, such as the order of the work.
+
+**Your classes already work.** A Task, a Condition, a trigger, a reaction or a Director of the project appears for the assistant with its fields and their descriptions. The tooltip of a field is what the assistant reads about it.
+
+## The text of a narrative
+
+A whole graph is a short text, the Narrative Script. This is one:
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'Narrative Script',
+      language: 'text',
+      code: `graph
+\x20 NarrativeTitle = "The Three Bells"
+\x20 NarrativeAwareness = Unaware
+variable Needed: Int32 = 3
+
+node Start
+\x20 Out -> Ring
+node Ring: Narrative Beat
+\x20 NarrativeBeatTitle = "Ring the bells"
+\x20 NarrativeTasks:
+\x20   - Wait For Narrative Event
+\x20     NarrativeEventTag = World.BellRang
+\x20     Count <- Variable Needed
+\x20 Completed -> Open
+node Open: Set Narrative Fact
+\x20 NarrativeFact = World.CryptOpen
+\x20 Completed -> End
+node End: Narrative Outcome
+\x20 NarrativeOutcome = Found`,
+    },
+  ]}
+/>
+
+| Written like this | It is |
+| --- | --- |
+| `Field = value` | A value |
+| `Field <- Variable Needed` | The same as the link button. Also `Role`, `Fact`, `Instigator`, `Target`, `Amount` and `Payload` |
+| `Output -> Node` | A wire |
+| `delete Node`, `reset Field` | Removes a node, or goes back to the default |
+
+- **All or nothing.** With a mistake in the text, the asset does not change, and the answer says the line and what would fit there.
+- **One Ctrl+Z** undoes a whole text.
+- **Your nodes stay where you left them.** Only the new ones receive a place.
+- **A save is still valid.** What stays in the text is the same node as before.
+- **During Play, assets do not change.** What is running depends on them.
+
+## A toolset of yours
+
+A toolset of the project can extend `UNarrativeToolset`:
+
+```cpp title="MyDialogueToolset.h"
+#include "NarrativeToolset.h"
+#include "MyDialogueToolset.generated.h"
+
+/** Finds and fills the dialogue lines of the project. */
+UCLASS()
+class UMyDialogueToolset : public UNarrativeToolset
+{
+	GENERATED_BODY()
+
+public:
+	/** Returns every line of a character. */
+	UFUNCTION(meta = (AICallable), Category = "My Dialogue")
+	static TArray<FString> FindLines(const FString& Character);
+};
+```
+
+It goes in an editor module, with `"NarrativeToolsets"` and `"ToolsetRegistry"` in its `Build.cs`. When the module starts, it registers the class with `UToolsetRegistry::RegisterToolsetClass(UMyDialogueToolset::StaticClass())`. The comment of each function is what the assistant reads about it.

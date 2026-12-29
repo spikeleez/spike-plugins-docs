@@ -1,0 +1,137 @@
+---
+title: Conditions, nodes and other types
+description: Extend every other part of Narrative Graph in Blueprint or C++, from a Condition or a node to who takes part and where the state is kept.
+manual: narrative-graph
+section: guides
+order: 3
+updatedAt: 2026-12-29
+---
+import BlueprintGraph from '@components/docs/BlueprintGraph';
+import Callout from '@components/docs/Callout.astro';
+import CodeTabs from '@components/docs/CodeTabs';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+
+What comes with the plugin uses the same public classes that you extend. This is where each one answers:
+
+| Type | In C++ | In Blueprint |
+| --- | --- | --- |
+| Narrative Condition | `IsNarrativeConditionMet_Implementation` | Is Narrative Condition Met |
+| Narrative Node | `OnNarrativeNodeInput`, `FinishNarrativeNode` | On Narrative Node Input, Finish Narrative Node |
+| Narrative Trigger | `OnNarrativeTriggerStart`, `FireNarrativeTrigger` | On Narrative Trigger Start, Fire Narrative Trigger |
+| Narrative Reaction | `OnNarrativeReactionBegin`, `OnNarrativeReactionEnd` | On Narrative Reaction Begin, On Narrative Reaction End |
+| Narrative Role Resolver | `FindNarrativeActor_Implementation` | Find Narrative Actor |
+| Narrative Audience | `IsInNarrativeAudience_Implementation` | Is In Narrative Audience |
+| Narrative Player Policy | `OnNarrativePlayerLeft_Implementation` and the others | On Narrative Player Left and the others |
+| Narrative Player Rules | `GetNarrativePlayerId_Implementation`, `CanSendNarrativeEvent_Implementation` | Get Narrative Player Id, Can Send Narrative Event |
+| Narrative Director | `CanNarrativeStart_Implementation` and the other rules | Can Narrative Start and the other rules |
+| Narrative Storage | `SaveNarrativeState_Implementation`, `LoadNarrativeState_Implementation`, `ClearNarrativeState_Implementation` | Save, Load and Clear Narrative State |
+
+Tasks have [their own page](/docs/narrative-graph/custom-tasks), and so does the [Director](/docs/narrative-graph/director). A simple Task or Condition can also be [a function](/docs/narrative-graph/custom-tasks). The icon, the title and the required fields work in the same way in all of them.
+
+## A Condition
+
+It only answers, and can be asked at any moment, so it should not change anything.
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'C++',
+      language: 'cpp',
+      filename: 'IsNightCondition.cpp',
+      code: `bool UIsNightCondition::IsNarrativeConditionMet_Implementation() const
+{
+\tconst UGameSkySubsystem* Sky = GetWorld()->GetSubsystem<UGameSkySubsystem>();
+\treturn Sky && Sky->IsNight();
+}`,
+    },
+    {
+      label: 'Blueprint',
+      language: 'text',
+      code: `Is Narrative Condition Met
+\x20 Get Narrative Role (Role)  >  Is Valid
+\x20   valid      Return: distance from the player to it < Distance
+\x20   not valid  Return: false`,
+    },
+  ]}
+/>
+
+The Blueprint one is `BPC_PlayerNearRole`.
+
+It is checked five times per second, and at each change of a Fact, a Decision or a Role. If the answer only depends on those, turn off **Check Periodically**. In C++, `GetWatchedState` says what it depends on.
+
+## A node
+
+Make a node when you need several outputs, or to continue through one while it is still running. Most of the time, a Task is enough.
+
+- **Input Pins** and **Output Pins** define the pins.
+- **Trigger Narrative Output** continues through an output and keeps the node active. **Finish Narrative Node** ends it.
+- **Trigger Narrative Output And Wait** calls **On Narrative Path Ended** when everything that began there has ended. It is how the Loop works without a wire that comes back.
+- **Start Narrative Task** runs a Task of a list of yours, and **On Narrative Task Finished** tells its end. A node with an array of Tasks or Conditions gets the same lists as the Beat.
+- **Narrative Node Style** says which kind of node it is, and gives it the color.
+
+This node is a countdown. It follows **Tick** a few times, and then **Finished**:
+
+<BlueprintGraph
+  client:visible
+  src="/blueprints/narrative-graph/countdown.txt"
+  title="BPN_Countdown: Event Graph"
+/>
+<BlueprintGraph
+  client:visible
+  src="/blueprints/narrative-graph/countdown-step.txt"
+  title="BPN_Countdown: Step"
+/>
+
+```text no-numbers
+On Narrative Node Input  >  Remaining = Steps  >  Set Timer (Step, Interval, looping)
+
+Step:  Remaining = Remaining - 1  >  Trigger Narrative Output "Tick"
+       Remaining <= 0 ?           >  Finish Narrative Node "Finished"
+```
+
+## A trigger and a reaction
+
+Create them in **Narrative > Narrative Trigger** and **Narrative > Narrative Reaction**, in the Content Browser. They appear in the lists of the [Narrative Component](/docs/narrative-graph/actors) by themselves.
+
+| Point of a reaction | What it is for |
+| --- | --- |
+| On Narrative Reaction Begin, On Narrative Reaction End | It started and stopped being true |
+| On Narrative Reaction Start Inactive | The actor appeared, and it is not true yet |
+| On Narrative Reaction Stop | The actor is leaving. Timers and Delays stop right after it |
+| Wait For Begin Play | Turn it off in a reaction that only changes the look, so that it is never wrong for a frame |
+| Has Same Narrative Effect | Says if another reaction does the same, so that one does not undo the other |
+
+In a trigger, **Is Narrative Trigger Still True** says if what happened is still true, such as who is still inside an area.
+
+## Who takes part, and who is who
+
+- **Narrative Audience** answers one question: does this player take part? It is asked again every half a second. If the answer never changes, turn off **Check Periodically**.
+- **Narrative Role Resolver** returns an actor, or nothing. Nothing is fine: it is asked again when somebody looks for the Role.
+
+## A widget inside the node
+
+To show something that a list cannot show, such as the face of who speaks:
+
+<Steps>
+  <StepItem title="Create a common Widget Blueprint">
+    Give it any size.
+  </StepItem>
+  <StepItem title="Add the interface">
+    In **Class Settings > Implemented Interfaces**, add **Narrative Node Widget**.
+  </StepItem>
+  <StepItem title="Fill it in">
+    In **On Narrative Node Changed**, cast **Narrative Object** to your Task or your node, and set the texts and the images.
+  </StepItem>
+  <StepItem title="Choose it">
+    In **Narrative Node Widget**: in the Class Defaults it is for all of them, and in a node of the graph only for that one.
+  </StepItem>
+</Steps>
+
+The name, the line and the pins stay the same. The widget only exists in the editor, and the packaged game does not load it because of the graph.
+
+<Callout variant="note" title="Names to avoid in your fields">
+  Unreal complains about a variable with the same name as one of the class that it extends. The ones of the plugin always
+  carry `Narrative` or `Editor`, so `Title` and `Count` are free for you.
+</Callout>

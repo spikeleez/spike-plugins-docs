@@ -1,0 +1,58 @@
+---
+title: Variables and linked values
+description: Keep values that belong to a single narrative, and let any field take its value from a variable, a Role, a Fact or the last event.
+manual: narrative-graph
+section: core
+order: 7
+updatedAt: 2026-12-29
+---
+import Callout from '@components/docs/Callout.astro';
+
+A Fact belongs to the whole world. A **Narrative Variable** belongs to one narrative: how many lives are left, who was chosen, what the password is this time. Two narratives of the same graph have one each.
+
+## Create and use a variable
+
+With nothing selected in the graph, add it in **Narrative Variables**. It accepts numbers, text, actors, structs and the other types that a Blueprint accepts.
+
+| To | Use |
+| --- | --- |
+| Change it or add to it | The **Set Narrative Variable** Task |
+| Ask about it | The **Narrative Variable** Condition |
+| Read and write in Blueprint | **Get Narrative Variable** and **Set Narrative Variable**, with any type. In a Task of yours, the narrative comes from **Get Narrative** |
+| Share it with a Subgraph | A variable with the same name and type in both graphs. It goes in at the start and comes back at the end |
+
+Variables are saved with the narrative, and **Return To Narrative Checkpoint** brings them back too.
+
+## Take a value from somewhere else
+
+Almost every field of a node, a Task or a Condition has a link button beside it, in the Details. Click it and choose where the value comes from:
+
+| Source | Example |
+| --- | --- |
+| Narrative Variable | Wait for as many candles as `Candles` says |
+| Narrative Role | The target is who plays `Guard.Captain` |
+| Narrative Fact | The wait lasts what the world already has |
+| Who Caused It | Give the Role to who lit the torch |
+| Narrative Event Target, Narrative Event Amount | Who it happened to, and how much it counted |
+| Narrative Event Data | A field of the struct that came in the **Payload** |
+
+- The menu only shows what fits in that field.
+- The field shows the source in blue, and the title of the node shows it in brackets: `Wait For Station.Candle ([Candles])`.
+- **Written Here** goes back to the value that was written. With many nodes selected and different values, the field shows **Multiple Values**, and **Written Here** brings all of them back.
+- Some fields never have the link: the ones that decide the inputs and outputs of a node, such as the **Output Count** of a Sequence, because the drawing of the graph depends on them.
+
+## When the value is read
+
+A Task and a node read it when they start, and again when they continue after loading. A Condition reads it at each question. If there is nothing there at that moment, the value written in the field is used, and the log tells you. A number that does not fit in the field becomes the largest one that does.
+
+## In your own classes
+
+It works in your Tasks too, without code. In C++, two metas change it:
+
+- `OnlyWrittenHere`, in a field, never offers the link.
+- `NarrativeEventData`, in a struct, makes it appear in **Narrative Event Data**. The structs created in the editor appear by themselves.
+
+<Callout variant="tip" title="For example">
+  The number of hits that a group can take is a variable. It
+  depends on how many players there are, and on a secret that they may have found.
+</Callout>

@@ -1,0 +1,21 @@
+<svg width="64" height="64" viewBox="-1.5 -4 67 67" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="D0" x1="0" y1="35.92" x2="0" y2="47.76" gradientUnits="userSpaceOnUse"><stop stop-color="#999999"/><stop offset="1" stop-color="#5E5E5E"/></linearGradient>
+<linearGradient id="D1" x1="0" y1="24.08" x2="0" y2="35.92" gradientUnits="userSpaceOnUse"><stop stop-color="#999999"/><stop offset="1" stop-color="#5E5E5E"/></linearGradient>
+<linearGradient id="D2" x1="0" y1="35.92" x2="0" y2="47.76" gradientUnits="userSpaceOnUse"><stop stop-color="#999999"/><stop offset="1" stop-color="#5E5E5E"/></linearGradient>
+<linearGradient id="D3" x1="0" y1="24.08" x2="0" y2="35.92" gradientUnits="userSpaceOnUse"><stop stop-color="#999999"/><stop offset="1" stop-color="#5E5E5E"/></linearGradient>
+<linearGradient id="L4" x1="0" y1="37.2" x2="0" y2="55.599999999999994" gradientUnits="userSpaceOnUse"><stop stop-color="#F7F7F7"/><stop offset="1" stop-color="#BFBFBF"/></linearGradient>
+<linearGradient id="L5" x1="0" y1="18.8" x2="0" y2="37.2" gradientUnits="userSpaceOnUse"><stop stop-color="#F7F7F7"/><stop offset="1" stop-color="#BFBFBF"/></linearGradient>
+<linearGradient id="L6" x1="0" y1="4" x2="0" y2="16" gradientUnits="userSpaceOnUse"><stop stop-color="#F7F7F7"/><stop offset="1" stop-color="#BFBFBF"/></linearGradient>
+</defs>
+<path d="M32 12v10M32 16H19a5 5 0 0 0-5 5v5M32 16h13a5 5 0 0 1 5 5v5" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4.88 46.28v-1.85c0-4.81 3.7-7.4 9.62-7.4s9.62 2.59 9.62 7.4v1.85a1.11 1.11 0 0 1-1.11 1.11h-17.02a1.11 1.11 0 0 1-1.11-1.11z" fill="url(#D0)" />
+<circle cx="14.5" cy="30" r="5.55" fill="url(#D1)"/>
+<path d="M39.88 46.28v-1.85c0-4.81 3.7-7.4 9.62-7.4s9.62 2.59 9.62 7.4v1.85a1.11 1.11 0 0 1-1.11 1.11h-17.02a1.11 1.11 0 0 1-1.11-1.11z" fill="url(#D2)" />
+<circle cx="49.5" cy="30" r="5.55" fill="url(#D3)"/>
+<path d="M17.05 53.3v-2.875c0-7.475 5.75-11.5 14.95-11.5s14.95 4.025 14.95 11.5v2.875a1.725 1.725 0 0 1-1.725 1.725h-26.45a1.725 1.725 0 0 1-1.725-1.725z" fill="#1C1C1C" stroke="#1C1C1C" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="32" cy="28" r="10.625" fill="#1C1C1C"/>
+<path d="M17.05 53.3v-2.875c0-7.475 5.75-11.5 14.95-11.5s14.95 4.025 14.95 11.5v2.875a1.725 1.725 0 0 1-1.725 1.725h-26.45a1.725 1.725 0 0 1-1.725-1.725z" fill="url(#L4)" />
+<circle cx="32" cy="28" r="8.625" fill="url(#L5)"/>
+<rect x="26" y="4" width="12" height="12" rx="2" fill="url(#L6)" />
+</svg>

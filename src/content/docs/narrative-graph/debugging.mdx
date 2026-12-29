@@ -1,0 +1,87 @@
+---
+title: Watch it run
+description: Follow a story in the graph during Play, stop it with breakpoints and understand what the compiler says.
+manual: narrative-graph
+section: help
+order: 1
+updatedAt: 2026-12-29
+---
+import Callout from '@components/docs/Callout.astro';
+import ShortcutBar from '@components/docs/ShortcutBar.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+Keep the graph open while you play. It shows where the story is, and a balloon over the running node says what is missing: `In progress (2/3)`, `In progress (4.5 s left)`.
+
+<ScreenshotFrame
+  client:visible
+  src="/media/narrative-graph/play-debug.jpg"
+  alt="A graph during Play, with the balloon over the running node and the wires lit"
+  windowTitle="During Play"
+/>
+
+| What you see | What it means |
+| --- | --- |
+| Green border, line lit | It is running |
+| Dashed green border | It waits for its **Narrative Conditions** |
+| Faded node | The story already passed through it |
+| Red border | It stopped at a breakpoint, or has an error. The error is written on the node |
+| Dashed red border | Its class was deleted. The values are kept |
+
+The wires that the story passed through stay lit. The list of a Beat shows the progress of each Task on its own line. When the story passes through the same node again, the balloon says `time 2`.
+
+- With more than one narrative of the same graph, choose which one in the bar. With more than one Play window, the name says which window it is. The button beside it selects who started that narrative in the level.
+- When it ends, the graph keeps showing where it went until another one starts or Play stops.
+- During Play the graph is read-only.
+
+## Breakpoints
+
+The game stops **before** the node runs, and the graph opens with an arrow over it.
+
+<ShortcutBar
+  title="With a node selected"
+  items={[
+    { keys: ['F9'], action: 'Set or remove a breakpoint' },
+    { keys: ['F10'], action: 'Step Over: run this node and stop at the next one' },
+    { keys: ['F11'], action: 'Step Into: the same, entering a Subgraph' },
+  ]}
+/>
+
+<ScreenshotFrame
+  client:visible
+  src="/media/narrative-graph/breakpoint.jpg"
+  alt="The game stopped at a breakpoint, with an arrow over the node"
+  windowTitle="Breakpoint"
+/>
+
+- **Resume**, in the bar, continues.
+- **Disable Breakpoint**, in the right-click menu, turns it off without removing it. The menu beside **Play** does it for all of them.
+- They are only yours. They stay in your preferences, and not in the asset.
+- With the game stopped, every narrative waits, and all the Play windows stop together.
+
+## Compiler Results
+
+Saving and playing compile by themselves. With an error, the narrative does not start. With a warning, it does. Cooking and **Validate Assets** show the same messages.
+
+| Message | What to do |
+| --- | --- |
+| **Fill** Narrative Event Tag **in** Beat | Fill in the field |
+| **is empty in** Beat | Choose a Task for the empty entry, or remove it |
+| **does not exist anymore** | The class was deleted. The values are kept, and come back if it does |
+| **does not have** X **anymore** | An output is gone. Link the red wire to another one |
+| **comes from** X, **which does not exist anymore** | The variable that gave the value was deleted. Choose another one in the link button |
+| **comes from** X, **which is of another type** | The type of the variable changed, and does not fit there |
+| **can only be written there** | That field cannot take its value from somewhere else. Choose **Written Here** in the link button |
+| **uses the variable** X, **which does not exist in this graph** | Choose another one, or create it in **Narrative Variables** |
+| **calls** X, **which does not exist anymore** | The function of a library was deleted or renamed |
+| **is always empty** | An actor of a function is missing. Click the link button beside it, and choose who it is |
+| **has more than one output called** X | Two options of a node have the same name, and share the same path |
+| **never calls Finish Narrative Task** | The Task never ends, and the narrative stops there |
+| **finishes with** X, **which is not one of its Outcomes** | The name does not exist in the list of the Task |
+| **is noticed by every player of the narrative** | A reminder: a narrative that nobody knows about has a sound or a camera for everybody. If it is not on purpose, change **Seen By** |
+| **is not connected to Start** | A warning: that node never runs |
+
+<Callout variant="tip" title="Inside your own Task">
+  The breakpoints of its Blueprint work as always.
+</Callout>
+
+If the story does not move, go to [Troubleshooting](/docs/narrative-graph/troubleshooting). To see which narratives can start, use [the database window](/docs/narrative-graph/database-window) during Play.

@@ -1,0 +1,10 @@
+{
+  "title": "Loop",
+  "nodes": [
+    {"id": "loop", "title": "Loop 3x", "kind": "flow", "lists": [{"kind": "task", "items": ["Wait For Harbor.Crate (1)", "Add Harbor.Crates: 1", "Add Harbor.Tide: 0.25"]}]},
+    {"id": "next", "title": "The ship is ready", "kind": "story"}
+  ],
+  "links": [
+    ["loop", "next"]
+  ]
+}

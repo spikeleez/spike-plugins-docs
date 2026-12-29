@@ -1,0 +1,17 @@
+{
+  "title": "NG_IslandWhisper",
+  "nodes": [
+    {"id": "n0", "title": "Start", "kind": "terminal"},
+    {"id": "n1", "title": "Sequence", "kind": "flow", "outputs": ["Then 0", "Then 1"]},
+    {"id": "n2", "title": "A path that only you can see", "kind": "story", "lists": [{"label": "Narrative Tasks", "kind": "task", "items": ["Wait For Island.Islet (4)"]}]},
+    {"id": "n3", "title": "Wait For Island.Whisper (1)", "kind": "task"},
+    {"id": "n4", "title": "Reveal Narrative: Aware", "kind": "story"}
+  ],
+  "links": [
+    ["n0", "n1"],
+    ["n1:Then 0", "n2"],
+    ["n1:Then 1", "n3"],
+    ["n3", "n4"],
+    ["n4", "n3"]
+  ]
+}

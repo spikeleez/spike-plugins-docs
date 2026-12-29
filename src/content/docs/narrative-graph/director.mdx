@@ -1,0 +1,131 @@
+---
+title: Narrative Director
+description: Let a Director choose what happens next, change a single rule of when a narrative can start, and react to everything that opens or ends.
+manual: narrative-graph
+section: systems
+order: 7
+updatedAt: 2026-12-29
+---
+import Callout from '@components/docs/Callout.astro';
+import CodeTabs from '@components/docs/CodeTabs';
+import ParamTable from '@components/docs/ParamTable.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+Every decision of a [Narrative Database](/docs/narrative-graph/database) goes through its Director: what can start, and what starts now. The one of the plugin already follows the fields of the database. Make your own only to change a rule.
+
+## Let it choose what happens
+
+Give **By Director** to some narratives, in **Start**. From time to time the Director chooses one of the ones that are available, such as the small events of a city.
+
+<ParamTable
+  nameLabel="In the narrative"
+  params={[
+    { name: 'Weight', type: 'float', default: '1', description: 'The chance of this one against the others.' },
+    { name: 'Max Distance', type: 'float', default: '0 cm', description: 'It is only chosen while a player is this close to where it starts. Zero means anywhere.' },
+    { name: 'Starts At', type: 'FGameplayTag', description: 'The Role that marks the place where it starts.' },
+  ]}
+/>
+
+<ParamTable
+  nameLabel="In the Director"
+  params={[
+    { name: 'Seconds Between Choices', type: 'float', default: '10 s', description: 'The time between two choices. Zero only chooses when your game asks for it.' },
+    { name: 'Max Chosen Narratives', type: 'int32', default: '1', description: 'How many of the ones that it chose can run at the same time. Zero has no limit.' },
+  ]}
+/>
+
+Without narratives of this kind, there is no timer.
+
+## Make your own
+
+<Steps>
+  <StepItem title="Create it">
+    In the Content Browser, **Narrative > Narrative Director**.
+  </StepItem>
+  <StepItem title="Choose a rule">
+    In **My Blueprint > Functions > Override**.
+  </StepItem>
+  <StepItem title="Use it">
+    Choose it in **Database Settings**, or in **Narrative Settings > Database** for the whole project.
+  </StepItem>
+</Steps>
+
+<ScreenshotFrame
+  client:visible
+  src="/media/narrative-graph/director-rules.jpg"
+  alt="Get Narrative Weight, one of the rules of a Director, replaced in Blueprint"
+  windowTitle="NarrativeDirector_Harbor"
+/>
+
+| Rule | What the one of the plugin does |
+| --- | --- |
+| Can Narrative Start | Asks the four below. **Changing only this one changes everything** |
+| Is Narrative Turn | The order of the group |
+| Are Narrative Conditions Met | **Available When** |
+| Can Narrative Repeat | **Narrative Repeat**, and the rest after it ends |
+| Has Narrative Room | The **At Once** of the group |
+| Should Narrative Start by Itself | The field **Start** |
+| Choose Narratives | Draws one of them, by its weight |
+| Get Narrative Weight | The **Weight**, and zero when it is farther than **Max Distance** |
+| Find Narrative Instigator | The player, when nobody asked for it |
+
+**Reason** is a text of yours. It appears in the log, and in **Why It Is Locked** in the window.
+
+A Director that never repeats the same scene keeps the last narrative in a variable, and returns zero for it in **Get Narrative Weight**.
+
+## React to what happens
+
+| Event | When |
+| --- | --- |
+| On Narrative Director Begin | The level began, or a save was loaded. Its **Save Game** variables already have their values |
+| On Narrative Availability Changed | A narrative opened, closed, started or ended |
+| On Narrative Entry Started, On Narrative Entry Ended | It is the place to pay a reward, read from a column |
+| On Narrative Event Received, On Narrative Fact Changed | Every event and every Fact, also what no narrative waits for |
+| On Narrative Player Arrived, On Narrative Player Left | The players |
+| On Narrative Director Update | Once in each **Seconds Between Choices** |
+
+Mark a variable as **Save Game** to keep it: the tension, the reputation, what you want to remember.
+
+## In C++
+
+Extend `UNarrativeDirector`, and call `Super` for what stays the same:
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'A rule',
+      language: 'cpp',
+      filename: 'MyDirector.cpp',
+      code: `bool UMyDirector::HasNarrativeRoom_Implementation(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player, FText& Reason) const
+{
+\tif (Tension > MaxTension) { Reason = INVTEXT("Too tense"); return false; }
+\treturn Super::HasNarrativeRoom_Implementation(NarrativeEntry, Player, Reason);
+}`,
+    },
+    {
+      label: 'What it depends on',
+      language: 'cpp',
+      filename: 'MyDirector.h',
+      code: `// The rules of this game only look at Facts, besides the other narratives.
+virtual ENarrativeStateFlags GetWatchedState() const override
+{
+\treturn ENarrativeStateFlags::Availability | ENarrativeStateFlags::Fact;
+}`,
+    },
+  ]}
+/>
+
+## Good to know
+
+- **It only runs on the server.**
+- **A rule of yours is asked again at each change of the game**, because it can depend on anything. In a game with hundreds of narratives, say what it depends on, as above. Changing only the choice, as in **Get Narrative Weight**, costs nothing more.
+- **A rule that depends on something else**, as the hour of the day, needs **Check Periodically**, or a call to **Update Narrative Availability** when it changes.
+- **It leaves with the level or with the database.** Its timers and Delays stop at once.
+
+<Callout variant="note" title="Which one is used">
+  The one of the database comes first. A database without one uses the one of the database that includes it, then the one
+  of the project, and then the one of the plugin.
+</Callout>

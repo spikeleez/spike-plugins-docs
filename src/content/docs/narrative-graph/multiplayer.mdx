@@ -1,0 +1,169 @@
+---
+title: Multiplayer
+description: Choose who takes part in a narrative, let each player find out by themselves, and decide what a client can know and ask for.
+manual: narrative-graph
+section: systems
+order: 3
+updatedAt: 2026-12-29
+---
+import whisper from '@/content/graphs/narrative-graph/island-whisper.json';
+import BlueprintGraph from '@components/docs/BlueprintGraph';
+import Callout from '@components/docs/Callout.astro';
+import CodeTabs from '@components/docs/CodeTabs';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+The server runs the narrative, and each player only receives what they can know. The same graph works in single player, with a host who plays and on a dedicated server, with the legacy replication and with Iris. You write no network code, and need no GameState, PlayerController or PlayerState of the plugin.
+
+| Situation | What happens without any setup |
+| --- | --- |
+| Somebody joins in the middle | They see everything as it is, and nothing is announced as new |
+| Somebody leaves and returns | They still know what they knew, and what is only theirs pauses in the meantime |
+| Somebody returns before the old connection drops | It is the same person. Nothing pauses, ends or starts again |
+| Split screen | Each player of the screen knows what is theirs |
+| Reactions of an actor of the level | They appear for everybody, even if the actor does not replicate |
+
+## Who takes part
+
+With nothing selected in the graph, **Narrative Audience** says who the narrative is for:
+
+| Audience | Who takes part |
+| --- | --- |
+| None | Every player |
+| Who Started It | Only who started it |
+| Who Is Near | Who is close to a Role. People enter when they arrive, and leave when they walk away |
+| One of yours | The party, the faction, who is in a room |
+
+<ParamTable
+  nameLabel="Who Is Near"
+  params={[
+    { name: 'Narrative Role', type: 'FGameplayTag', description: 'Where the distance is measured from.' },
+    { name: 'Distance', type: 'float', default: '1500 cm', description: 'How close somebody has to be to enter.' },
+    { name: 'Extra Distance To Leave', type: 'float', default: '300 cm', description: 'How much farther they have to go to leave, so that nobody enters and leaves all the time at the limit.' },
+  ]}
+/>
+
+Who does not take part receives nothing, and what they do does not count. During the game, the narrative itself has **Add Narrative Player**, **Remove Narrative Player**, **Has Narrative Player**, **Get Narrative Players** and **Get Narrative Starter**.
+
+## Each player finds out by themselves
+
+It is the classic secret in a co-op game: who found it, knows. The others still know nothing. Start the narrative as **Unaware**, and turn on **Only Who Caused It** in the **Reveal Narrative**:
+
+<FlowGraph {...whisper} caption="From The Island. The wire goes back, so each player who touches the stone learns about the path." />
+
+Who caused it is the player behind the **Instigator** of the event: a pawn, a controller, or something that they threw or own. A path remembers it even after waiting, and a **Wait For Narrative Event** with **Count** 3 remembers everybody who helped.
+
+## Show it on the screen
+
+Everything that the interface can show is in the **Narrative Player Subsystem**, which each local player has.
+
+| Point | What it is for |
+| --- | --- |
+| Get Narratives | What this player knows, with titles, Beats, Tasks, progress and how it ended |
+| On Narrative Changed | Says what changed |
+| Get Narrative Time Left | Seconds left in a Task that has a countdown |
+| Is Narrative Tag Active | If they know about something active with that tag |
+| Is Narrative Ready | False on a client that has just arrived |
+
+| Change | What to do |
+| --- | --- |
+| Started | Announce it |
+| Already Active | Only show it. It was already like that when the player arrived |
+| Updated | Update the progress |
+| Ended | Announce the end. **Narrative Outcome** says how it went |
+| Removed | Take it off the screen |
+
+<ScreenshotFrame
+  client:visible
+  src="/media/narrative-graph/database-two-players.jpg"
+  alt="The database window with two players, where a narrative is active for one of them"
+  windowTitle="During Play"
+/>
+
+The narratives of a [Narrative Database](/docs/narrative-graph/database) that this player can know about come from **Get Narrative Entries** and **On Narrative Entry Changed**, in the same place.
+
+These are the nodes of a widget that writes what the player knows on the screen:
+
+<BlueprintGraph
+  client:visible
+  src="/blueprints/narrative-graph/narrative-log.txt"
+  title="WBP_NarrativeLog: Refresh"
+/>
+
+<Callout variant="warning" title="Always read from the Narrative Player Subsystem">
+  On the machine of the host, the Narrative Subsystem has the whole narrative, with its secrets.
+</Callout>
+
+## Talk to each player
+
+A Task runs on the server. For something that each player sees or hears on their own screen, it has three more events:
+
+| Event | When |
+| --- | --- |
+| On Narrative Audience Enter | The Task started. It runs on the machine of each player, and brings the **Player** |
+| On Narrative Audience Update | The Task called **Update Narrative Audience**, and its variables already have the new value |
+| On Narrative Audience Exit | It ended, or the player no longer takes part |
+
+**Seen By** says who: **Everyone**, **Who Knows** or **Who Caused It**. Variables marked as **Replicated** go with it. In C++, turn on `bRunsForNarrativeAudience` in the constructor. **Play Sound**, **Show View**, **Fade Screen** and the cutscenes are made with these same events.
+
+- **Already Active** is on for who arrived in the middle, so that nothing is repeated.
+- **Get Narrative Audience Players** says, on the server, who is seeing or hearing it now.
+- It is only to show something. The Task cannot be finished there, and the log warns who tries.
+
+### For who arrives after the end
+
+Who arrives after a Task ended hears nothing, because the moment is over. If a Task of yours **leaves something** on the machine of each player, such as a door that it opened, turn on **Stays For Narrative Audience** in its Class Defaults. Who arrives late then receives **On Narrative Audience Enter**, with **Already Active**, and right after it **On Narrative Audience Exit**, with the last values.
+
+**Is Late For Narrative Audience** is true in this case, so that the Task only shows how things ended, without a sound or an animation. If the same Task ran many times with the same actors, they only receive the last one. The cutscenes do it with **Stays For Late Players**.
+
+## Reactions of actors
+
+| Field | What it is for |
+| --- | --- |
+| Seen By: Everyone | The default. Everybody sees the same |
+| Seen By: Each Player | Each one sees it only while **they** know. Use it with **Is Narrative Active** and the tag of the secret Beat |
+| Only On Server | In the reaction, advanced. For what Unreal already takes to the clients, such as creating an actor |
+
+- **Each Player** only changes the look. The actor is still there for everybody, with its collision.
+- **When** is a moment, and who arrives later did not see it. The **Set Narrative Fact** reaction [keeps it in a Fact](/docs/narrative-graph/actors).
+- **Call Event** runs on every machine. If the event is already a Multicast, it is only called on the server, so that it does not run twice.
+- An actor created during the game needs **Replicates** turned on. Without it, only the server sees its reactions, and the log warns you.
+
+## What a client can know and ask
+
+Facts, Decisions, active tags and events stay on the server. Two lists open exceptions, in **Project Settings > Plugins > Narrative Settings > Multiplayer**, and both include the tags below the ones that you choose:
+
+- **Shared Narrative Tags**: what every player can ask about and listen to.
+- **Client Narrative Events**: the events that a client can ask the server to send.
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'DefaultGame.ini',
+      language: 'ini',
+      filename: 'Config/DefaultGame.ini',
+      code: `[/Script/NarrativeCore.NarrativeSettings]
+ClientNarrativeEvents=(GameplayTags=((TagName="Example.Island.Bell"),(TagName="Example.Observatory.Skip")))`,
+    },
+  ]}
+/>
+
+The same **Send Narrative Event** works on both sides. From a client, only the tag and the **Target** go. Who sent it is always the player, and the amount is always 1. More than 10 per second from the same player are refused. If a trigger of the server already tells it, such as an **On Overlap**, do not send it from the client too, because it would count twice.
+
+A client can also ask for a narrative of a [Narrative Database](/docs/narrative-graph/database), when it has **Players Can Start**.
+
+For a last word about each request, such as if the player is close enough to the target, make a Blueprint of **Narrative Player Rules** with **Can Send Narrative Event**. Its other function, **Get Narrative Player Id**, says who each person is when the project has its own accounts. Without an id, Unreal cannot know that who returned is the same person, and the log says so.
+
+## See what arrived
+
+The console command `Narrative.Known`, in a Play window, writes in the log what each player of that window knows.
+
+## Limits
+
+- A Fact is either only of the server or of everybody. It cannot be visible to only some of the players.
+- Replays recorded on the server show the reactions, and not what each player knew.
+- What a player does not know does not reach their machine during the match, but the asset is in the files of the game.
+
+What happens when somebody leaves, returns or arrives late is in [Save, checkpoints and players](/docs/narrative-graph/save-and-players).

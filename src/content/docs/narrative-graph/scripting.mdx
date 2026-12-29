@@ -1,0 +1,110 @@
+---
+title: Build graphs by script
+description: Create, change and compile Narrative Graphs with Python, an Editor Utility Blueprint or C++, for example from a spreadsheet.
+manual: narrative-graph
+section: guides
+order: 4
+updatedAt: 2026-12-29
+---
+import Callout from '@components/docs/Callout.astro';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import start from '@/content/graphs/narrative-graph/concept-start.json';
+
+Everything that you do with the mouse in a graph also works by script, with the **Narrative Graph Editing Library**. Use it to create stories from a spreadsheet, or to change many graphs at once.
+
+## In Python
+
+```python title="Create a small narrative"
+import unreal
+library = unreal.NarrativeGraphEditingLibrary
+
+graph = unreal.load_asset("/Game/Narrative/NG_Harbor")
+start = library.get_narrative_nodes(graph)[0]
+beat = library.create_narrative_node(graph, unreal.NarrativeBeat, unreal.IntPoint(300, 0))
+library.get_narrative_node_object(beat).set_editor_property("narrative_beat_title", "Find the boat")
+library.add_to_narrative_layer(beat, unreal.NarrativeWaitForEventTask)
+library.connect_narrative_nodes(start, beat)
+messages = library.compile_narrative_graph(graph)
+```
+
+| Function | What it does |
+| --- | --- |
+| Create Narrative Node, Delete Narrative Node, Get Narrative Nodes | The nodes. Start is always the first one of the list |
+| Get Narrative Node Object | What has the fields: the node, or the Task inside it |
+| Add To Narrative Layer, Remove From Narrative Layer | The Tasks and Conditions of a Beat. Without a layer, it goes to the right one |
+| Connect Narrative Nodes, Disconnect Narrative Nodes, Get Narrative Links | The wires. Without the pins, it uses the first ones |
+| Set Narrative Graph Variable, Remove Narrative Graph Variable | The variables of the narrative |
+| Set Narrative Value Source, Clear Narrative Value Source | The same as the link button beside a field |
+| Format Narrative Graph | The same as the **Format** button |
+| Compile Narrative Graph | Compiles, and returns what the Compiler Results would show. In Python, an error returns `None` |
+| Set World Narrative, Get World Narrative | The narrative that starts with a level |
+| Set Narrative Function, Choose Narrative Function, Set Narrative Function Parameter | Turns a Blueprint function into a Task or a Condition, and chooses which one a node calls |
+
+**Ctrl+Z** undoes each change, as in the graph. During Play, nothing changes.
+
+## A Narrative Database
+
+The **Narrative Database Editing Library** does the same with a [Narrative Database](/docs/narrative-graph/database): its groups, narratives, columns and where it works.
+
+```python title="Fill a chapter"
+import unreal
+library = unreal.NarrativeDatabaseEditingLibrary
+
+database = unreal.load_asset("/Game/Narrative/NDB_Story")
+chapter = library.add_narrative_group(database, "Chapter 1")
+chapter.set_editor_property("narrative_order", unreal.NarrativeOrder.IN_ORDER)
+entry = library.add_narrative_entry(chapter, unreal.load_asset("/Game/Narrative/NG_Harbor"))
+library.set_narrative_column(entry, "Reward", "50")
+```
+
+| Function | What it does |
+| --- | --- |
+| Add Narrative Group, Add Narrative Entry, Remove From Narrative Database | The groups and the narratives |
+| Add Narrative Condition | A Condition in the **Available When** of one of them |
+| Add Narrative Column, Remove Narrative Column, Set Narrative Column | Your columns, and their values |
+| Make Narrative Entry Reference | What a field that chooses a narrative receives |
+| Set Narrative Database Of Level, Set Narrative Database Of Project | Where it works |
+
+`"Reward"` has to be a column that exists already. An AI assistant can also do all of this, with the graph as a text: see [AI assistants](/docs/narrative-graph/ai-toolset).
+
+## In C++, for the game
+
+`FNarrativeGraphBuilder` builds a graph without the editor, so it also works in a packaged game. This makes the graph below:
+
+<FlowGraph {...start} />
+
+```cpp title="BuildHarbor.cpp"
+#include "NarrativeGraph.h"
+#include "NarrativeGraphBuilder.h"
+#include "NarrativeWaitTasks.h"
+#include "Nodes/NarrativeBeat.h"
+#include "Nodes/NarrativeOutcomeNode.h"
+#include "Nodes/NarrativeStartNode.h"
+
+void BuildHarbor(UNarrativeGraph& NarrativeGraph)
+{
+	FNarrativeGraphBuilder Builder(NarrativeGraph);
+
+	UNarrativeStartNode* Start = Builder.AddNode<UNarrativeStartNode>();
+	UNarrativeBeat* FindBoat = Builder.AddNode<UNarrativeBeat>();
+	UNarrativeOutcomeNode* End = Builder.AddNode<UNarrativeOutcomeNode>();
+
+	FindBoat->NarrativeBeatTitle = INVTEXT("Find the boat");
+	UNarrativeWaitForEventTask* WaitForBoat = NewObject<UNarrativeWaitForEventTask>(FindBoat);
+	WaitForBoat->NarrativeEventTag = MyGameTags::Harbor_BoatFound;
+	FindBoat->NarrativeTasks.Add(WaitForBoat);
+
+	Builder.Link(Start, FindBoat);
+	Builder.Link(FindBoat, End);
+	Builder.Build();
+}
+```
+
+- `Link` goes from the first output to the first input. To choose the pins: `Builder.Link(Beat, NarrativePins::Failed, Other)`.
+- `Build` returns false and explains in the log when something is wrong. The graph cannot run then.
+- The module needs `"NarrativeTasks"` in its `Build.cs`, for the ready-made Tasks.
+- A graph made in code also opens in the editor. It is drawn the first time, and nothing is lost.
+
+<Callout variant="warning" title="Saves of a graph made in code">
+  Its nodes are recognized by the order of each type. Add new ones at the end, so that old saves still find theirs.
+</Callout>

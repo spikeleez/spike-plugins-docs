@@ -1,0 +1,109 @@
+---
+title: Who uses a narrative
+description: List every actor of a level that starts a narrative, sends something to it or reacts to it, and find what will never work.
+manual: narrative-graph
+section: systems
+order: 8
+updatedAt: 2026-12-29
+---
+import Callout from '@components/docs/Callout.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+A graph never points to an actor, so it does not say who uses it. The **Narrative References** window does: it lists every actor of the level that has to do with a narrative. One click selects the actor.
+
+Open it in the menu **beside the Play button**, or in **Window**. It docks anywhere in the editor.
+
+<ScreenshotFrame
+  client:visible
+  src="/media/narrative-graph/references-window.jpg"
+  alt="The Narrative References window, with the actors of a level and the details of one of them"
+  windowTitle="Narrative References"
+/>
+
+## The list
+
+| Column | What it says |
+| --- | --- |
+| Actor | Who it is. Many that do the same are a single line, as in `Stone × 3`, and the arrow shows each one |
+| Does | What it does with the narrative |
+| With | The narrative, the event, the Fact or the Role |
+| How | What makes it happen, or what changes in the actor |
+| In The Graph | The Beat or the Task that waits for it, or that changes it |
+
+| Does | What it means |
+| --- | --- |
+| Starts | It starts a narrative |
+| Sends | It sends an event |
+| Reacts | It changes with what happens |
+| Role | It can be somebody in a narrative |
+| Uses | It has a narrative in a field, or its Blueprint asks about one or changes a Fact |
+
+The first line is of the level itself: its **World Narrative**, which can be changed there, and its [Narrative Database](/docs/narrative-graph/database).
+
+| Do this | What happens |
+| --- | --- |
+| Click a line | Selects it in the level. **Ctrl** and **Shift** select many |
+| Double-click it, or press **F** | Takes the camera to the actor |
+| Select something in the level | Its line is selected here. **Follow Selection** turns this off |
+| Click the icons at the right of a line | The first one takes the camera there. The second one opens the graph at the right node |
+| Right-click, **Select Who Uses The Same** | Selects everybody with the same event, Fact or Role |
+| **Group By** | Puts them together by narrative or by actor |
+| **Looks In: Whole World** | Also shows who is in a part of the world that is not loaded, with World Partition. The right-click menu loads it |
+
+## Details
+
+With enough space, the details are at the right: what the actor does, in a sentence, the fields to change it there, and what is connected to it. **+ Trigger** and **+ Reaction** add to the same component. With many lines of the same kind selected, a change is made in all of them.
+
+In **Connections**, **Because Of It** says who reacts to what this actor sends, and **Set Off By** says who sets off its reaction. Both only show the direct connection. What comes after it, in another Beat, is in the graph.
+
+If a fire appears because of the Fact `Crossroads.Lit`, the window says which Beat writes that Fact, and which actor sets off that Beat. Without it, you would open the actors one by one.
+
+## Problems
+
+| Warning | What to do |
+| --- | --- |
+| No Narrative Graph and no actor of this level waits for this event | Check the tag. If your code is what listens to it, everything is right |
+| It has no Narrative Event, and nothing to start | Fill in the trigger |
+| The narrative that it starts was deleted | Choose another one. It also appears for a field, and for the Condition of a reaction |
+| Its condition has nothing in X | Fill in that field of the Condition of the trigger |
+| It never changes | The reaction has no Condition or no event, or one of their fields is empty |
+| Nothing happens, because it has no Reaction | Add what should change in the actor |
+
+## What it finds
+
+- The **Narrative** component of each actor, with its triggers, reactions and Roles.
+- The Blueprint nodes, such as **Start Narrative**, in the Blueprint of the actor, in its components, triggers and reactions, and in the Level Blueprint.
+- The fields of actors and components that choose a Narrative Graph, a Narrative Database or a narrative of one. The ones that you create in a trigger or in a reaction of yours do not appear.
+- For an actor that is not loaded, only what its files and the ones of its Blueprint use.
+
+What is written in C++ cannot be read. To appear in the window, an actor or a component says it by itself, with `INarrativeReferencer`:
+
+```cpp title="AlarmComponent.h"
+#include "Components/ActorComponent.h"
+#include "NarrativeReferencer.h"
+#include "AlarmComponent.generated.h"
+
+UCLASS()
+class UAlarmComponent : public UActorComponent, public INarrativeReferencer
+{
+	GENERATED_BODY()
+
+public:
+#if WITH_EDITOR
+	virtual void FindNarrativeReferences(TArray<FNarrativeReference>& OutNarrativeReferences) const override
+	{
+		FNarrativeReference& Reference = OutNarrativeReferences.AddDefaulted_GetRef();
+		Reference.Kind = ENarrativeReferenceKind::Sends;
+		Reference.NarrativeTags.AddTag(MyGameTags::Alarm_Rang);
+		Reference.Cause = INVTEXT("Alarm");
+	}
+#endif
+};
+```
+
+Who does this answers for everything inside it: its fields are not searched anymore. The module needs `"NarrativeGraph"` in its `Build.cs`.
+
+<Callout variant="note" title="Is it not the Reference Viewer?">
+  The Reference Viewer of Unreal knows which assets use each other. It does not know that a stone **sends** an event and a
+  light **reacts** to it, because an event is only a tag.
+</Callout>

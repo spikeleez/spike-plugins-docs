@@ -1,0 +1,134 @@
+---
+title: The database window
+description: See the narratives of a database as a List or as a Map, connect them, find what will never open and test it during Play.
+manual: narrative-graph
+section: systems
+order: 6
+updatedAt: 2026-12-29
+---
+import ShortcutBar from '@components/docs/ShortcutBar.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+Double-click a [Narrative Database](/docs/narrative-graph/database) to open its window. It shows the same narratives in two ways, and **List | Map**, in the toolbar, goes from one to the other without losing the selection.
+
+| | Best for |
+| --- | --- |
+| List | Seeing and changing many at once, as in a spreadsheet |
+| Map | Understanding the story: what opens what |
+
+Above both are the search and the filters: **Secrets**, which are the ones that the player does not know about, **Each Player**, **Off** and **Problems**. The number beside each one says how many there are.
+
+## List
+
+Each line is a narrative, inside its group.
+
+| Column | What it says |
+| --- | --- |
+| Narrative | The name. Renaming it here only changes it in this database |
+| Available When | What has to be true, with the same Conditions of a graph |
+| Start | Who starts it, or the chance that the Director gives it |
+| Repeat | If it can happen again |
+| Yours | A reward, an icon, how hard it is: what your game needs to know |
+
+- **The line of the group** has its rules: the order, how many at once, whose progress it is and who starts. What you chose stands out, and the default is faded. Click one to change it.
+- **+ Condition** appears with the mouse over the line, or in the selected line. The first option, **After A Narrative**, opens it only when another one ends.
+- **Click a Condition** to change its fields or to remove it.
+- **The box at the right** of the selected line, when off, keeps the narrative in the list and out of the game.
+- **Many selected lines** change together, also in your columns.
+
+## Map
+
+Each narrative is a card, inside the box of its group. What comes first is at the left.
+
+<ScreenshotFrame
+  client:visible
+  src="/media/narrative-graph/database-map.jpg"
+  alt="The Map of a Narrative Database, with wires from one narrative to the next"
+  windowTitle="Narrative Database"
+/>
+
+| Do this | What happens |
+| --- | --- |
+| Drag from the end of a card to any part of another one | The second one waits for the end of the first |
+| Drop the wire in an empty place | You choose the narrative that is going to wait |
+| **Alt** and click a wire, or **Alt** and drag over many | They stop waiting |
+| Drag a card | Changes the order, or the group |
+| Drag the box of a group | It stays where you left it, for the whole team |
+| **Arrange** | Each group goes back to the best place |
+| **Find** | Goes to a narrative, or shows everything |
+
+- **A full wire** waits for the end. **A dashed wire** is another rule, with its text in the middle.
+- **A dashed card** is a secret: the player does not know that it exists.
+- **The wire of an order cannot be cut.** It comes from **In Order**, in the group.
+- **A circle is refused.** Two narratives that wait for each other would never open. If the circle comes from somewhere else, it appears in **Problems**.
+
+The wire and **Available When** are the same thing. Changing one changes the other.
+
+## Problems
+
+A yellow triangle marks what will not work, and its text says why. The same warning goes to the Output Log when you press Play, and to the asset validation of Unreal.
+
+| Warning | What to do |
+| --- | --- |
+| It waits for a narrative that is off | Turn that one on, or remove the Condition |
+| Two of them wait for each other | Remove the wait from one of them |
+| The narrative that it waited for was deleted | Choose another one in the Condition |
+| A field of the Condition is empty | Fill it in |
+| It starts by itself again as soon as it ends | Give it some **Seconds Before Repeat** |
+
+## Details
+
+At the right, the selected narrative is explained in sentences, before its fields:
+
+> Opens after **The First Flame** ends. Waits for **a trigger, a Task or your code** to start it. Happens **once**, for **everyone**.
+
+The fields come as **Availability**, **Start**, **Connections**, your **Columns** and, closed, **Advanced**, with the graph, the title and the tags.
+
+**Connections** shows what is linked to it: what opens after it (**Opens Next**), who starts it in the open level (**Started By**) and who only asks about it (**Watched By**). One click goes there.
+
+**Database Settings**, in the toolbar, shows the Director, **Only Starts When Available** and the columns.
+
+## During Play
+
+Nothing can be edited, as in a graph, and the window shows the game.
+
+<ScreenshotFrame
+  client:visible
+  src="/media/narrative-graph/database-play.jpg"
+  alt="The database window during Play, with the reasons of a locked narrative"
+  windowTitle="During Play"
+/>
+
+- **List** changes its columns to **Status**, **Right Now** and **Times**. **Map** lights what already happened.
+- **Why It Is Locked** has one line for each rule, with what is done and what is missing. For one that is available, it is called **Why It Can Start**.
+- **What Happened** has everything that happened in this Play, with the time and the reason.
+- The filters are now **Active**, **Available**, **Locked** and **Ended**.
+
+These buttons test the end of a game without playing all of it:
+
+| Button | What it does |
+| --- | --- |
+| Start Now | Starts it, when it is available |
+| Unlock | Its order and its Conditions do not matter anymore |
+| Lock | Nobody can start it |
+| Follow The Rules | Takes the lock away |
+| Forget | As if it had never started |
+
+With more than one player, choose at the right whose progress is shown. **Start Now** starts it in the name of that player.
+
+## Shortcuts
+
+<ShortcutBar
+  title="In the window"
+  items={[
+    { keys: ['F'], action: 'Go to what is selected', context: 'In the Map' },
+    { keys: ['Home'], action: 'Show everything, or go to what is selected', context: 'In the Map' },
+    { keys: ['Ctrl', 'C V'], action: 'Copy and paste', context: 'Also between two databases' },
+  ]}
+/>
+
+- Many assets can be dragged from the Content Browser at once.
+- A double click on a narrative opens its graph.
+- A copy is another narrative, with a progress of its own. Inside a copied group, the narratives wait for each other, and not for the old ones.
+
+To fill a database from a spreadsheet, see [Build graphs by script](/docs/narrative-graph/scripting).

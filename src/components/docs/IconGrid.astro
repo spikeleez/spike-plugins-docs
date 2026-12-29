@@ -1,0 +1,24 @@
+---
+/** Icons with a name and a line about each one, such as the asset types of a plugin. */
+import { withBase } from '@utils/url';
+
+interface Props {
+  items: Array<{ src: string; title: string; description: string }>;
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="icon-grid kit-block">
+  {
+    items.map(({ src, title, description }) => (
+      <li>
+        <img src={withBase(src)} alt="" width="48" height="48" loading="lazy" decoding="async" />
+        <p>
+          <strong>{title}</strong>
+          <span>{description}</span>
+        </p>
+      </li>
+    ))
+  }
+</ul>

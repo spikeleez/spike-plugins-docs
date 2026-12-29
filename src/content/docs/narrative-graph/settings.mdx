@@ -1,0 +1,116 @@
+---
+title: Settings
+description: Every option of Narrative Graph with its default value, for the project, for the editor and for each person.
+manual: narrative-graph
+section: reference
+order: 1
+updatedAt: 2026-12-29
+---
+import ParamTable from '@components/docs/ParamTable.astro';
+
+There are two places. What belongs to the project is in **Project Settings > Plugins > Narrative Settings**. What belongs to each person is in **Editor Preferences > Plugins > Narrative Graph**, and changes no asset.
+
+## Project: the game
+
+Saved in `Config/DefaultGame.ini`, under `[/Script/NarrativeCore.NarrativeSettings]`.
+
+### Execution
+
+<ParamTable
+  params={[
+    { name: 'Max Steps Per Frame', type: 'int32', default: '1000', description: 'Times in a row that the flow can pass through the same node, or that an event can cause another one, before it is stopped as an endless loop.' },
+  ]}
+/>
+
+### Multiplayer
+
+<ParamTable
+  params={[
+    { name: 'Shared Narrative Tags', type: 'FGameplayTagContainer', description: 'Facts, Decisions, active tags and events that every player can know, with the tags below them.' },
+    { name: 'Client Narrative Events', type: 'FGameplayTagContainer', description: 'Events that a client can ask the server to send, with the tags below them.' },
+    { name: 'Replicate Narratives', type: 'bool', default: 'true', description: 'Turn it off when the project already does it in its own way.' },
+    { name: 'Max Client Narrative Events Per Second', type: 'int32', default: '10', description: 'More than this from the same player is refused.' },
+    { name: 'Narrative Player Rules', type: 'class', default: 'None', description: 'Who each player is, and what they can ask for.' },
+  ]}
+/>
+
+### Database
+
+<ParamTable
+  params={[
+    { name: 'Narrative Databases', type: 'TArray<FSoftObjectPath>', description: 'The Narrative Databases of the whole game. A level can have another one, and the game can add more while it runs.' },
+    { name: 'Narrative Director', type: 'class', default: 'None', description: 'Decides for every Narrative Database without a Director of its own. None uses the one of the plugin.' },
+  ]}
+/>
+
+### State
+
+<ParamTable
+  params={[
+    { name: 'Narrative Storage', type: 'class', default: 'None', description: 'Where the state is kept after the game closes. None only keeps it while the game runs.' },
+    { name: 'Save When', type: 'ENarrativeSaveMoment', default: 'Every Change', description: 'Every Change, Checkpoints or Only When Asked.' },
+    { name: 'Seconds Between Saves', type: 'float', default: '5 s', description: 'Many changes in a row are kept only once in this time.' },
+    { name: 'Continue In Next Level', type: 'bool', default: 'true', description: 'Off makes each level begin from nothing.' },
+    { name: 'Start Over When Level Reopens', type: 'bool', default: 'true', description: 'Opening the level that is already open is a restart. Off continues from where it was.' },
+  ]}
+/>
+
+### Players
+
+<ParamTable
+  params={[
+    { name: 'Narrative Player Policy', type: 'class', default: 'None', description: 'What happens when a player leaves, returns, arrives late or loses the pawn. A graph can have its own.' },
+    { name: 'Detect Players', type: 'bool', default: 'true', description: 'Notices by itself when players come and go. Turn it off when the project has its own reconnection.' },
+  ]}
+/>
+
+## Project: the editor
+
+Saved in `Config/DefaultEditor.ini`. It never goes to the packaged game.
+
+<ParamTable
+  params={[
+    { name: 'Play Compile Sound', type: 'bool', default: 'false', description: 'Plays a sound when you press Compile. On, it shows the two sounds.' },
+    { name: 'Success Sound, Error Sound', type: 'USoundBase', default: 'Sounds of Unreal', description: 'The sound of each result.' },
+    { name: 'Show World Narrative In Toolbar', type: 'bool', default: 'true', description: 'The drop-down beside the Play button.' },
+    { name: 'Warn About Asset Manager', type: 'bool', default: 'true', description: 'Tells when the project has a Narrative Database and the Asset Manager does not know about it, with a button that adds it.' },
+    { name: 'Narrative Node Shortcuts', type: 'list', default: '12 keys', description: 'The key that places each node. It accepts nodes, Tasks and Conditions of yours. With a repeated key, the last one of the list wins.' },
+    { name: 'Graph Colors', type: 'FLinearColor', default: 'One for each kind', description: 'Beat, Task, Condition, Story, Flow, and Start And End.' },
+  ]}
+/>
+
+## Each person: wires
+
+<ParamTable
+  params={[
+    { name: 'Wire Style', type: 'ENarrativeWireStyle', default: 'Rounded', description: 'Rounded, Diagonal at 45 degrees, Straight, or Curve as in a Blueprint.' },
+    { name: 'Wire Corner Radius', type: 'float', default: '10', description: 'The size of the curve.' },
+    { name: 'Wire Bend', type: 'ENarrativeWireBend', default: 'Middle', description: 'Where a wire turns: in the middle, near the start or near the end.' },
+    { name: 'Wire Stub Length', type: 'float', default: '20', description: 'How far a wire goes straight before it turns.' },
+    { name: 'Wires Avoid Nodes', type: 'bool', default: 'true', description: 'Goes around the nodes in its way.' },
+    { name: 'Wires Stay Apart', type: 'bool', default: 'true', description: 'Wires that would pass over each other go side by side.' },
+    { name: 'Wire Spacing', type: 'float', default: '16', description: 'The distance between them.' },
+    { name: 'Wire Thickness', type: 'float', default: '1', description: 'Compared with an execution wire.' },
+    { name: 'Wire Color', type: 'ENarrativeWireColor', default: 'Plain', description: 'Or From Node, the color of the node that it leaves.' },
+    { name: 'Wire Crossing', type: 'ENarrativeWireCrossing', default: 'Bridge', description: 'Where two wires cross: None, Gap or Bridge.' },
+    { name: 'Wire Flow', type: 'ENarrativeWireFlow', default: 'During Play', description: 'Dots that move in the direction of the story. Also Selected Nodes, or Always.' },
+    { name: 'Fade Other Wires', type: 'bool', default: 'true', description: 'With something selected, the other wires go back.' },
+  ]}
+/>
+
+## Each person: Format
+
+<ParamTable
+  params={[
+    { name: 'Auto Format', type: 'ENarrativeAutoFormat', default: 'New Nodes', description: 'Never, New Nodes or Whole Graph. It is the Automatic option in the menu of the Format button.' },
+    { name: 'Branch Layout', type: 'ENarrativeBranchLayout', default: 'Straight', description: 'The first output in a straight line, or the node centered on what comes after it.' },
+    { name: 'Horizontal Spacing', type: 'int32', default: '80', description: 'Between a node and the next one.' },
+    { name: 'Vertical Spacing', type: 'int32', default: '32', description: 'Between a node and the one below it.' },
+    { name: 'Group Spacing', type: 'int32', default: '128', description: 'Between groups that are not connected.' },
+    { name: 'Align Columns', type: 'bool', default: 'false', description: 'Nodes at the same distance from the start begin in the same place.' },
+    { name: 'Remove Reroutes', type: 'bool', default: 'false', description: 'Removes the points that bend a wire.' },
+    { name: 'Fit Comments', type: 'bool', default: 'true', description: 'A comment follows the nodes that were inside it.' },
+  ]}
+/>
+
+The **Keybinds** of the same page are the ones of **Keyboard Shortcuts > Narrative Graph Editor**. Changing one place changes the other.

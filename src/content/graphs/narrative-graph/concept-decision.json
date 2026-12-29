@@ -1,0 +1,19 @@
+{
+  "title": "A decision, and what comes from it",
+  "nodes": [
+    {"id": "beat", "title": "What happens to the thief?", "kind": "story", "outputs": ["Spared", "Killed"], "lists": [{"label": "Narrative Tasks", "kind": "task", "items": ["Decide Thief"]}]},
+    {"id": "later", "title": "Come back to the market", "kind": "story", "lists": [{"label": "Narrative Tasks", "kind": "task", "items": ["Wait For Market.Entered (1)"]}]},
+    {"id": "switch", "title": "Switch On Thief", "kind": "flow", "outputs": ["Spared", "Killed", "Not Decided"]},
+    {"id": "a", "title": "Narrative Outcome: The thief helps", "kind": "terminal"},
+    {"id": "b", "title": "Narrative Outcome: Nobody comes", "kind": "terminal"},
+    {"id": "c", "title": "Narrative Outcome: Nothing happened", "kind": "terminal"}
+  ],
+  "links": [
+    ["beat:Spared", "later"],
+    ["beat:Killed", "later"],
+    ["later", "switch"],
+    ["switch:Spared", "a"],
+    ["switch:Killed", "b"],
+    ["switch:Not Decided", "c"]
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Try again until it works",
+  "nodes": [
+    {"id": "start", "title": "Start", "kind": "terminal"},
+    {"id": "check", "title": "Narrative Checkpoint", "kind": "flow"},
+    {"id": "sub", "title": "Run NG_Escape", "kind": "flow", "outputs": ["Escaped", "Caught"]},
+    {"id": "end", "title": "Narrative Outcome: Free", "kind": "terminal"},
+    {"id": "back", "title": "Return To Narrative Checkpoint", "kind": "flow"}
+  ],
+  "links": [
+    ["start", "check"],
+    ["check", "sub"],
+    ["sub:Escaped", "end"],
+    ["sub:Caught", "back"]
+  ]
+}

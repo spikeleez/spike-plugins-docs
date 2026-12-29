@@ -1,0 +1,155 @@
+---
+title: Troubleshooting
+description: Find out why a story does not start, does not count or does not appear, by the symptom or by the message in the log.
+manual: narrative-graph
+section: help
+order: 2
+updatedAt: 2026-12-29
+---
+import Accordion from '@components/docs/Accordion';
+
+Filter the **Output Log** by `LogNarrative`. It tells every step of every narrative, and warns about what will never work.
+
+## By symptom
+
+<Accordion
+  client:visible
+  items={[
+    {
+      title: 'The narrative does not start',
+      content:
+        'Check the drop-down beside Play: the level needs a narrative chosen there, or something that calls Start Narrative. Then open the graph and look at the Compiler Results. With an error, it does not start.',
+    },
+    {
+      title: 'I touched the trigger and nothing happened',
+      content:
+        'If the log shows the trigger and the event, no active Beat is waiting for that tag. If the log shows nothing, the trigger did not work: check the collision of the actor, Only Players and Only Once.',
+    },
+    {
+      title: 'The count never closes',
+      content:
+        'Somebody probably took an item before the narrative asked for it, and it cannot be taken again. In the trigger of the item, change When Too Early to Wait For Narrative or Count Later.',
+    },
+    {
+      title: 'A narrative of my Narrative Database does not start',
+      content:
+        'Select it in the database window during Play. Why It Is Locked says which rule is missing. If the database is not in use, choose where it works in Works In.',
+    },
+    {
+      title: 'Who arrives later sees an item that was already taken',
+      content:
+        'A When rule is only a moment. Write a Fact with the Set Narrative Fact reaction, and hide the item with a While rule that asks about it.',
+    },
+    {
+      title: 'An actor does not react',
+      content:
+        'In Play, look at Is Active in the rule of the component. If it is off, the Condition is not true: compare its tag with the one that the graph writes. In multiplayer, an actor created during the game needs Replicates turned on.',
+    },
+    {
+      title: 'Nothing appears in the interface',
+      content:
+        'Without a Narrative Title, a Narrative Beat Title or a Narrative Player Text, there is nothing to show. A narrative that is Unaware is not shown either. Read from the Narrative Player Subsystem, and not from the Narrative Subsystem.',
+    },
+    {
+      title: 'The story started over after I opened the level again',
+      content:
+        'It is the default: opening the level that is already open is a restart. Turn off Start Over When Level Reopens in the Narrative Settings to continue.',
+    },
+    {
+      title: 'The story does not start again, and I wanted it to',
+      content:
+        'A narrative that already ended in that level does not run again when you return to it. For a new game, call Reset Narrative State.',
+    },
+    {
+      title: 'The actor of my cutscene changed its size',
+      content:
+        'The Transform track of the Sequencer also writes the scale. Turn off Scale in the Transform Channels of the track.',
+    },
+    {
+      title: 'My C++ Task does not compile',
+      content:
+        'Add NarrativeGraph to the Build.cs of your module. Triggers and reactions also need NarrativeGameplay.',
+    },
+  ]}
+/>
+
+## By message
+
+### Events and triggers
+
+| In the log | What it means |
+| --- | --- |
+| `... has no Narrative Event and no Narrative To Start` | The trigger worked, and has nothing to send |
+| `... happened too early, and does not count yet` | The trigger is waiting for the narrative, or for one of its Conditions |
+| `... sent ... only once, and too early` | The event was lost, and that narrative will never count it. Change **When Too Early** |
+| `The reaction ... of ... never changes` | The rule has no Condition or no event, or one of their fields is empty. The reason comes after it |
+
+### The story
+
+| In the log | What it means |
+| --- | --- |
+| `... passed through ... more than 1000 times in a row and was stopped` | There is a loop that never waits. The message says which node it is |
+| `... reached the end of every path without an Outcome` | The narrative ended by itself. Add a **Narrative Outcome** if it was not on purpose |
+| `... comes from ..., and there is nothing there now` | A linked field found no value, and used the one that is written in it |
+
+### Tasks
+
+| In the log | What to do |
+| --- | --- |
+| `Nobody plays ... now, so there is nothing to destroy` | No actor has that Role at this moment. **Destroy Actor** leaves through **Failed** |
+| `... is of a player, who would be stuck without it` | **Destroy Actor** never destroys what a player controls. Send an event to your game |
+| `... does not replicate, so the clients still see it` | Turn on **Replicates** in the actor that is destroyed |
+| `... is not one that this level can change` | The Data Layer has to be of this level, and of the Runtime type |
+| `Nobody knows how long ... is before it plays` | **Wait Until End** does not wait for a one-shot MetaSound. Use a **Wait** after it |
+
+### Narrative Database
+
+| In the log | What it means |
+| --- | --- |
+| `... did not start, because it is not available. ...` | The rule that is missing comes right after it |
+| `... its Narrative Database is not in use, or it is not enabled` | Choose where it works in **Works In**, and check that the narrative is on |
+| `... nobody said who is starting it` | It is for **Each Player**, and there is more than one. Give a player as the Instigator |
+| `A client can not start ...` | Start it on the server, or turn on **Players Can Start** |
+| `... wait for each other`, `... which is off` | It would never open by itself. Look at **Problems**, in the window |
+| `... never agree about what is available` | One opens only when another one closes, without an end. Look at their **Available When** |
+| `... is not in use, because ... was loaded inside another level` | Only the database of the main level is used. Use **Add Narrative Database** |
+| `... and a bot has no progress of its own` | A lock for each player was used with a bot |
+
+### Multiplayer
+
+| In the log | What to do |
+| --- | --- |
+| `Nobody was told, because no player caused this` | A Reveal only for who caused it, and the event came without an Instigator |
+| `This client was asked about X, which only the server knows` | Add the tag to **Shared Narrative Tags** |
+| `A client can not send X` | Add the tag to **Client Narrative Events** |
+| `... does not replicate, so only the server sees its reactions` | Turn on **Replicates** in the Blueprint of the actor |
+| `... is not the same on this machine and on the server` | The two machines have different versions of the graph |
+
+### State
+
+| In the log | What it means |
+| --- | --- |
+| `... already ended in this level, so it does not start again` | It is expected when returning to a level |
+| `There is no Storage to save in` | **Save Narrative State** needs a Storage chosen in the settings |
+| `The narratives wait for X to call Finish Loading Narrative State` | Your Storage has not answered yet |
+| `... goes back to its last Checkpoint` | What was running cannot continue from the middle, or left the graph |
+| `The save X exists and does not have narratives that can be read` | The file is damaged, or another part of the game uses the same name |
+
+### Cutscenes
+
+| In the log | What to do |
+| --- | --- |
+| `Play Level Sequence has no sequence to play` | Choose the sequence. The Task leaves through **Failed** |
+| `Nobody plays ... now` | No actor of the level plays that Role at this moment |
+| `... has nobody called ... to be replaced` | That name does not exist in the sequence anymore |
+| `... has no mark called ...` | The Marked Frame was renamed or deleted |
+| `... is not playing, so nothing changes in it` | Something asked to pause or change a scene that is over |
+| `Only the server can skip ...` | Add the event to **Client Narrative Events** |
+
+## In a client
+
+The console command `Narrative.Known`, in a Play window, writes in the log what each player of that window knows. It is the fastest way to tell a problem of the story from a problem of your interface.
+
+## Ask for help
+
+If nothing here solves it, ask on [Discord](https://discord.gg/uwDHqK89ew). Say the version of the plugin and of Unreal, and bring the lines of `LogNarrative`.

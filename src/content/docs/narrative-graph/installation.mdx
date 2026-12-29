@@ -1,0 +1,131 @@
+---
+title: Installation
+description: Add Narrative Graph to a project of Unreal Engine 5.8 or 5.9, check that it works, and link its modules when you write C++.
+manual: narrative-graph
+section: getting-started
+order: 2
+updatedAt: 2026-12-29
+---
+import Callout from '@components/docs/Callout.astro';
+import CodeTabs from '@components/docs/CodeTabs';
+import FileTree from '@components/docs/FileTree.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+
+## What you need
+
+- **Unreal Engine 5.8 or 5.9.** The plugin is built and tested with both.
+- **Windows**, which is where it was tested. The plugin also allows Mac and Linux, and they were not tested.
+
+The only other plugin that it needs is **Engine Asset Definitions**, which comes with the engine and is already on. The tools for [AI assistants](/docs/narrative-graph/ai-toolset) are optional, and use another one.
+
+<Callout variant="note" title="Where to get it">
+  Narrative Graph is going to be on Fab. Its page is not public yet, and the link comes here when it is.
+</Callout>
+
+## Add it to a project
+
+<Steps>
+  <StepItem title="Install it to the engine">
+    A code plugin from Fab is installed from the library of the Epic Games Launcher, with **Install to Engine**. Choose the version of your project.
+  </StepItem>
+  <StepItem title="Turn it on">
+    Open the project. In **Edit > Plugins**, look for **Narrative Graph**, in the **Narrative** category, and check its box.
+  </StepItem>
+  <StepItem title="Restart the editor">
+    Unreal asks for it.
+  </StepItem>
+</Steps>
+
+### In the folder of the project
+
+The plugin comes with its source code, so it can also live inside a project, for a team that keeps everything in the source control. Unreal then builds it together with the project:
+
+1. Close the editor, and copy the folder of the plugin to `Plugins/NarrativeGraph`, with `NarrativeGraph.uplugin` right inside it.
+2. The project needs C++. In a Blueprint one, **Tools > New C++ Class** creates what is missing.
+3. Open the project, and accept to build the missing modules.
+
+## Check that it works
+
+1. In the Content Browser, right-click. The menu has a **Narrative** section, with **Narrative Graph** in it.
+2. Beside the **Play** button there is a new drop-down, where you choose the narrative of the level.
+3. **Project Settings > Plugins** has a **Narrative Settings** page.
+
+## The modules
+
+The game only takes the Runtime ones. The graph that you draw and the editor stay out of the packaged game.
+
+<FileTree
+  title="Plugins/NarrativeGraph"
+  nodes={[
+    {
+      name: 'NarrativeGraph.uplugin',
+      type: 'file',
+    },
+    {
+      name: 'Source',
+      type: 'folder',
+      children: [
+        { name: 'NarrativeCore', type: 'folder', badge: 'Runtime', comment: 'Settings and what the others share' },
+        { name: 'NarrativeGraph', type: 'folder', badge: 'Runtime', comment: 'What runs in the game', highlight: true },
+        { name: 'NarrativeTasks', type: 'folder', badge: 'Runtime', comment: 'Ready-made Tasks' },
+        { name: 'NarrativeGameplay', type: 'folder', badge: 'Runtime', comment: 'Component, triggers and reactions' },
+        { name: 'NarrativeSequencer', type: 'folder', badge: 'Runtime', comment: 'Cutscenes' },
+        { name: 'NarrativeNodes', type: 'folder', badge: 'UncookedOnly', comment: 'The graph that you draw, and its compiler' },
+        { name: 'NarrativeEditor', type: 'folder', badge: 'Editor', comment: 'The windows of the assets, and the tools' },
+        { name: 'NarrativeToolsets', type: 'folder', badge: 'Editor', comment: 'Tools for AI assistants. Only loads when the plugin of Unreal that they need is on' },
+      ],
+    },
+  ]}
+/>
+
+Each module only knows the ones above it.
+
+## Link the modules in C++
+
+You only need this to write your own classes or to call the plugin from C++. Unreal does not add it by itself, and the class does not compile without it.
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'Tasks, Conditions, nodes',
+      language: 'csharp',
+      filename: 'Source/MyGame/MyGame.Build.cs',
+      code: `PublicDependencyModuleNames.AddRange(new string[]
+{
+\t"GameplayTags",
+\t"NarrativeGraph"
+});`,
+    },
+    {
+      label: '+ Triggers and reactions',
+      language: 'csharp',
+      filename: 'Source/MyGame/MyGame.Build.cs',
+      code: `PublicDependencyModuleNames.AddRange(new string[]
+{
+\t"GameplayTags",
+\t"NarrativeGraph",
+\t"NarrativeGameplay"
+});`,
+    },
+    {
+      label: '+ Cutscenes',
+      language: 'csharp',
+      filename: 'Source/MyGame/MyGame.Build.cs',
+      code: `PublicDependencyModuleNames.AddRange(new string[]
+{
+\t"GameplayTags",
+\t"NarrativeGraph",
+\t"NarrativeSequencer"
+});`,
+    },
+  ]}
+/>
+
+<Callout variant="note" title="With Iris">
+  Unreal itself asks for `net.SubObjects.DefaultUseSubObjectReplicationList=1`, in `[SystemSettings]` of
+  `DefaultEngine.ini`, when a project uses Iris. The plugin does not add a requirement of its own.
+</Callout>
+
+Next: [your first narrative](/docs/narrative-graph/first-narrative).

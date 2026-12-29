@@ -1,0 +1,95 @@
+---
+title: Narrative Graph
+description: A graph for Unreal Engine that runs stories, secrets and objectives, and keeps what the player knows apart from what the game knows.
+manual: narrative-graph
+section: getting-started
+order: 1
+updatedAt: 2026-12-29
+---
+import secret from '@/content/graphs/narrative-graph/concept-secret.json';
+import Callout from '@components/docs/Callout.astro';
+import FeatureCard from '@components/docs/FeatureCard.astro';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import IconGrid from '@components/docs/IconGrid.astro';
+import ScreenshotFrame from '@components/media/ScreenshotFrame';
+
+Narrative Graph is an Unreal Engine plugin with a graph made for narrative. You draw what happens, in which order and under which conditions. The game tells the graph what the player did, and the actors of the level react to it.
+
+This is a complete narrative. The player finds three places without knowing that something is being counted, and then a wall opens:
+
+<FlowGraph {...secret} caption="Start, one Beat that waits for an event three times, a Reveal, and the end." />
+
+<ScreenshotFrame
+  client:visible
+  src="/media/narrative-graph/editor-window.jpg"
+  alt="The Narrative Graph editor, with the Toolbox on the left, the graph in the middle and the Details on the right"
+  windowTitle="Narrative Graph editor"
+/>
+
+## What makes it different
+
+- **The game always knows, the player only when you want.** Each narrative has an Awareness: `Unaware`, `Hinted` or `Aware`. The same graph can be a guided mission, a secret, or a secret that becomes a mission halfway. See [Roles and Awareness](/docs/narrative-graph/roles-and-awareness).
+- **It has no game genre in it.** There is no quest class and no mission node. What changes from game to game is a gameplay tag, a graph or a class of your project.
+- **It connects to what you have.** No base class, GameMode, PlayerState or World Settings of the plugin is required.
+- **Blueprint and C++ have the same power.** A Task made in either one appears in the Toolbox in the same way.
+- **Multiplayer and save are part of it.** The same graph runs in single player and on a dedicated server, and continues from the middle after loading.
+- **It knows when each story can start.** A [Narrative Database](/docs/narrative-graph/database) has the narratives of the whole game, with their order and their rules. It is optional.
+
+## The words of the plugin
+
+| Word | What it is |
+| --- | --- |
+| Narrative Graph | The asset. One story, from Start to an Outcome |
+| Beat | A moment of the story, with lists of Tasks and Conditions inside it |
+| Task | Something that happens, or that needs to happen |
+| Condition | A question with a yes or a no |
+| Event | Something that happened now, such as `Item.Found` |
+| Fact | What the world remembers, such as `World.Power is True` |
+| Decision | What the players chose |
+| Role | Who somebody is, without pointing to an actor |
+| Reaction | What an actor does about the narrative |
+| Audience | Who takes part in a narrative |
+| Awareness | How much the player knows |
+| Outcome | How a narrative ended |
+| Narrative Database | The narratives of a game, and when each one can start |
+| Director | Who decides about a database, and chooses what happens next |
+
+## The assets that you can create
+
+Everything below is in the **Narrative** menu of the Content Browser or in the fields of the plugin. You only need the first one to begin.
+
+<IconGrid
+  items={[
+    { src: '/media/narrative-graph/icons/graph.svg', title: 'Narrative Graph', description: 'The story itself' },
+    { src: '/media/narrative-graph/icons/database.svg', title: 'Narrative Database', description: 'The narratives of a game, and when each one can start' },
+    { src: '/media/narrative-graph/icons/director.svg', title: 'Narrative Director', description: 'What decides about a database, and chooses what happens next' },
+    { src: '/media/narrative-graph/icons/task.svg', title: 'Narrative Task', description: 'Something that happens, or that needs to' },
+    { src: '/media/narrative-graph/icons/condition.svg', title: 'Narrative Condition', description: 'A question that chooses the way' },
+    { src: '/media/narrative-graph/icons/node.svg', title: 'Narrative Node', description: 'A step of the flow, with its own pins' },
+    { src: '/media/narrative-graph/icons/trigger.svg', title: 'Narrative Trigger', description: 'How an actor tells the narrative that something happened' },
+    { src: '/media/narrative-graph/icons/reaction.svg', title: 'Narrative Reaction', description: 'What an actor does about the narrative' },
+    { src: '/media/narrative-graph/icons/component.svg', title: 'Narrative Component', description: 'Goes in an actor, and holds its Roles, triggers and reactions' },
+    { src: '/media/narrative-graph/icons/audience.svg', title: 'Narrative Audience', description: 'Who takes part in a narrative' },
+    { src: '/media/narrative-graph/icons/role-resolver.svg', title: 'Narrative Role Resolver', description: 'How a narrative finds who plays a Role' },
+    { src: '/media/narrative-graph/icons/player-policy.svg', title: 'Narrative Player Policy', description: 'What happens when players leave, return or arrive late' },
+    { src: '/media/narrative-graph/icons/player-rules.svg', title: 'Narrative Player Rules', description: 'Who each player is, and what a client can ask for' },
+    { src: '/media/narrative-graph/icons/storage.svg', title: 'Narrative Storage', description: 'Where the state is kept after the game closes' },
+  ]}
+/>
+
+## What it does not do
+
+Narrative Graph tells the story and connects to your game. It does not replace the systems that a project already has. There is no minimap, inventory, NPC AI, lip sync or widget in it. Your game sends an Event, reacts to a state, asks a question or runs a Task of yours, and those four bridges work with any system.
+
+<Callout variant="note" title="Version 1.0.0">
+  It is the first stable version, for Unreal Engine 5.8 and 5.9. It was tested on Windows. The plugin also allows Mac and
+  Linux, and they were not tested. For help, there is the [Discord](https://discord.gg/uwDHqK89ew).
+</Callout>
+
+## Where to go next
+
+<div class="card-grid">
+  <FeatureCard title="Install it" description="Add the plugin to a project and link its modules." href="/docs/narrative-graph/installation" />
+  <FeatureCard title="Your first narrative" description="Build the secret above, without code." href="/docs/narrative-graph/first-narrative" />
+  <FeatureCard title="Narrative Database" description="Every narrative of the game in one place, with what opens each one." href="/docs/narrative-graph/database" />
+</div>

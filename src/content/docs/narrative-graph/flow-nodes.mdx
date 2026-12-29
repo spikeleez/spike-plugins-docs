@@ -1,0 +1,124 @@
+---
+title: Flow nodes
+description: Every node that chooses the path of a narrative, from Sequence and Join to Loop, Subgraph and Checkpoint, with drawings of how they connect.
+manual: narrative-graph
+section: core
+order: 3
+updatedAt: 2026-12-29
+---
+import Callout from '@components/docs/Callout.astro';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import decision from '@/content/graphs/narrative-graph/concept-decision.json';
+import factSwitch from '@/content/graphs/narrative-graph/concept-fact-switch.json';
+import loop from '@/content/graphs/narrative-graph/concept-loop.json';
+import parallel from '@/content/graphs/narrative-graph/concept-parallel.json';
+import retry from '@/content/graphs/narrative-graph/concept-retry.json';
+
+| Node | What it does |
+| --- | --- |
+| Start | Where the narrative begins. Every graph has one |
+| Narrative Outcome | Ends the whole narrative, even with other paths still running. Its name says how it went |
+| Branch | One path when all its Conditions are true, another when they are not |
+| Sequence | Runs its outputs in order. Each path goes as far as it can without waiting, and then the next one begins |
+| Join | Brings paths together |
+| Random | Picks one path, by weight. Each option is an output, so it needs a name of its own |
+| Loop | Repeats what is inside it |
+| Do Once | Lets the flow through only the first time. **Reset** lets it through again |
+| Gate | Lets the flow through only while it is open. It starts closed, unless **Start Open** is on, and has **Open**, **Close** and **Toggle** |
+| Switch On Narrative Decision | One path for each answer, and one for when nothing was decided |
+| Switch On Narrative Fact | One path for each value of a Fact of the Gameplay Tag type, and one for everything else |
+| Narrative Subgraph | Runs another Narrative Graph, and continues through its Outcome |
+| Narrative Checkpoint | Keeps this moment |
+| Return To Narrative Checkpoint | Goes back to it |
+| Reveal Narrative | Changes how much the player knows. See [Roles and Awareness](/docs/narrative-graph/roles-and-awareness) |
+
+A Task placed directly in the graph is also a node, with one output for each of its results.
+
+## Two things at the same time
+
+**Sequence** splits the path and **Join** brings it together again. Here one path is guided and the other is hidden, and the narrative ends when both are done:
+
+<FlowGraph {...parallel} />
+
+<ParamTable
+  nameLabel="Join"
+  params={[
+    { name: 'Input Count', type: 'int32', default: '2', description: 'How many paths arrive.' },
+    { name: 'Mode', type: 'ENarrativeJoinMode', default: 'All', description: 'All of them, the first one, or a number of them.' },
+    { name: 'Required Count', type: 'int32', default: '1', description: 'How many, with the Count mode.' },
+  ]}
+/>
+
+An input without a wire does not count. A Join continues once each time that the paths split, so it also works inside a Loop.
+
+## Repeat
+
+A Loop runs the Tasks **inside it**, one after the other, and then what is linked to **Body**. The next round starts by itself, so no wire has to come back:
+
+<FlowGraph {...loop} caption="Three crates to the ship, in a single node." />
+
+<ParamTable
+  nameLabel="Loop"
+  params={[
+    { name: 'Count', type: 'int32', default: '3', description: 'How many rounds.' },
+    { name: 'Repeat Forever', type: 'bool', default: 'false', description: 'Only ends with the narrative, or when a Task inside it ends in another way than Completed. Put something that waits in the middle.' },
+    { name: 'Narrative Tasks', type: 'TArray<UNarrativeTask*>', description: 'What runs in each round, in order.' },
+    { name: 'Use Next Input', type: 'bool', default: 'false', description: 'The next round begins when a wire arrives at Next, and not when the last one ends.' },
+  ]}
+/>
+
+- Use the list for a simple sequence, and **Body** for what splits into paths.
+- A Task that does not end as **Completed** leaves the Loop right away, through an output with the name of the result. It is how you stop in the middle.
+- A round belongs to **who ended the one before it**. If Alice delivers the first crate, **Who Caused It** is Alice in the second round. A round that ends by itself, as by time, still belongs to who was in it.
+- Saving in the middle of a round continues from there.
+
+## Choose by what was decided
+
+A Decision is remembered, so it can matter much later. **Switch On Narrative Decision** has one path for each answer that you list:
+
+<FlowGraph {...decision} caption="Not deciding is an answer too." />
+
+An answer that is not in the list also leaves through **Not Decided**, with a warning in the log. See [Facts, Decisions and Events](/docs/narrative-graph/facts-decisions-events).
+
+## Choose by what a Fact is
+
+**Switch On Narrative Fact** asks who or what a Fact of the **Gameplay Tag** type is, and leaves through the output with that name. With a **Branch**, each value would need a node:
+
+<FlowGraph {...factSwitch} caption="City.Owner says who controls the city, and the arrival of the player depends on it." />
+
+- Each item of **Values** is an output, with the last part of the tag: `Faction.Keepers` leaves through `Keepers`.
+- A tag below the value also counts. `Faction.Keepers.North` leaves through `Keepers`. If both are in the list, the closest one wins.
+- **Other** is for a value that is not in the list, and for a Fact that was never written. A Fact of another type, such as a number, also leaves through it, with a warning.
+- It asks once, when the story gets there. To wait for a value, use **Wait For Narrative Condition**.
+- For a number, use a **Branch** with the **Narrative Fact** Condition.
+
+## Try again
+
+Put the hard part in another graph, run it with a **Narrative Subgraph**, and link its bad ending to **Return To Narrative Checkpoint**:
+
+<FlowGraph {...retry} />
+
+- The variables of the narrative go back with it. In **Narrative Facts**, the Checkpoint also says which Facts go back.
+- Without a Checkpoint before it, the narrative goes back to its beginning.
+- What happened after the Checkpoint also leaves the screen of the player, so failed attempts do not pile up.
+
+## Narrative Subgraph
+
+<ParamTable
+  params={[
+    { name: 'Narrative Graph', type: 'UNarrativeGraph*', required: true, description: 'The graph to run. Each of its Outcomes becomes an output.' },
+    { name: 'Override Narrative Awareness', type: 'bool', default: 'false', description: 'Chooses how much the player knows about what runs here, even when this narrative is hidden.' },
+    { name: 'Narrative Awareness', type: 'ENarrativeAwareness', default: 'Aware', description: 'Without the option above, it never shows more than the narrative that runs it.' },
+  ]}
+/>
+
+- It leaves through **Failed** if it was stopped or could not run, and through **Completed** if the graph has no Outcome.
+- It is for the same players as the narrative that runs it, unless it has an Audience of its own.
+- A variable with the same name and type in both graphs goes in at the start and comes back at the end.
+- To start a narrative and not wait for it, use the **Start Narrative** Task.
+
+<Callout variant="warning" title="An Outcome ends everything">
+  A Narrative Outcome stops every other path of the narrative. If something has to finish first, bring the paths together
+  with a Join before it.
+</Callout>

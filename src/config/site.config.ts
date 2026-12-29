@@ -167,6 +167,61 @@ export const siteConfig: SiteConfig = {
       externalLabel: 'Get it on Fab',
       demoHref: '/docs/tween-motion/demo',
     },
+    {
+      id: 'narrative-graph',
+      name: 'Narrative Graph',
+      tagline:
+        'A graph made for story: quests, secrets, choices and scenes, for one or many players. The game always knows. The player, only when you want.',
+      category: 'Gameplay',
+      version: '1.0',
+      status: 'stable',
+      engineVersions: ['UE 5.8', 'UE 5.9'],
+      entryHref: '/docs/narrative-graph/overview',
+      coverImage: '/media/narrative-graph/cover.jpg',
+      gallery: [
+        {
+          src: '/media/narrative-graph/editor-window.jpg',
+          alt: 'The Narrative Graph editor, with the Toolbox, the graph and the Details',
+          caption: 'The whole story in one graph, from Start to Outcome.',
+        },
+        {
+          src: '/media/narrative-graph/beat-layers.jpg',
+          alt: 'A Beat with its Conditions and its lists of Tasks',
+          caption: 'A Beat is one moment: what has to be true, what the player does and what happens around it.',
+        },
+        {
+          src: '/media/narrative-graph/component-details.jpg',
+          alt: 'An actor with a Narrative Component, in the level editor',
+          caption: 'One component connects any actor: 6 triggers and 9 reactions, without code.',
+        },
+        {
+          src: '/media/narrative-graph/sequence-sequencer.jpg',
+          alt: 'A cutscene in the Sequencer',
+          caption: 'Your own Level Sequences, with skipping and events from Marked Frames.',
+        },
+        {
+          src: '/media/narrative-graph/database-list.jpg',
+          alt: 'A Narrative Database as a List',
+          caption: 'Every narrative of the game in one list, with what opens each one.',
+        },
+        {
+          src: '/media/narrative-graph/database-map.jpg',
+          alt: 'A Narrative Database as a Map',
+          caption: 'The same database as a Map, with wires from one narrative to the next.',
+        },
+        {
+          src: '/media/narrative-graph/play-debug.jpg',
+          alt: 'A graph during Play, with the running nodes in green',
+          caption: 'During Play, the graph shows where the story is and what it waits for.',
+        },
+        {
+          src: '/media/narrative-graph/references-window.jpg',
+          alt: 'The Narrative References window',
+          caption: 'Who starts, tells or reacts to a story in the level.',
+        },
+      ],
+      // `externalUrl` comes when the page on Fab is public
+    },
   ],
 
   nav: [
@@ -182,8 +237,9 @@ export const siteConfig: SiteConfig = {
     { id: 'systems', label: 'Systems', order: 3 },
     { id: 'widgets', label: 'Widget library', order: 4 },
     { id: 'settings', label: 'Settings module', order: 5 },
-    { id: 'reference', label: 'Reference', order: 6 },
-    { id: 'help', label: 'Help', order: 7 },
+    { id: 'guides', label: 'Extend it', order: 6 },
+    { id: 'reference', label: 'Reference', order: 7 },
+    { id: 'help', label: 'Help', order: 8 },
   ],
 
   socials: [

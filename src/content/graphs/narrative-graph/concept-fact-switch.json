@@ -1,0 +1,14 @@
+{
+  "title": "Who controls the city",
+  "nodes": [
+    {"id": "switch", "title": "Switch On City.Owner", "kind": "flow", "outputs": ["Keepers", "Thieves", "Other"]},
+    {"id": "a", "title": "The guards open the gate", "kind": "story"},
+    {"id": "b", "title": "Somebody steals the bag", "kind": "story"},
+    {"id": "c", "title": "The gate is closed", "kind": "story"}
+  ],
+  "links": [
+    ["switch:Keepers", "a"],
+    ["switch:Thieves", "b"],
+    ["switch:Other", "c"]
+  ]
+}

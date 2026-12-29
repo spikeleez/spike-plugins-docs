@@ -1,0 +1,80 @@
+---
+title: Conditions
+description: The nine ready-made Conditions, where to use them and how they compare each type of value.
+manual: narrative-graph
+section: core
+order: 5
+updatedAt: 2026-12-29
+---
+import Callout from '@components/docs/Callout.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+
+A Condition is a question with a yes or a no. The same ones work in every place that asks something:
+
+- in **Narrative Conditions** of a [Beat](/docs/narrative-graph/beats), which waits for them;
+- in a **Branch**, which chooses the path;
+- in the **Wait For Narrative Condition** Task;
+- in the triggers and reactions of an [actor](/docs/narrative-graph/actors), outside of any graph;
+- in **Available When** of a [Narrative Database](/docs/narrative-graph/database).
+
+| Condition | What it asks |
+| --- | --- |
+| Narrative Fact | What the world remembers |
+| Narrative Variable | What only this narrative remembers |
+| Narrative Decision | If something was decided, or if that answer was the chosen one |
+| Is Narrative Active | If a Beat or a narrative with that tag is running |
+| Is Narrative Event Expected | If some narrative is waiting for that event now |
+| Narrative Role | If somebody plays that Role |
+| Narrative Awareness | How much the player knows |
+| Distance | If two things are close or far |
+| Narrative Availability | If a narrative of a Narrative Database, or a whole group, can start, is running or is over |
+
+Every one has **Invert**, which turns a yes into a no. A list is true only when all of its Conditions are.
+
+## Narrative Fact
+
+The editor only offers the comparisons that make sense for the type. A tag is never compared with a number.
+
+| Type | How it is asked | Example |
+| --- | --- | --- |
+| Bool | is True, is False | `World.Power is True` |
+| Integer, Float | `==` `!=` `>` `>=` `<` `<=` | `Player.Deaths >= 3` |
+| Gameplay Tag | is, is not | `City.Owner is Faction.Keepers` |
+| Object | is, is not | `Case.Suspect is [Who Caused It]` |
+| Instanced Struct | All of it, or a single field | `World.Weather Intensity > 0.5` |
+
+<ParamTable
+  params={[
+    { name: 'Narrative Fact', type: 'FGameplayTag', required: true, description: 'Which Fact.' },
+    { name: 'Value Type', type: 'ENarrativeFactType', default: 'Bool', description: 'What kind of answer it gives. The comparison and the value follow it.' },
+    { name: 'Field', type: 'FName', default: 'None', description: 'For an Instanced Struct, the field to compare. None compares all of them.' },
+    { name: 'Comparison', type: 'ENarrativeComparison', default: '>=', description: 'For numbers. Tags and objects use is and is not.' },
+    { name: 'Value', type: 'by type', default: 'true, 1 or 1.0', description: 'What it is compared with.' },
+  ]}
+/>
+
+A child tag also answers for its parent: `City.Owner` with `Faction.Keepers.Elite` **is** `Faction.Keepers`.
+
+## The others
+
+<ParamTable
+  params={[
+    { name: 'Narrative Variable', type: 'FName, comparison, value', default: '==', description: 'Knows the type of the variable: True and False for a Bool, a list for an enum or a tag, any number for a number.' },
+    { name: 'Narrative Decision', type: 'FGameplayTag', description: 'An answer checks that exact choice. A Decision checks that anything was decided.' },
+    { name: 'Is Narrative Active', type: 'FGameplayTag', description: 'The Active Narrative Tag of a Beat or of a narrative. Also accepts any tag below it.' },
+    { name: 'Is Narrative Event Expected', type: 'FGameplayTag', description: 'Only the server knows it, so in a reaction it does not work with Each Player.' },
+    { name: 'Narrative Role', type: 'FGameplayTag', description: 'True when somebody plays it.' },
+    { name: 'Narrative Awareness', type: 'ENarrativeAwareness', default: 'Aware', description: 'True when the player knows at least this much.' },
+    { name: 'Distance', type: 'FNarrativeDistance', default: 'Closer than 300 cm', description: 'The same fields as Wait For Distance.' },
+    { name: 'Narrative Availability', type: 'FNarrativeEntryReference', default: 'Ended', description: 'Locked, Available, Active or Ended. For a group, the ones that are off do not count.' },
+  ]}
+/>
+
+<Callout variant="tip" title="Show that it is time">
+  Use **Is Narrative Event Expected** in a reaction to light an item up only while the narrative waits for it. The actor
+  does not have to repeat what the graph already knows.
+</Callout>
+
+## When they are asked
+
+A Condition is checked at the moment of the change of a Fact, a Decision or a Role. One that depends on something else of your game is also checked five times per second, while **Check Periodically** is on. In a client, a question about something that only the server knows is answered with a no, even with **Invert**. To write yours, see [Conditions, nodes and other types](/docs/narrative-graph/custom-types).
