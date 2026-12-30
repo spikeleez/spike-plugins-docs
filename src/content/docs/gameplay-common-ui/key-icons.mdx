@@ -4,7 +4,7 @@ description: 'Icons for keyboard, mouse, Xbox and PlayStation, and for several k
 manual: gameplay-common-ui
 section: widgets
 order: 3.3
-updatedAt: 2026-12-24
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 
@@ -53,6 +53,16 @@ now. It changes by itself with the device, the theme and the keys the player cho
 The Common Action Widget of the engine shows only the first key of an action.
 
 </Callout>
+
+## A key that is held
+
+**Gameplay Action Icon** shows the key of an action, as the Common Action Widget does, and draws the progress of a hold over it. The progress follows the edge of the picture of the key,
+so it fits a round button, a wide key and a trigger. The buttons of the example content use it.
+
+* In a button with *Requires Hold*, it fills by itself.
+* For an action of your game, such as *Hold E to open*, call **Set Hold Progress** with a number from 0 to 1. `WBP_HoldPrompt`, in `Examples/Controls`, is a ready prompt with a text.
+
+Its color is a color of the [theme](/docs/gameplay-common-ui/themes), and its material is `MI_KeyProgress`.
 
 ## Which gamepad is connected
 

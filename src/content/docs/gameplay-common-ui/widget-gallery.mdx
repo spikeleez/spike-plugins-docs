@@ -4,7 +4,7 @@ description: 'What each ready-made widget looks like running, and the class to d
 manual: gameplay-common-ui
 section: widgets
 order: 1
-updatedAt: 2026-12-24
+updatedAt: 2026-12-29
 ---
 import MediaGallery from '@components/media/MediaGallery';
 import ScreenshotFrame from '@components/media/ScreenshotFrame';
@@ -15,9 +15,9 @@ Every widget here is a C++ base: you create a Widget Blueprint from it, add the 
 
 ## Menu screen
 
-Title, back button, background blur and an optional game pause. The example adds tabs, the player and a menu over a picture. Derive from **Gameplay Menu Screen**.
+Title, back button, background blur and an optional game pause. The example adds the player and a menu over a picture. Derive from **Gameplay Menu Screen**.
 
-<ScreenshotFrame client:visible src="/media/gameplay-common-ui/menu-screen.jpg" alt="Main menu with tabs, a list of buttons and a picture" windowTitle="Gameplay Menu Screen" />
+<ScreenshotFrame client:visible src="/media/gameplay-common-ui/menu-screen.jpg" alt="Main menu with a list of buttons over a picture, the first one lit" windowTitle="Gameplay Menu Screen" />
 
 ## Radial menu
 
@@ -45,8 +45,8 @@ Logo sequences the player can skip, and credits written as data that scroll on t
   client:visible
   columns={2}
   items={[
-    { src: '/media/gameplay-common-ui/splash.jpg', alt: 'Splash screen showing a logo', caption: 'Gameplay Splash Screen' },
-    { src: '/media/gameplay-common-ui/credits.jpg', alt: 'Credits that scroll beside a picture', caption: 'Gameplay Credits Screen' },
+    { src: '/media/gameplay-common-ui/splash.jpg', alt: 'Splash screen with the name of a studio', caption: 'Gameplay Splash Screen' },
+    { src: '/media/gameplay-common-ui/credits.jpg', alt: 'Credits that scroll over a picture', caption: 'Gameplay Credits Screen' },
   ]}
 />
 

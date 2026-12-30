@@ -1,19 +1,21 @@
 ---
 version: '3.0'
 title: 'Gameplay Common UI 3.0: a new look and settings as data'
-date: 2026-12-24
+date: 2026-12-29
 engineVersions: ['UE 5.7', 'UE 5.8', 'UE 5.9']
 tag: 'breaking'
-summary: 'A complete new look, and a theme that changes the whole UI at once. The settings module is rebuilt: a new setting is made in a data asset, in Blueprint or in C++. One-click project setup and working gamepad navigation in every menu. Settings of 2.x have to be recreated.'
+summary: 'A complete, monochrome look with one light on the screen, and a theme that changes the whole UI at once. The settings module is rebuilt: a new setting is made in a data asset, in Blueprint or in C++. One-click project setup and working gamepad navigation in every menu. Settings of 2.x have to be recreated.'
 changes:
   - type: added
-    text: 'All the example content is new: buttons, controls, dialogs, notifications, HUD, menus and settings screens, with a dark, a light and a high contrast theme.'
+    text: 'All the example content is new: buttons, controls, dialogs, notifications, HUD, menus and settings screens, with a dark, a light and a high contrast theme. It is monochrome: what the player is on lights up, and everything else stays quiet. Red is only for errors.'
   - type: added
     text: 'A `UI Theme` also says which widgets, screens, dialogs and key icons are used. `Themed Widget` and `Themed Button` change with it, and so do the screens opened by tag.'
   - type: added
     text: 'New widgets: toggle, option group, dropdown, slider and stepper, text field, card, action button with several presses or a cooldown, number text, input icon and a scale box that is safe for texts.'
   - type: added
     text: 'Looks made with materials: `Material Image` sends hover, focus, press, selection, hold and progress to a material, and `Selection Highlight` slides one block over a list. `Button Look` changes the look of a button without a new class.'
+  - type: added
+    text: '`Gameplay Action Icon`: the progress of a held action is drawn over the key, at its size and with its shape. `Set Hold Progress` shows a progress that your game controls, as in the example `WBP_HoldPrompt`.'
   - type: added
     text: 'Tutorial screens: a `Tutorial` asset with steps, each one with a video, a text and its controls, and the node `Show Tutorial`. The player goes on, goes back or skips.'
   - type: added

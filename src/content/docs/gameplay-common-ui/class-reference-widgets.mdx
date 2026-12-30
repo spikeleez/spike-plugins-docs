@@ -5,7 +5,7 @@ manual: gameplay-common-ui
 section: reference
 order: 4
 badge: C++
-updatedAt: 2026-12-24
+updatedAt: 2026-12-29
 ---
 
 Properties, functions and events of every widget base in the GameplayCommonUI module. Names, types and defaults come from the 3.0 headers.
@@ -524,6 +524,29 @@ class UGameplayInputIcon : public UImage
 | **Set Key** | `FKey NewKey` |  | Shows one key, whatever device is in use: the row of a gamepad key shows it to a player on the keyboard too. |
 | **Has Icon** |  | `bool` | Returns true when the keys have an icon. Without one the widget is collapsed. |
 | **Refresh Icon** |  |  | Finds the icon again. It already happens when the device, the theme or the keys of the player change. |
+
+## UGameplayActionIcon
+
+Key of an input action that fills while the player holds it ("Hold E to open"). It is a Common Action Widget that draws the progress over the icon, with its size, and gives the material the drawing of the key, so the progress follows a round button, a trigger or a wide key. Use it as the Input Action Widget of a button, or alone in a prompt with Set Hold Progress.
+
+```cpp no-numbers
+#include "Widgets/GameplayActionIcon.h"   // module GameplayCommonUI
+class UGameplayActionIcon : public UCommonActionWidget
+```
+
+**Properties**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `bAlwaysShowProgress` | `bool` | `false` | Shows the progress for every action. Off shows it only when the action has to be held. |
+| `ProgressColorToken` | `FGameplayTag` |  | Color of the theme given to the Color parameter of the progress material. |
+
+**Blueprint functions**
+
+| Node | Inputs | Returns | Description |
+|---|---|---|---|
+| **Set Hold Progress** | `float NewProgress` |  | Shows how much of the hold is done, from 0 to 1: for prompts whose hold is counted by the game and not by a button. |
+| **Get Hold Progress** |  | `float` | Returns how much of the hold is done, from 0 to 1. |
 
 ## UGameplayMaterialImage
 

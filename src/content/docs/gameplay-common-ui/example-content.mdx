@@ -4,13 +4,13 @@ description: 'Every widget and screen that comes with the plugin, and where each
 manual: gameplay-common-ui
 section: reference
 order: 9
-updatedAt: 2026-12-27
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import ScreenshotFrame from '@components/media/ScreenshotFrame';
 
 The plugin comes with a complete look: every widget and screen, made only with the C++ bases, materials and a theme. Use it as it is, restyle it or read it as a reference.
-Shapes are round and sink like real keys, and one strong color marks what matters.
+It is monochrome, with **one light on the screen**: what the player is on becomes a bone block with dark text. What is chosen is only a darker block, and red is only for errors.
 
 <ScreenshotFrame client:visible src="/media/gameplay-common-ui/menu-screen.jpg" alt="Main menu of the example content" windowTitle="WBP_Screen_MainMenu" />
 
@@ -30,7 +30,7 @@ In `Examples`:
 |---|---|
 | `Theme` | The theme: dark, light and high contrast. Each one says the colors, the texts, the key icons and the widgets. Also `WBP_ThemeSwitch_Example`, a screen that [changes with the theme](/docs/gameplay-common-ui/themes#the-example) |
 | `Buttons` | Default, primary, quiet, danger, with icon, hold, cooldown, tab, key prompt, and the action bar |
-| `Controls` | Switch, check box, radio, segmented control, rotator, stepper, slider, dropdown, text fields, input prompt |
+| `Controls` | Switch, check box, radio, segmented control, rotator, stepper, slider, dropdown, text fields, input prompt, and a prompt for a key that is held |
 | `Containers`, `Cards`, `Lists`, `Media` | Navigation bar, panels, tooltip, cards, rarity frames, rows, tables, carousel, video card and credits. The example videos and their covers are in `Media/Videos` |
 | `Dialogs`, `Overlays`, `Notifications` | Dialogs, screen fade, busy indicator, toasts and their history |
 | `HUD`, `Progress` | Progress bars and rings, radial menu, objectives, countdown, subtitles, performance stats |
@@ -41,15 +41,15 @@ In `Examples`:
 
 ## Common content
 
-The pieces under the widgets, which any look can use:
+The pieces under the widgets, which any look can use, at the root of the content:
 
 | Folder | Content |
 |---|---|
-| `Common/Layouts` | `WBP_PrimaryLayout`, the default layout: four layers, and the subtitles and notifications of the active theme |
-| `Common/Settings` | `DA_ExampleSettingCatalog`, with [every setting](/docs/gameplay-common-ui/settings-list) |
-| `Common/Input` | `IMC_UserInterface`, the actions of the menus and `BP_CommonInputData` |
-| `Common/Materials` | Material functions for shapes, borders, shadows and patterns |
-| `Common/Textures` | Icons of the settings pages, and the pictures of the brightness and color vision tests |
+| `Layouts` | `WBP_PrimaryLayout`, the default layout: four layers, and the subtitles and notifications of the active theme |
+| `Settings` | `DA_ExampleSettingCatalog`, with [every setting](/docs/gameplay-common-ui/settings-list) |
+| `Input` | `IMC_UserInterface`, the actions of the menus and `BP_CommonInputData` |
+| `Materials` | Material functions for shapes, borders, shadows and patterns |
+| `Textures` | Icons of the settings pages, and the pictures of the color vision test |
 
 The keys of the menus:
 
@@ -83,7 +83,7 @@ A setting that you never changed counts too: the default dialogs and themes are 
 
 | Content | Folder | Author | License |
 |---|---|---|---|
-| Rubik | `Examples/Fonts` | The Rubik Project Authors | [SIL Open Font License 1.1](https://openfontlicense.org/) |
+| Commissioner | `Examples/Fonts` | The Commissioner Project Authors | [SIL Open Font License 1.1](https://openfontlicense.org/) |
 
 The license is in the `Resources/Licenses` folder of the plugin. The pictures, the videos, the music, the icons and the key icons were made for this plugin. The key icons have no logos of
 console makers.

@@ -4,7 +4,7 @@ description: 'Install the plugin and set up your project with one click.'
 manual: gameplay-common-ui
 section: getting-started
 order: 3
-updatedAt: 2026-12-24
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import ScreenshotFrame from '@components/media/ScreenshotFrame';
@@ -118,7 +118,7 @@ bEnableUserSettings=True
 ```ini title="Config/DefaultGame.ini"
 [/Script/CommonInput.CommonInputSettings]
 bEnableEnhancedInputSupport=True
-InputData=/GameplayCommonUI/Common/Input/BP_CommonInputData.BP_CommonInputData_C
+InputData=/GameplayCommonUI/Input/BP_CommonInputData.BP_CommonInputData_C
 
 [/Script/CommonUI.CommonUISettings]
 CommonButtonAcceptKeyHandling=TriggerClick
@@ -134,7 +134,7 @@ DefaultGamepadName=Generic
 +ControllerData=/GameplayCommonUI/Examples/Input/ControllerData_Touch.ControllerData_Touch_C
 
 [/Script/GameplayCommonSettings.GameplaySettingsDeveloperSettings]
-+Catalogs=/GameplayCommonUI/Common/Settings/DA_ExampleSettingCatalog.DA_ExampleSettingCatalog
++Catalogs=/GameplayCommonUI/Settings/DA_ExampleSettingCatalog.DA_ExampleSettingCatalog
 DefaultVisualData=/GameplayCommonUI/Examples/Settings/DA_SettingVisuals.DA_SettingVisuals
 ```
 

@@ -4,7 +4,7 @@ description: 'Moving a project from 2.x to 3.0: what has to be recreated, what c
 manual: gameplay-common-ui
 section: help
 order: 3
-updatedAt: 2026-12-24
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 
@@ -122,7 +122,7 @@ that it uses: copy those too.
 
 | Before | Now |
 |---|---|
-| `/GameplayCommonUI/ExamplePrimaryLayout` | `Common/Layouts/WBP_PrimaryLayout` |
+| `/GameplayCommonUI/ExamplePrimaryLayout` | `Layouts/WBP_PrimaryLayout` |
 | `Components/Buttons/ExampleButton`, `...BoundAction`, `...Tab`, `...WithIcon` | `Examples/Buttons/WBP_Button`, `..._BoundAction`, `..._Tab`, `..._Icon` |
 | `Components/Dialogs/ExampleDialogDefaultScreen`, `...ErrorScreen`, `...TextInputScreen` | `Examples/Dialogs/WBP_Dialog_Confirmation`, `..._Error`, `..._TextInput` |
 | `Components/Navigation/ExampleBoundActionBar`, `ExampleTabHorizontal` | `Examples/Buttons/WBP_ActionBar`, `Examples/Settings/WBP_SettingsTabs_Bar` |
@@ -130,8 +130,8 @@ that it uses: copy those too.
 | `Components/Settings/ExampleRegistrySettingsVisual` | `Examples/Settings/DA_SettingVisuals` |
 | `Components/Panels/Performance` | `Examples/HUD/` |
 | Controller data in `Art/Platform` | `Examples/Input/ControllerData_...` |
-| `Art/Platform/ExampleCommonInputData` | `Common/Input/BP_CommonInputData` |
-| `Input/UserInterfaceMappingContext`, `BackAction` and the other actions | `Common/Input/IMC_UserInterface`, `IA_UI_Back`... |
+| `Art/Platform/ExampleCommonInputData` | `Input/BP_CommonInputData` |
+| `Input/UserInterfaceMappingContext`, `BackAction` and the other actions | `Input/IMC_UserInterface`, `IA_UI_Back`... |
 
 Only paths written as **text** in your own code need a change.
 
